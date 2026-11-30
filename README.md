@@ -1,0 +1,159 @@
+# Framework Chatbot (porte P)
+
+**Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável.**
+É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo.
+
+> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses: an LLM reads each message into strict JSON and another LLM writes the reply, while a deterministic state machine makes every decision (ask, answer, transfer, close). It defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 15 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), the standard flow block by block, and ready-to-use prompts for a coding agent to run the whole process.
+
+Framework v2.1 · 30/11/2026 · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+
+---
+
+## Sumário
+
+1. [Para que serve](#1-para-que-serve)
+2. [Chatbot ou agente de IA?](#2-chatbot-ou-agente-de-ia)
+3. [A arquitetura](#3-a-arquitetura)
+4. [Obrigatórios de todo chatbot](#4-obrigatórios-de-todo-chatbot)
+5. [Etapa 0: como um chatbot novo nasce](#5-etapa-0-como-um-chatbot-novo-nasce)
+6. [Como usar este repositório](#6-como-usar-este-repositório)
+7. [O que tem aqui](#7-o-que-tem-aqui)
+8. [Família MP AI Platform](#8-família-mp-ai-platform)
+
+---
+
+## 1. Para que serve
+
+A maior parte das conversas de WhatsApp de uma empresa pequena começa igual: uma dúvida simples ou um pedido que a equipe só consegue atender depois de perguntar o básico (CNPJ, produto, o que aconteceu). O framework define um chatbot que:
+
+1. **Recebe** o cliente com a voz da empresa e diz que é assistente virtual.
+2. **Tira dúvidas** só com as informações do negócio que a empresa escreveu.
+3. **Identifica o assunto** e pede os dados que esse assunto exige, com validação (CPF e CNPJ com dígito verificador, opções de uma lista).
+4. **Transfere** para o setor certo, com os dados gravados e uma nota pronta para o atendente. Fora do horário, avisa quando a equipe volta.
+
+O que muda de um cliente para outro é **configuração**, não código nem prompt. Uma máquina só atende todos.
+
+## 2. Chatbot ou agente de IA?
+
+A fronteira é decidida antes de qualquer configuração, com 8 perguntas. Um "sim" em qualquer uma manda o cliente para o framework de agentes de IA.
+
+| # | Pergunta |
+|---|---|
+| 1 | Precisa consultar ou gravar em sistema do cliente (agenda, ERP, boleto, status de pedido)? |
+| 2 | A resposta depende do cliente que está falando (o pedido dele, o saldo)? |
+| 3 | Há processo com etapas e confirmação (agendar, cancelar, negociar)? |
+| 4 | Precisa decidir com regra de negócio (preço, desconto, elegibilidade)? |
+| 5 | As informações do negócio não cabem num texto organizado (catálogo grande, muitos documentos)? |
+| 6 | Precisa mandar mensagem primeiro (follow-up, campanha)? |
+| 7 | Precisa interpretar dado sensível, e não só coletá-lo? |
+| 8 | Espera que resolva sozinho a maior parte dos casos? |
+
+O framework também diz, peça por peça, o que vem do framework de IA e o que fica de fora (RAG, ferramentas, gold set e comparação de modelos por cliente) — [`FRAMEWORK.md`, seção 2.2](FRAMEWORK.md).
+
+## 3. A arquitetura
+
+**Regra de ouro: o LLM lê e redige; o código valida, decide e executa.** São duas chamadas de LLM por turno, e nenhuma transferência ou gravação depende de uma interpretação do modelo.
+
+| Etapa do turno | Onde | O que faz |
+|---|---|---|
+| Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
+| 1 Interpretar | LLM (extrator) | Lê a mensagem com o estado e as últimas falas e devolve JSON estrito, com schema gerado da configuração |
+| Validar | código | Catálogo de dados com validação e máscara; nome → ID |
+| 2 Investigar | código | Setor do assunto, dados que faltam, horário e retomada |
+| 3 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
+| 4 Esclarecer | LLM (narrador) | Redige a fala a partir do movimento já decidido; se falhar, a máquina monta a resposta |
+| 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
+
+**Quadro da arquitetura** ([`diagramas/canvas-chatbot.excalidraw.json`](diagramas/canvas-chatbot.excalidraw.json)): o que é peça fixa e o que o cliente preenche, coluna por coluna.
+
+![Quadro da arquitetura](diagramas/canvas-chatbot.png)
+
+**Fluxo, bloco a bloco** ([`diagramas/fluxo-chatbot.excalidraw.json`](diagramas/fluxo-chatbot.excalidraw.json)): cada bloco tem um post-it com papel, entrada e saída, um post-it apontando para o README do bloco e os obrigatórios que ele cumpre.
+
+![Fluxo do chatbot](diagramas/fluxo-chatbot.png)
+
+Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://excalidraw.com) ou no VS Code (extensão Excalidraw). As imagens são só prévia.
+
+## 4. Obrigatórios de todo chatbot
+
+Quinze regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
+
+| | Obrigatório | Origem |
+|---|---|---|
+| O1 | Diz que é assistente virtual na primeira mensagem | Transparência (AI Act, art. 50) |
+| O2 | Fala com uma pessoa a qualquer momento, sem precisar dar dados antes | Decreto de SAC nº 13.135/2026 |
+| O3 | Responde só com as informações do negócio; não é assistente de uso geral | Política da Meta para IA no WhatsApp |
+| O4 | Respeita a janela de 24 h do WhatsApp na transferência | Regra da API oficial |
+| O5 | Modelo reserva por papel, trocado só em indisponibilidade | Confiabilidade |
+| O6 | Orçamento de tempo por chamada e por turno | Confiabilidade |
+| O7 | Modelos fixados por versão; troca só com medição antes e depois | Confiabilidade |
+| O8 | Resistente a manipulação e a vazamento do prompt | OWASP LLM 2025 (LLM01, LLM07) |
+| O9 | Teto de consumo por mensagem, por conversa e por empresa | OWASP LLM 2025 (LLM10) |
+| O10 | Prazo de guarda e exclusão dos dados da conversa | LGPD |
+| O11 | Estado expira: conversa parada por 24 h recomeça | Operação |
+| O12 | Turno como par: "sim" só vale junto da pergunta que ele responde | Operação |
+| O13 | Cliente nunca sem resposta: erro vai para um ramo de falha | Operação |
+| O14 | Toda mensagem tem resposta (figurinha, documento, localização…) | Operação |
+| O15 | Métricas por turno para a revisão mensal | Operação |
+
+## 5. Etapa 0: como um chatbot novo nasce
+
+Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK.md`, seção 12](FRAMEWORK.md)).
+
+| Passo | O que acontece | Sai daqui |
+|---|---|---|
+| 0.1 Escolha | As 8 perguntas | Chatbot ou IA, por escrito |
+| 0.2 Pasta e quadro | Pasta do cliente com a cópia do quadro | `canvas-chatbot.excalidraw.json` do cliente |
+| 0.3 Descoberta | Negócio, público, atendimento, informações, riscos e sucesso, uma pergunta por vez | `PRODUCT.md` |
+| 0.4 Responsabilidades | Chatbot × equipe, situação por situação | `responsabilidades.md` aprovado pelo cliente |
+| 0.5 Conteúdo | Assuntos → setor → dados, informações do negócio, persona | `campo-prompt.txt` |
+| 0.6–0.7 Arquitetura e fluxo | Quadro preenchido, parâmetros de cada bloco | `parametros.md` |
+| 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente | Casos de teste verdes |
+| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O15 | `gate-0.md` assinado |
+
+## 6. Como usar este repositório
+
+1. **Leia o [`FRAMEWORK.md`](FRAMEWORK.md).** É o texto completo: princípios, obrigatórios, seis etapas do turno, movimentos, estado, regras de transferência, formato das informações do negócio, core e persona, Etapa 0.
+2. **Abra um agente de código** (Claude Code, por exemplo) no repositório do serviço que implementa a máquina, com uma cópia do framework em `docs/framework-chatbot.md`, e cole o [prompt de partida](prompts/partida.md). Ele conduz a Etapa 0 um passo por vez e para em cada saída para aprovação.
+3. **Na descoberta (passo 0.3)**, o agente usa o [prompt de descoberta](prompts/descoberta.md) e escreve o `PRODUCT.md`.
+4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `parametros.md` e `gate-0.md`.
+5. **Antes de mexer num bloco do fluxo**, leia o README dele em [`blocos/`](blocos/). Bloco novo ou mudado só depois de desenhado no quadro e aprovado.
+
+A configuração inteira de um cliente cabe num campo de texto com seções. Exemplo completo e válido em [`modelos/cliente/campo-prompt.txt`](modelos/cliente/campo-prompt.txt):
+
+```txt
+### ASSUNTOS
+Orçamento ou compra → Comercial | pedir: CNPJ
+Equipamento com defeito → Suporte | pedir: CNPJ, texto
+
+### SETORES
+2001 Comercial (geral) | seg-sex 08:00-18:00
+2002 Suporte | seg-sex 08:00-18:00
+```
+
+## 7. O que tem aqui
+
+```txt
+FRAMEWORK.md              o framework completo (v2.1)
+prompts/
+  partida.md              prompt de partida: o agente conduz a Etapa 0
+  descoberta.md           prompt de descoberta (passo 0.3)
+diagramas/
+  canvas-chatbot.excalidraw.json   quadro da arquitetura (template)
+  fluxo-chatbot.excalidraw.json    fluxo bloco a bloco, com post-its
+  *.png                            prévias para leitura no GitHub
+blocos/                   um README por bloco do fluxo: papel, entra, sai, nós, regras, erros, testes, obrigatórios
+modelos/cliente/          arquivos que cada cliente preenche na Etapa 0
+```
+
+## 8. Família MP AI Platform
+
+| Porte | Para quem | Repositório |
+|---|---|---|
+| **P · Chatbot** | Empresa pequena: dúvidas, coleta de dados, transferência | este |
+| M e G · Agentes de IA | Atendimento que consulta sistemas, executa processos e resolve sozinho | [mp-ai-platform](https://github.com/mathpr9-code/mp-ai-platform) |
+| Plataformas | Framework para construir plataformas | [framework-plataformas](https://github.com/mathpr9-code/framework-plataformas) |
+
+---
+
+Criado por **Matheus Prado** ([@mathpr9-code](https://github.com/mathpr9-code)).

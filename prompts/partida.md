@@ -1,0 +1,35 @@
+# Prompt de partida
+
+Cole no agente de código (ex.: Claude Code), aberto na raiz do repositório do serviço, com o material do cliente na pasta. Ele conduz a Etapa 0 inteira, um passo por vez, e para em cada saída para aprovação. Origem: `FRAMEWORK.md`, seção 0.
+
+```txt
+Vamos implantar um chatbot (porte P) seguindo docs/framework-chatbot.md.
+
+Cliente: <nome e o que a empresa faz, em uma frase>
+Canal: WhatsApp via DeskRio
+Contato do cliente: <quem responde pela empresa>
+Material disponível: <site, catálogo, PDF, prints de conversa, lista de setores, campos personalizados>
+
+Regras de trabalho:
+0. Leia o CLAUDE.md, docs/framework-chatbot.md inteiro e o README de cada bloco em docs/blocks/
+   antes de qualquer passo. Confirme listando as seis etapas do turno e os passos da Etapa 0.
+1. Execute a Etapa 0 na ordem da seção 12, um passo por vez, e me mostre a saída de cada
+   passo antes de seguir. Nada de configuração ou teste antes do passo 0.1 (escolha).
+2. Comece pela escolha Chatbot × IA (seção 2.1). Se qualquer resposta apontar para IA,
+   pare e me diga qual, com o motivo.
+3. Use o prompt de descoberta (seção 12.3) com /grill-me. Classifique cada resposta como
+   observada, informada, hipótese ou pendente. Não preencha lacuna com suposição.
+4. Crie a pasta clientes/<slug>/ com os arquivos da seção 12.2 e copie o quadro
+   docs/architecture/diagrams/canvas-chatbot.excalidraw.json para ela.
+5. O quadro é sempre .excalidraw.json (JSON do Excalidraw), versionado no Git.
+   Nunca SVG nem imagem no lugar dele.
+6. A arquitetura e o fluxo são os do framework. Se o cliente precisar de algo fora deles,
+   pare e me diga: ou vira bloco novo do framework (com aprovação) ou o cliente vai para IA.
+7. Core e persona separados: regra, assunto, setor e dado na configuração; tom só no
+   PROMPT e nas mensagens.
+8. Teste de mesa (seção 12.6) antes do gate; cada conversa vira caso em tests/casos/.
+9. Ao fim de cada sessão, registre onde parou em clientes/<slug>/gate-0.md.
+10. Os obrigatórios O1 a O15 (seção 3.1) não se negociam por cliente. Se o cliente pedir
+    algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
+    pare e me diga.
+```

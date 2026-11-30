@@ -1,0 +1,20 @@
+# <Cliente> — Gate da Etapa 0
+
+Checklist da seção 12.7 do `FRAMEWORK.md`. Assinado por: <nome> em <data>.
+
+- [ ] Teste de escolha respondido linha a linha; resultado: chatbot
+- [ ] `PRODUCT.md` com entendimento, tamanho da operação, objetivo, o que responde e o que não responde, indicadores
+- [ ] `responsabilidades.md` aprovado pelo cliente
+- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs conferidos), informações do negócio com dono e data, persona
+- [ ] Core e persona separados: nenhuma regra no `### PROMPT`
+- [ ] Quadro do cliente preenchido e no Git
+- [ ] Fluxo padrão confirmado e `parametros.md` preenchido
+- [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
+- [ ] Obrigatórios O1 a O15 verdes na versão do serviço
+- [ ] Conexão, template de retomada e setor regulado registrados (O2, O4)
+- [ ] Prazo de guarda dos dados combinado (O10)
+- [ ] Segredos fora do Git; nenhum dado pessoal real nos arquivos
+- [ ] Pendências com responsável
+- [ ] Plano de go-live: conta de teste, piloto de uma semana com revisão diária
+
+## Onde a sessão parou

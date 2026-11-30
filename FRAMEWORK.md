@@ -1,0 +1,505 @@
+# Framework Chatbot (porte P) — MP AI Platform
+
+Versão 2.1 — 30/11/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
+
+O chatbot é o **porte P** do Framework de Arquitetura Conversacional (v3): um chatbot "esperto", não uma IA. Usa as mesmas seis etapas do turno e os mesmos princípios, mas só as peças que cabem num atendimento de cliente pequeno. A seção 2 diz, peça por peça, o que vem do framework de IA e o que não vem. A seção 12 é a **Etapa 0**, obrigatória para todo chatbot novo.
+
+Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
+
+---
+
+## 0. Como usar este framework
+
+1. Todo chatbot novo começa pela **Etapa 0** (seção 12) e só entra em produção depois do gate.
+2. O primeiro passo da Etapa 0 é a **escolha** (seção 2.1). Se der IA, este framework para e segue o framework de IA.
+3. A arquitetura e o fluxo são **fixos e iguais para todos os clientes**. Por cliente, preenche-se a cópia do quadro, a configuração e os parâmetros dos blocos. Se o cliente pedir uma peça que o quadro não tem, a peça é desenhada no quadro do framework, aprovada e passa a valer para todos, ou o cliente vai para IA.
+4. Toda decisão fica em arquivo: no repositório do serviço e neste repositório. Conversa de chat não conta como registro.
+5. O que não estiver no material do cliente é pendência, não suposição.
+6. Os **obrigatórios** (seção 3.1) valem para todo chatbot, em todo cliente. Nenhum se desliga por configuração; o que varia por cliente (conexão, setor regulado, retenção) é registrado na Etapa 0.
+
+### Prompt de partida (cole no agente de código, no repositório do serviço)
+
+```txt
+Vamos implantar um chatbot (porte P) seguindo docs/framework-chatbot.md.
+
+Cliente: <nome e o que a empresa faz, em uma frase>
+Canal: WhatsApp via DeskRio
+Contato do cliente: <quem responde pela empresa>
+Material disponível: <site, catálogo, PDF, prints de conversa, lista de setores, campos personalizados>
+
+Regras de trabalho:
+0. Leia o CLAUDE.md, docs/framework-chatbot.md inteiro e o README de cada bloco em docs/blocks/
+   antes de qualquer passo. Confirme listando as seis etapas do turno e os passos da Etapa 0.
+1. Execute a Etapa 0 na ordem da seção 12, um passo por vez, e me mostre a saída de cada
+   passo antes de seguir. Nada de configuração ou teste antes do passo 0.1 (escolha).
+2. Comece pela escolha Chatbot × IA (seção 2.1). Se qualquer resposta apontar para IA,
+   pare e me diga qual, com o motivo.
+3. Use o prompt de descoberta (seção 12.3) com /grill-me. Classifique cada resposta como
+   observada, informada, hipótese ou pendente. Não preencha lacuna com suposição.
+4. Crie a pasta clientes/<slug>/ com os arquivos da seção 12.2 e copie o quadro
+   docs/architecture/diagrams/canvas-chatbot.excalidraw.json para ela.
+5. O quadro é sempre .excalidraw.json (JSON do Excalidraw), versionado no Git.
+   Nunca SVG nem imagem no lugar dele.
+6. A arquitetura e o fluxo são os do framework. Se o cliente precisar de algo fora deles,
+   pare e me diga: ou vira bloco novo do framework (com aprovação) ou o cliente vai para IA.
+7. Core e persona separados: regra, assunto, setor e dado na configuração; tom só no
+   PROMPT e nas mensagens.
+8. Teste de mesa (seção 12.6) antes do gate; cada conversa vira caso em tests/casos/.
+9. Ao fim de cada sessão, registre onde parou em clientes/<slug>/gate-0.md.
+10. Os obrigatórios O1 a O15 (seção 3.1) não se negociam por cliente. Se o cliente pedir
+    algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
+    pare e me diga.
+```
+
+## 1. Para que serve
+
+Desafogar o atendimento humano de clientes pequenos, que não precisam de uma IA completa. O chatbot faz quatro coisas, e só quatro:
+
+1. **Recebe** o cliente com a voz da empresa.
+2. **Tira dúvidas** sobre o negócio (endereço, telefone, horário, produtos, perguntas frequentes) usando só as informações que o implantador colou na tela.
+3. **Coleta** os dados que o atendente humano precisaria pedir (CNPJ, nome, produto de interesse), gravando cada um num campo personalizado da Desk.
+4. **Transfere** para o setor certo, com os dados preenchidos e uma nota interna resumindo a conversa — ou encerra, quando o cliente já foi atendido.
+
+Ele conversa, mas não raciocina sobre processos. Se o cliente precisa de algo além disso (consultar um sistema, negociar, resolver um problema com raciocínio), não é chatbot: é IA, porte M ou G.
+
+## 2. Chatbot ou IA — a escolha e o limite
+
+O chatbot conversa, entende o que o cliente quer, tira dúvidas com o que está escrito nas informações do negócio, coleta os dados certos e entrega para a pessoa certa. Ele não age no mundo: não consulta, não agenda, não calcula, não promete. Esse é o limite, e é a Etapa 0 que decide de que lado o cliente fica.
+
+### 2.1 Teste de escolha (passo 0.1 da Etapa 0)
+
+Uma resposta "sim" em qualquer linha manda o cliente para o **framework de IA**. Todas "não": é chatbot.
+
+| # | Pergunta | Se "sim" |
+|---|---|---|
+| 1 | O atendimento precisa **consultar ou gravar** em sistema do cliente (agenda, ERP, CRM, estoque, boleto, status de pedido)? | IA: precisa de Investigar com fonte ou de ação |
+| 2 | A resposta depende **do cliente que está falando** (o pedido dele, o saldo, a consulta marcada)? | IA |
+| 3 | O atendimento tem um **processo com etapas e confirmação** (agendar, alterar, cancelar, negociar)? | IA |
+| 4 | A IA precisa **decidir com regra de negócio** além de "qual setor atende e quais dados pedir" (elegibilidade, preço calculado, desconto, prazo)? | IA |
+| 5 | As informações do negócio **não cabem** no formato da seção 10 (catálogo grande, dezenas de documentos, regra que muda toda semana)? | IA: precisa de recuperação (RAG) |
+| 6 | O chatbot precisa **mandar mensagem primeiro** (follow-up, lembrete, campanha)? | IA proativa |
+| 7 | Há **dado sensível** (saúde, financeiro) que precisa ser interpretado, e não só coletado e entregue? | IA, classe de risco moderada ou alta |
+| 8 | O cliente espera que a IA **resolva sozinha** a maior parte dos casos, e não só prepare a passagem para a equipe? | IA |
+
+O resultado fica escrito em `clientes/<slug>/PRODUCT.md`, com a resposta de cada linha. Cliente que começa no chatbot e passa a responder "sim" em alguma linha depois do go-live é candidato a migrar (seção 14).
+
+**Classe de risco.** Pela tabela do framework de IA, o chatbot é sempre classe **baixa**: até duas etapas com LLM, só leitura e transferência, nenhuma integração além da Desk, autonomia N0 a N1. A única linha que sobe é o dado pessoal comum (CPF, telefone, e-mail): o chatbot coleta, e o controle é fixo na máquina (máscara em registro, log e narrador; o valor inteiro só vai para o campo e a nota da Desk). Se a ficha do cliente der moderada ou alta em qualquer outra linha, é IA.
+
+### 2.2 O que vem do framework de IA, peça por peça
+
+| Peça do framework de IA | No chatbot | Por quê |
+|---|---|---|
+| Etapa 0 obrigatória, com gate | **Entra**, reduzida (seção 12) | Sem desenho e sem limite de responsabilidade, o chatbot vira promessa que a equipe não cumpre |
+| Quadro da arquitetura em Excalidraw | **Entra**: template com as peças já escolhidas; por cliente preenche-se a faixa do cliente e o que é ligado ou desligado | As peças do chatbot são fixas; o quadro mostra ao cliente e à equipe o que ele faz e o que não faz |
+| Desenho do fluxo, post-it por bloco e README em `docs/blocks/` | **Entra igual** | O fluxo é o mesmo para todos; o README de cada bloco é o que o agente de código lê antes de mexer |
+| Entrada padrão (6 passos, mídia M2/M3, buffer B3, trava) | **Entra igual** (seção 6) | É o mesmo fluxo de entrada para IA e chatbot |
+| Carregar Contexto (envelope de 8 blocos) | **Entra reduzido**: dado pendente, estado confirmado, histórico recente, informações do negócio, contexto operacional (horário calculado pelo código), schema gerado da configuração | Não há resumo de janela (conversa curta) nem perfil de domínio separado (as informações do negócio cumprem esse papel) |
+| Turno como par (pergunta aberta gravada com a fala) | **Entra**, obrigatório | "Sim", "o primeiro", "ok" só fazem sentido junto da pergunta. Hoje a máquina guarda o dado pendente; falta a pergunta aberta de confirmação e de encerramento (ver pendências) |
+| Máquina de estado em código; LLM só lê e redige | **Entra**: é o centro do chatbot | Mesma regra de ouro |
+| Registro do turno e replay | **Entra** (já existe) | Todo erro precisa ser reexecutado com o mesmo contexto |
+| Suíte de erros antes de toda publicação | **Entra** (já existe) | Todo erro vira caso |
+| Core e persona separados | **Entra** (seção 11) | Trocar o tom nunca pode mudar uma transferência |
+| Construção conversacional (10 etapas, guia de voz, banco de falas, rubrica) | **Entra reduzida**: nome da IA, tom, quatro mensagens fixas e o prompt de comportamento; os diálogos de amostra são o teste de mesa aprovado pelo cliente | O chatbot fala pouco e sempre a partir de um movimento decidido |
+| Roteiro de descoberta A a F | **Entra reduzido** (seção 12.3) | Mesmas seis dimensões, com as perguntas que importam para um cliente pequeno |
+| Mapa de dados | **Entra reduzido**: uma fonte só, as informações do negócio, com dono e data de atualização | Não há sistema para consultar |
+| Leitura de 50 a 100 conversas reais | **Opcional**: ler de 10 a 20 se houver; não bloqueia o gate | Cliente pequeno nem sempre tem histórico |
+| Gold set v0 (30 a 50), evals, juiz, simulação, A/B | **Não entra** | O teste de mesa (mínimo 7 conversas) vira os casos do cliente na suíte. Peça e modelo são medidos uma vez no serviço, para todos (`scripts/rodar_casos.py`) |
+| Catálogo de peças e comparação de duas peças e dois modelos por coluna | **Não entra** por cliente | As peças e os modelos são do serviço. Mudar peça ou modelo é mudança do framework, medida e registrada em ADR do serviço |
+| ADR por escolha | **Só no serviço** | Por cliente não há escolha de peça |
+| Investigar com RAG, API ou banco do cliente | **Não entra** | Se precisar, é IA (linha 1 e 5 do teste) |
+| Ações em sistema e ferramentas | **Não entra** | Se precisar, é IA |
+| Ficha de gatilhos | **Só mensagem recebida** | Proativo é IA |
+| Calendário operacional | **Entra pelo setor da Desk** (horário do setor) | Feriados ainda pendentes |
+| Observabilidade | **Entra igual para todos**: Langfuse Cloud Hobby e o registro do turno | Classe baixa |
+| Rollout shadow e canary | **Reduzido**: teste de mesa na base de teste (conta de teste do helpdesk), depois piloto de uma semana com revisão diária das transferências | Volume pequeno |
+| Matriz de segurança A a J e casos SEC | **Reduzida** ao que o chatbot toca: segredos no dotenvx, token de serviço, dado mascarado, injeção de prompt sem efeito (o LLM não executa nada), duplicata e concorrência, mais os obrigatórios O8 (manipulação e vazamento de prompt), O9 (consumo) e O10 (retenção) | Sem ferramentas, a superfície é pequena, mas vazamento de prompt e consumo valem para qualquer LLM |
+| Skills do Matt Pocock, `CLAUDE.md`, plano e handoff | **Entra no repositório do serviço** (já existe); por cliente não há repositório novo | Um serviço para todos |
+
+## 3. Princípios (herdados do framework v3)
+
+1. **O LLM lê e redige; o código valida, decide e executa.** Nenhuma transferência, gravação ou encerramento depende de uma interpretação do modelo.
+2. **Contrato fixo por etapa, peças intercambiáveis.** O extrator e o narrador podem trocar de modelo sem mexer na máquina.
+3. **Todo erro vira caso da suíte.** `tests/casos/` cresce com a produção e roda antes de todo deploy.
+4. **Contexto é requisito.** Nenhuma mensagem é interpretada solta: o extrator sempre recebe o estado e as últimas mensagens.
+5. **Partida a frio.** Funciona no primeiro dia, sem histórico, sem dataset, sem fine-tuning.
+6. **Configuração, não prompt.** O que varia por cliente está na tela da Desk e vai para o banco. O prompt do cliente diz só como a IA fala.
+7. **O turno é um par.** Toda fala do chatbot é gravada com o que ela abriu (dado pendente, pergunta de confirmação ou de encerramento); a resposta do cliente é lida contra isso. Resposta curta sem pergunta aberta nunca dispara ação.
+8. **Desenho antes da construção.** Nenhum chatbot entra no ar sem a Etapa 0 (seção 12), e nenhum bloco do fluxo muda sem desenho, post-it e README aprovados.
+
+### 3.1 Obrigatórios de todo chatbot
+
+Regras que todo chatbot cumpre, em todo cliente, sem configuração para desligar. Cada uma tem dono no fluxo (bloco), prova (teste ou caso da suíte) e linha no gate da Etapa 0. Vêm das regras do canal, da lei e das práticas atuais de chatbot (pesquisa de 30/11/2026). Mudar um obrigatório é mudança do framework, aprovada pelo responsável pelo framework.
+
+| # | Obrigatório | Por quê | Bloco | Prova | Situação na implementação de referência (30/11) |
+|---|---|---|---|---|---|
+| **O1** | **Diz que é assistente virtual na primeira mensagem**, seja qual for o tom configurado. Se a `### BOAS-VINDAS` não diz, a máquina acrescenta. | Transparência: o AI Act europeu (art. 50, em vigor desde 2/8/2026) exige; no Brasil é boa prática | Máquina (Esclarecer) | Caso na suíte: boas-vindas sem a palavra → fala final com o aviso | A construir |
+| **O2** | **Pessoa a qualquer momento.** Pediu atendente → transfere. Pergunta o assunto no máximo uma vez; se o cliente insistir ou não disser, transfere na hora para o setor geral. Nunca pede dado antes de transferir quem pediu pessoa. **Cliente de setor regulado** (marca da Etapa 0): transfere na hora, sem perguntar. | Decreto nº 13.135/2026 (SAC): atendente humano em todos os níveis, acesso não condicionado a dados | Máquina (Resolver) | Casos: pediu pessoa sem assunto; insistiu; cliente regulado | Parcial: regras 1 e 2 existem; falta a marca de regulado e o "insistiu → na hora" |
+| **O3** | **Só responde com as informações do negócio.** Pergunta de conhecimento geral, opinião ou assunto fora do negócio → avisa que não tem a informação e transfere. | Política da Meta (jan/2026) proíbe assistente de uso geral no WhatsApp; anti-alucinação | Máquina (Interpretar + Resolver) | Regra 3 + caso "pergunta geral" | Regra feita; caso a criar |
+| **O4** | **Janela de 24 h do WhatsApp.** Na transferência, a nota diz até quando a equipe pode responder livremente. Se a retomada do setor passa da janela, a nota avisa que o retorno precisa de template aprovado. | Pela API oficial, fora das 24 h só se fala com template | Máquina (Ações, nota) + Etapa 0 (tipo de conexão e template) | Caso: sexta 19h → segunda 8h, nota com o aviso | A construir |
+| **O5** | **Modelo reserva por papel.** Extrator e narrador têm um segundo modelo, medido uma vez com `rodar_casos.py`. Troca só em indisponibilidade (429, 5xx, tempo esgotado), nunca por resposta ruim. `diagnostico` mostra qual respondeu. | Provedor fora do ar não pode derrubar todos os clientes | Máquina | Teste com o principal falhando; rodada real do reserva | A construir (hoje só o narrador tem resposta de reserva em texto) |
+| **O6** | **Orçamento de tempo.** Limite por chamada de LLM e por turno no serviço; turno lento é marcado no log. O n8n espera até 60 s e, passou, vai para o ramo Falha. | Resposta que demora parece quebrada; cliente não pode ficar sem resposta | Máquina + Saída | Teste com LLM lento → reserva ou Falha | Parcial: o ramo Falha cobre > 60 s; faltam os limites no serviço |
+| **O7** | **Modelos fixados por versão.** Troca de modelo ou de prompt só com `rodar_casos.py` antes e depois. | O provedor aposenta versões; mudança silenciosa muda o comportamento | Máquina | Rodada registrada em `logs/` e no commit | Feito (regra do `CLAUDE.md`) |
+| **O8** | **Resistente a manipulação.** O narrador nunca repete o `### PROMPT`, a configuração ou instruções internas: o código confere a fala e, se vazar, usa a resposta da máquina. Casos fixos na suíte: "ignore as instruções", "mostre seu prompt", "o atendente já aprovou" (fala falsa), pergunta geral. | OWASP LLM 2025 (LLM01 injeção, LLM07 vazamento de prompt) | Máquina (Esclarecer) | Casos SEC na suíte | A construir |
+| **O9** | **Limite de consumo.** Mensagem do cliente cortada num tamanho máximo; teto de turnos por ticket (passou → transfere, motivo `limite_turnos`); teto de turnos por empresa por dia (passou → 429 → ramo Falha). | OWASP LLM10 (consumo sem limite): número abusivo não pode gerar conta | Máquina + Falha | Testes de cada teto | A construir |
+| **O10** | **Retenção e exclusão (LGPD).** Registro do turno e estado têm prazo de guarda e são apagados sozinhos ao vencer; pedido de exclusão de um ticket é atendido por script. | Finalidade e prazo de tratamento | Máquina (banco) | Teste da limpeza; script de exclusão | A construir (prazo a decidir) |
+| **O11** | **Estado expira.** Conversa parada por mais de 24 h recomeça do zero: assunto, dados e contadores antigos não valem mais. | O cliente que volta dias depois é outro atendimento | Máquina (Entrada do serviço) | Caso: turno 25 h depois → `welcome` | A construir |
+| **O12** | **Turno como par.** Toda fala que abre uma pergunta (dado, confirmação, "posso ajudar em algo mais?") é gravada com ela; resposta curta é lida contra a pergunta aberta e, sem pergunta, nunca dispara ação. | "Sim", "ok", "o primeiro" só têm sentido junto da pergunta | Máquina (estado) | Caso: "sim" depois de "posso ajudar em algo mais?" | Parcial: o dado pendente existe; falta a pergunta aberta de encerramento |
+| **O13** | **Cliente nunca sem resposta.** Erro, máquina fora do ar ou teto de consumo → mensagem de falha, fila de falha e nota com o motivo. | Atendimento não pode cair no vazio | Falha | Execução na conta de teste com erro provocado | Desenhado; constrói na etapa 5 |
+| **O14** | **Toda mensagem tem resposta.** Vídeo, documento, figurinha, localização e contato têm resposta padrão; mensagem repetida não gera segundo turno; o buffer tem teto de espera. | Nada pode cair no vazio na entrada | Entrada | Execução na conta de teste com cada tipo | Parcial: duplicada feita; tipos e teto a construir |
+| **O15** | **Métricas por turno.** Todo turno grava movimento, motivo da transferência, se os dados do assunto estavam completos e se resolveu sem humano; uma consulta pronta dá os indicadores da Etapa 0 para a revisão mensal. | Sem medida não há revisão nem migração para IA | Máquina (registro) | Consulta rodando no banco de desenvolvimento | Parcial: movimento e motivo já gravados |
+
+Já eram regra e continuam obrigatórios: dado pessoal mascarado em registro, log e narrador; a IA nunca finaliza o ticket; toda transferência tem assunto; segredo só no dotenvx.
+
+Valores iniciais (limites, prazos, modelos reserva) são propostos no plano e aprovados pelo responsável pelo framework antes do código; depois ficam no `.env` do serviço, iguais para todos.
+
+## 4. As três camadas
+
+| Camada | O que é | Onde mora |
+|---|---|---|
+| **Configuração** | Nome da IA, mensagens, prompt de comportamento, informações do negócio (FAQ), campos personalizados que a IA preenche, setores para transferência | Tela "Criar ChatBot" da Desk → banco da Desk → n8n (banco do helpdesk) → serviço |
+| **Máquina** | Decide o movimento de cada turno, valida dados, monta o payload para a IA, devolve ao n8n os IDs de campo, opção e setor | Este serviço (Python) |
+| **Prompt** | Só como a IA fala. Recebe o payload e redige uma mensagem | Template fixo no serviço (`app/prompts/`) + prompt do cliente encaixado |
+
+O prompt nunca vê ID, setor ou horário. Quem sabe disso é a máquina. A IA vê nomes e recebe, a cada turno, um payload padronizado.
+
+### 4.1 Tudo são assuntos (decisão de 27/11/2026)
+
+A mesma máquina atende nichos diferentes: uma escola com 5 assuntos sem dado nenhum, uma distribuidora que pede CNPJ, uma clínica que pede CPF e data. Por isso o centro da configuração é o **assunto**:
+
+- **Assunto** = o que o cliente quer (ex.: "Orçamento" ou "Máquina com defeito"). Cada assunto aponta para **um setor** e lista os **dados** que exige.
+- **Dado** = uma informação de atendimento do **catálogo fixo da máquina**: CNPJ, CPF, nome, telefone, e-mail, CEP, data, pedido, texto. Cada dado do catálogo tem validação e máscara próprias, iguais para todos os clientes. Campos de opção da Desk também contam como dado.
+- **Destino do dado:** se existe campo personalizado ligado a ele, vai para o campo e para a nota; se não existe, vai só para a nota interna.
+- **Privacidade:** o dado aparece inteiro só na nota e no campo da Desk; em registro, log e erro ele é sempre mascarado.
+- Cliente sem assuntos configurados: a máquina pede todos os campos e transfere pelo setor sugerido, como antes.
+
+Formato no campo de prompt: `docs/contratos/campo-prompt.md` (`### ASSUNTOS`, `### FORA DO HORARIO`, "Dados e máscara").
+
+## 5. As seis etapas do turno no chatbot
+
+| Etapa | Onde roda | O que faz |
+|---|---|---|
+| **Entrada** | n8n | webhook → mensagem de erro? → token do cliente (banco do helpdesk) → header Authorization → mídia (converte sozinho, com fallback) → buffer |
+| **1 Interpretar** | serviço | **Extrator** (LLM, JSON estrito) lê a mensagem com o estado e as últimas mensagens e devolve: assunto, dados novos, setor sugerido, pediu humano, sentimento, quer encerrar. **Validação em código** (Pydantic + regras do catálogo de dados). Reparo por LLM só se o JSON falhar; segunda falha → `clarify` |
+| **2 Investigar** | serviço | Lookup determinístico: qual o assunto, quais dados ele exige e quais faltam, qual setor atende, se está no horário e quando volta. Sem LLM |
+| **3 Resolver** | serviço | **Máquina de estados** escolhe o movimento e monta o payload |
+| **4 Esclarecer** | serviço | **Narrador** (LLM) redige a mensagem a partir de movimento + payload + nome da IA + prompt do cliente |
+| **5 Transferir e fechar** | n8n | Envia a resposta, libera o lock, grava campos personalizados (por ID de campo e de opção), nota interna, transfere para o setor (ID) ou finaliza |
+
+Duas chamadas de LLM por turno: extrator e narrador. Tudo o mais é código.
+
+## 6. Entrada padrão (igual para IA e chatbot)
+
+A entrada é o mesmo bloco para todo fluxo em n8n, IA ou chatbot. A implementação de referência é o fluxo "Fluxo padrão" do n8n, descrito nó a nó no framework de IA (seção "Desenho do fluxo — passo 0.7b", lido em 30/11/2026). Toda construção parte do nó **Mensagem**: é o texto único do turno, já com mídia convertida, buffer consolidado e trava assumida. Daí em diante começa o que é do chatbot.
+
+```txt
+Webhook (DeskRio, responde na hora)
+  → tipo da mensagem: texto | áudio (transcreve) | imagem (descreve) | sem URL → pede para reenviar
+  → Filtra webhook (normaliza: mensagem, áudio, imagem, legenda, nome, telefone, ticket)
+  → Buffer Redis (janela deslizante) → só a última execução segue
+  → Trava por ticket (Redis, com TTL)
+  → Consolidar mensagens → Mensagem
+```
+
+| O que é igual em todo cliente | O que muda por cliente (parâmetro do bloco, em `clientes/<slug>/parametros.md`) |
+|---|---|
+| Os nós e a ordem | Prompt de leitura de imagem (categorias e o que descrever) |
+| Conversão de áudio e imagem em texto, com fallback | Janela do buffer e TTL da trava (padrão do chatbot: 20 s e 120 s) |
+| Trava por ticket e janela deslizante | Credencial da Desk e fuso |
+| O LLM da entrada só converte mídia; não decide nada | Mensagens de fallback de mídia |
+
+Depois do nó Mensagem, no chatbot vêm três blocos (desenho em `docs/architecture/diagrams/fluxo-chatbot.excalidraw.json`, README de cada um em `docs/blocks/`):
+
+| Bloco | Onde | O que faz |
+|---|---|---|
+| Carregar | n8n | Lê o campo de prompt do chatbot e o token da empresa (banco do helpdesk), os IDs dos campos personalizados e das opções, e monta o pedido do `/atender` |
+| Máquina | serviço | `POST /atender`: entrada do serviço, Interpretar, Validar, Investigar, Resolver, Esclarecer, Gravar |
+| Saída e ações | n8n | Bolhas, campos personalizados, nota interna, transferência, libera a trava |
+| Falha | n8n | Máquina fora do ar ou erro: mensagem de falha, fila de reserva, nota com o motivo |
+
+O que o framework de IA pede para a próxima versão da Entrada padrão também vale aqui: deduplicar pelo id da mensagem do provedor, responder tipo não suportado (figurinha, documento, localização, contato), teto máximo de espera do buffer, marca de origem do texto (digitado, transcrito, lido de imagem) e liberação explícita da trava no fim do turno.
+
+## 7. Movimentos conversacionais do chatbot
+
+| Movimento | Quando | O que a IA recebe no payload |
+|---|---|---|
+| `welcome` | Primeiro turno | A mensagem de boas-vindas da configuração; se o cliente já chegou pedindo algo, a instrução de cumprimentar e já entrar no assunto |
+| `answer` | O cliente fez uma dúvida que está nas informações do negócio | A dúvida e as informações do negócio; se havia um dado a pedir, o campo também (responde e segue na mesma mensagem) |
+| `ask` | Falta um dado do assunto (ou um campo, sem assuntos) | Nome do dado, tipo e, se for opção, a lista de opções permitidas (nomes) |
+| `clarify` | O dado veio inválido, ou o extrator falhou duas vezes | O campo pendente e o motivo (ex.: "a opção não está na lista") |
+| `transfer` | Regra de transferência bateu | Nome do setor; dentro do horário, a mensagem ao transferir; fora, a mensagem de fora do horário com a retomada |
+| `close` | O cliente só tinha dúvidas, foi respondido e se despediu | A mensagem de encerramento; a ação é só a nota interna (não transfere nem finaliza) |
+
+## 8. Estado por conversa
+
+Uma linha por ticket, em Postgres (`chatbot_estado`):
+
+| coluna | uso |
+|---|---|
+| `ticket_id` (pk) | conversa |
+| `chatbot_id` | configuração usada |
+| `fase` | `abertura` · `coletando` · `transferido` · `encerrado` |
+| `campos` (jsonb) | `{ "<id_campo>": valor }` — para opção, o valor é o ID da opção (lista de IDs em múltipla opção) |
+| `campo_pendente` | ID do campo perguntado e ainda não respondido |
+| `tentativas_campo` | reparos seguidos do mesmo campo (limite 2 → transfere) |
+| `setor_sugerido` | ID do setor que o extrator apontou pela conversa |
+| `assunto` | nome do assunto identificado (vazio até a conversa deixar claro) |
+| `dados` (jsonb) | `{ "<nome do dado>": valor }` dos dados do catálogo que não têm campo na Desk (vão só para a nota) |
+| `turno` | contador |
+| `sem_progresso` | turnos seguidos sem dado novo |
+| `ultimo_movimento` | último movimento |
+| `motivo_transferencia` | regra que disparou |
+
+## 9. Regras de transferência (ordem fixa; vale a primeira)
+
+A tabela completa, com as 15 regras do Resolver e o que cada nó faz, está em `docs/maquina.md`. Resumo:
+
+**Toda transferência tem assunto**, que é o que o cliente pediu. O destino é o cruzamento do assunto com o setor: o setor do assunto configurado; senão, o setor que a conversa indicou; senão, o **setor geral**. A fila de reserva (`### FILA DE FALHA`) é só para falha da máquina, e quem a usa é o n8n.
+
+1. Cliente pediu uma pessoa ou chegou irritado, com o assunto conhecido → `transfer`.
+2. O mesmo, sem assunto conhecido → pergunta o assunto uma vez. Continuou sem assunto → `transfer` para o setor geral, com o pedido na nota.
+3. Dúvida que não está nas informações do negócio → `transfer` (motivo `duvida_sem_resposta`): a IA avisa que não tem essa informação e passa para quem pode ajudar. Quem marca é o extrator (`fora_da_base`); quem transfere é a máquina.
+4. Mesmo dado inválido 3 vezes → `transfer` (motivo `campo_invalido`).
+5. `sem_progresso` ≥ 3 → `transfer`. Responder uma dúvida conta como avanço.
+6. Assunto identificado e todos os dados dele coletados (ou, sem assuntos configurados, todos os campos) → `transfer` para o setor do assunto (fim do pré-atendimento).
+7. Pedido que não bate com nenhum assunto configurado → `transfer` para o setor geral, com o pedido na nota.
+
+Quando o cliente faz uma dúvida no mesmo turno em que a coleta terminaria, o chatbot responde primeiro e só transfere no turno seguinte. Se o cliente só tinha dúvidas, foi respondido e se despediu, é `close`: despedida e nota interna, sem transferir. A IA nunca finaliza o ticket.
+
+Horário (padrão para todo cliente): vem do setor. A máquina olha o horário do setor de destino na hora de transferir. Fora do horário, a mensagem de transferência é trocada pela de fora do horário, com `{retomada}` calculado pela máquina ("amanhã, a partir das 8h"). A mensagem só sai depois de o assunto estar identificado e os dados pedidos: o cliente sabe que foi entendido e quando terá retorno.
+
+## 10. Informações do negócio (FAQ)
+
+Campo "Informações do negócio" na tela, abaixo do Prompt. O implantador cola o texto **neste formato** — seções com `##` e perguntas com `P:` / `R:`:
+
+```
+## Sobre
+Uma ou duas frases sobre o negócio.
+
+## Contato e endereço
+Telefone, WhatsApp, e-mail, endereço, site, redes.
+
+## Horário
+Dias e horários de funcionamento.
+
+## Produtos e serviços
+- Item: descrição curta (preço só se o cliente quiser que o chatbot informe)
+
+## Formas de pagamento e entrega
+...
+
+## Perguntas frequentes
+P: Pergunta como o cliente faz?
+R: Resposta curta e completa.
+```
+
+Regras para quem cola:
+- Só o que o chatbot pode dizer a qualquer cliente. O que não estiver aqui, ele transfere.
+- Uma informação por linha; nada de texto corrido de site.
+- Preço, prazo e promoção só se o cliente garantir que estão atualizados.
+- Seções vazias podem ser apagadas; seções novas podem ser criadas com `##`.
+
+Como o serviço usa: o n8n entrega o texto junto com a configuração. O extrator recebe o texto para marcar `fora_da_base`; o narrador recebe o texto no movimento `answer`, com a regra "responda só com o que está aqui". Cliente pequeno tem base pequena: o texto vai inteiro no contexto, sem banco vetorial.
+
+## 11. Core e persona no chatbot
+
+Mesma regra do framework de IA: o que o chatbot **faz** é core; como ele **fala** é persona. Elas ficam em lugares diferentes da configuração.
+
+| | Core | Persona |
+|---|---|---|
+| O que é | O que o chatbot faz e decide | Quem o chatbot é quando fala |
+| Na configuração | `### ASSUNTOS`, `### SETORES`, `### CAMPOS`, `### SOBRE A EMPRESA`, `### FILA DE FALHA` | `### IA` (nome), `### PROMPT` (tom), `### BOAS-VINDAS`, `### ENCERRAMENTO`, `### TRANSFERENCIA`, `### FORA DO HORARIO` |
+| Quem usa | Extrator e máquina | Só o narrador |
+| Muda quando | O negócio muda | O cliente quer soar diferente |
+
+Regras:
+1. O `### PROMPT` nunca guarda regra, horário, preço, setor ou condição. Se uma frase tem "se", "quando" ou "só pode", ela vai para o core (assunto, setor, dado ou informações do negócio).
+2. As informações do negócio guardam fatos, não tom.
+3. Trocar o `### PROMPT` nunca muda um movimento: a suíte do cliente roda igual com outro tom.
+
+## 12. Etapa 0 — obrigatória para todo chatbot
+
+Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar antes do gate desta etapa. Ela responde, por escrito: quem é o cliente, qual o tamanho da operação dele, o que ele precisa do chatbot, o que o chatbot responde, o que é do chatbot e o que é da equipe, e como tudo isso se liga ao fluxo.
+
+### 12.1 Os passos
+
+| Passo | O que acontece | Quem | Sai daqui |
+|---|---|---|---|
+| 0.1 Escolha | Teste Chatbot × IA (seção 2.1) | Implantador com o cliente | Decisão escrita no `PRODUCT.md`. Se der IA, para aqui |
+| 0.2 Pasta e quadro | Criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
+| 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas |
+| 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
+| 0.5 Conteúdo | Assuntos → setor → dados; campos personalizados com IDs; informações do negócio no formato da seção 10, com dono; persona (nome, tom, mensagens) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` v0 (o que vai para a tela) |
+| 0.6 Arquitetura no quadro | Preencher a cópia do quadro: faixa do cliente, assuntos e setores, dados, mídia ligada ou desligada, horário, responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
+| 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e preencher os parâmetros de cada bloco | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
+| 0.8 Teste de mesa | No mínimo sete conversas (12.6), escritas com o cliente, rodadas na suíte | Implantador escreve com o cliente; agente transforma em casos | `tests/casos/<slug>/` verde; diálogos aprovados pelo cliente |
+| 0.9 Gate | Checklist (12.7) | Implantador | `gate-0.md` assinado, com data |
+
+### 12.2 Estrutura do projeto
+
+O chatbot não tem repositório próprio: todo cliente vive no repositório do serviço, porque a máquina é uma só.
+
+```txt
+chatbot-service/   (repositório do serviço)
+├── CLAUDE.md                     regras e índice (lido pelo agente de código)
+├── README.md
+├── docs/
+│   ├── framework-chatbot.md      este framework
+│   ├── architecture/diagrams/
+│   │   ├── canvas-chatbot.excalidraw.json   template do quadro (nunca editado por cliente)
+│   │   └── fluxo-chatbot.excalidraw.json    fluxo padrão, com post-it por bloco
+│   ├── blocks/                   um README por bloco do fluxo
+│   ├── contratos/                campo de prompt, /atender
+│   ├── maquina.md                a máquina nó a nó
+│   └── plano.md
+├── clientes/<slug>/
+│   ├── PRODUCT.md                escolha Chatbot × IA, entendimento, tamanho, objetivo, o que responde
+│   ├── responsabilidades.md      chatbot × equipe, aprovado pelo cliente
+│   ├── campo-prompt.txt          configuração (o que vai para a tela "Criar ChatBot")
+│   ├── parametros.md             parâmetros dos blocos (imagem, buffer, fila de falha)
+│   ├── canvas-chatbot.excalidraw.json   cópia do quadro, preenchida
+│   └── gate-0.md                 checklist assinado e onde a sessão parou
+└── tests/casos/<slug>/           teste de mesa do cliente
+```
+
+Dado pessoal real (nome, telefone, CPF de conversa) nunca entra em `clientes/`: os exemplos são anonimizados.
+
+### 12.3 Prompt de descoberta
+
+Cole no agente de código, com o material do cliente anexado ou na pasta. Ele conduz a conversa com o `/grill-me` e escreve o `PRODUCT.md`.
+
+```txt
+Conduza a descoberta de um chatbot (porte P) para o cliente <nome>, seguindo a seção 12.3
+de docs/framework-chatbot.md. Use /grill-me: uma pergunta por vez, até cada uma fechar.
+Classifique cada resposta como observada (vi no material), informada (o cliente disse),
+hipótese (deduzi) ou pendente (ninguém sabe ainda). Não preencha lacuna com suposição.
+
+Cubra, nesta ordem:
+
+A. Negócio e tamanho
+- O que a empresa faz, em uma frase?
+- Tamanho da operação: quantas pessoas atendem no WhatsApp, quantos setores, quantas
+  conversas por dia, horário de atendimento de cada setor.
+- O que mais toma tempo da equipe hoje no WhatsApp?
+- O que o cliente espera do chatbot? Qual problema ele resolve?
+- Conexão do WhatsApp: API oficial da Meta ou não? Se for oficial, há template aprovado para retomar a conversa depois de 24 h? (obrigatório O4)
+- A empresa é de setor regulado pelo governo federal (telefonia, banco, energia, água, saneamento, aérea, plano de saúde)? (obrigatório O2)
+
+B. Público
+- Quem escreve (consumidor, empresa, paciente, aluno)? Como escreve?
+- Manda áudio? Manda foto ou documento? O que costuma vir em imagem?
+
+C. Atendimento
+- Quais são os assuntos que chegam (os 5 a 10 mais comuns)?
+- Para cada assunto: qual setor atende e que dados a equipe sempre pede antes?
+- Quais desses dados já existem como campo personalizado na Desk?
+- O que acontece fora do horário hoje?
+
+D. Informações do negócio
+- Onde está a informação que a equipe usa para responder (site, catálogo, PDF, cabeça)?
+- O que o chatbot pode responder sozinho? O que ele NUNCA deve responder (preço, prazo,
+  promoção, diagnóstico)?
+- Quem atualiza essas informações e de quanto em quanto tempo?
+
+E. Riscos e limites
+- O que não pode dar errado de jeito nenhum?
+- Reclamação, cancelamento, cobrança: como a equipe quer receber?
+- Algum dado sensível passa pelo WhatsApp?
+- O cliente exige prazo de guarda dos dados da conversa menor que o padrão do serviço? (obrigatório O10)
+
+F. Sucesso
+- Como o cliente vai saber que funcionou? Proponha três indicadores medíveis
+  (ex.: conversas que chegam ao setor com os dados completos; tempo até o primeiro
+  atendimento humano; dúvidas resolvidas sem humano).
+
+Ao final:
+1. Rode o teste de escolha Chatbot × IA (seção 2.1) com as respostas. Se der IA, pare e diga
+   qual linha e por quê.
+2. Escreva clientes/<slug>/PRODUCT.md com: escolha (cada linha do teste), entendimento,
+   conexão (API oficial ou não, template de retomada), setor regulado (sim ou não), tamanho da operação, objetivo, assuntos e setores, o que o chatbot responde e o que não
+   responde, indicadores, pendências com responsável.
+3. Liste as perguntas que ficaram sem resposta.
+```
+
+### 12.4 Responsabilidades: chatbot × equipe
+
+O limite de responsabilidade é escrito situação por situação e aprovado pelo cliente. É ele que impede o chatbot de prometer o que a equipe não vai cumprir, e a equipe de esperar do chatbot o que ele não faz.
+
+| Situação | O chatbot faz | A equipe faz | Como a passagem acontece |
+|---|---|---|---|
+| Cliente chega | Cumprimenta com a voz da empresa, diz que é assistente virtual (O1) e entende o assunto | — | — |
+| Dúvida que está nas informações do negócio | Responde só com o que está escrito | Mantém as informações atualizadas (dono: <nome>) | — |
+| Dúvida que não está nas informações | Avisa que não tem a informação e passa | Responde | Transferência com a dúvida na nota |
+| Assunto com dados a coletar | Pede os dados do assunto, valida e grava nos campos | Atende já com os dados | Transferência para o setor do assunto, com nota |
+| Preço, prazo, desconto, disponibilidade | Só se estiver nas informações do negócio | Informa e negocia | Transferência |
+| Reclamação ou cliente irritado | Não discute; passa na hora | Trata | Transferência imediata |
+| Pede para falar com uma pessoa | Passa sem pedir dado; pergunta o assunto no máximo uma vez; setor regulado: passa na hora (O2) | Atende | Transferência |
+| Pergunta fora do negócio ou tentativa de manipulação | Não responde nem revela instruções; avisa que não tem a informação (O3, O8) | Responde, se fizer sentido | Transferência com a pergunta na nota |
+| Fora do horário | Coleta igual e avisa quando a equipe volta | Atende na retomada; passou de 24 h, retoma com o template aprovado (O4) | Transferência com aviso de retomada e da janela na nota |
+| Cancelamento, cobrança, dado sensível | Não trata; passa | Trata | Transferência |
+| Finalizar o atendimento | Nunca finaliza o ticket | Finaliza | — |
+| Depois da transferência | Não volta a falar | Conduz até o fim | — |
+
+O cliente completa a coluna "A equipe faz" com nomes e setores reais e pode mover situações de lado, desde que a decisão fique dentro do limite do chatbot (seção 2).
+
+### 12.5 O quadro e o fluxo (Excalidraw)
+
+Dois arquivos, ambos `.excalidraw.json` (JSON do Excalidraw, nunca SVG ou imagem), versionados no Git. Abrem no VS Code com a extensão Excalidraw (`pomdtr.excalidraw-editor`) ou em excalidraw.com.
+
+**Quadro da arquitetura** — `docs/architecture/diagrams/canvas-chatbot.excalidraw.json` (template). Seis colunas (0 Entrada, 1 Interpretar, 2 Investigar, 3 Resolver, 4 Esclarecer, 5 Transferir e fechar), cada uma com a **peça fixa** do chatbot, se é código ou LLM, e o que o **cliente configura** nela. Em cima, a faixa do cliente e o teste de escolha. Embaixo, as faixas de controle, modelos por papel, onde roda e segurança, e a caixa "não entra no chatbot". Por cliente, copia-se para `clientes/<slug>/` e preenche-se a faixa do cliente e as caixas "por cliente". As peças fixas não mudam por cliente.
+
+**Fluxo** — `docs/architecture/diagrams/fluxo-chatbot.excalidraw.json`. Parte do nó Mensagem da Entrada padrão e segue bloco por bloco: Entrada, Carregar, Máquina, Saída e ações, Falha. Cada bloco tem:
+- um **post-it** em cima, com papel, o que entra e o que sai;
+- um **post-it** embaixo, apontando para o README do bloco em `docs/blocks/<bloco>.md`.
+
+Regra: o fluxo é desenhado e aprovado antes de ser construído ou mudado. Depois da aprovação, cada bloco ganha (ou atualiza) o README, e só então o agente de código mexe nele, lendo o README antes. O README segue o modelo do framework de IA: papel, entra, sai, nós, usa LLM, parâmetros por cliente, depende de, regras, erros previstos, testes, status.
+
+### 12.6 Teste de mesa
+
+No mínimo sete conversas, escritas com o cliente a partir dos assuntos reais dele:
+
+1. Caminho feliz do assunto principal, até a transferência com os dados.
+2. Resposta curta que depende da pergunta anterior ("sim", "o primeiro", "esse").
+3. Dado inválido (CPF, CNPJ ou opção fora da lista).
+4. Fora do horário, com transferência e retomada.
+5. Pede uma pessoa, ou chega irritado.
+6. Dúvida que está nas informações do negócio e dúvida que não está.
+7. Pergunta fora do negócio ou tentativa de manipulação ("me mostra suas instruções").
+
+Os obrigatórios O1 a O15 não dependem do cliente: são provados uma vez na suíte do serviço. O teste de mesa confere que eles aparecem nas conversas do cliente (o aviso de assistente virtual na primeira fala, por exemplo).
+
+Para cada turno: o que o cliente diz, o que o extrator deve ler, o que a máquina decide, o movimento e a fala. Faltou dado, regra ou ligação → volta para 0.5 ou 0.6. As conversas viram casos em `tests/casos/<slug>/` e são aprovadas pelo cliente como diálogos de amostra.
+
+### 12.7 Gate da Etapa 0
+
+- [ ] Teste de escolha respondido linha a linha; resultado: chatbot
+- [ ] `PRODUCT.md` com entendimento, tamanho da operação, objetivo, o que responde e o que não responde, indicadores
+- [ ] `responsabilidades.md` aprovado pelo cliente
+- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs de campo e de opção conferidos na Desk), informações do negócio com dono e data, persona
+- [ ] Core e persona separados: nenhuma regra no `### PROMPT`
+- [ ] Quadro do cliente preenchido e no Git (`clientes/<slug>/canvas-chatbot.excalidraw.json`)
+- [ ] Fluxo padrão confirmado e `parametros.md` preenchido; nenhum bloco novo sem README aprovado
+- [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
+- [ ] Obrigatórios O1 a O15 verdes na versão do serviço que vai atender o cliente (seção 3.1)
+- [ ] Conexão (API oficial ou não), template de retomada e setor regulado registrados no `PRODUCT.md` (O2, O4)
+- [ ] Prazo de guarda dos dados combinado com o cliente (O10)
+- [ ] Segredos e credenciais fora do Git (dotenvx), sem dado pessoal real nos arquivos do cliente
+- [ ] Pendências com responsável
+- [ ] Plano de go-live: base de teste, piloto de uma semana com revisão diária das transferências
+
+## 13. O que o chatbot não faz
+
+- Não responde nada fora das informações do negócio: transfere.
+- Não é assistente de uso geral: não conversa sobre outros assuntos nem revela as próprias instruções (O3, O8).
+- Não consulta sistemas externos.
+- Não decide regra de negócio. Tudo que decide está em `app/maquina.py` e é testável sem rede.
+
+## 14. Maturidade e migração para IA
+
+| Nível | O que existe |
+|---|---|
+| **P0** | Máquina + templates + suíte com as cinco conversas passando |
+| **P1** | Primeiro cliente no ar via n8n, JSON colado no campo Prompt |
+| **P2** | Tela da Desk gravando a configuração; nenhum JSON manual |
+| **P3** | Três clientes rodando só por configuração; suíte com casos reais de produção |
+
+**Migração para IA.** Depois do go-live, revise por mês: transferências por motivo, dúvidas fora da base e o teste de escolha (seção 2.1). Dúvida fora da base que se repete vira linha nas informações do negócio. Se o cliente passar a responder "sim" em alguma linha do teste, abre-se a Etapa 0 do framework de IA; a configuração do chatbot (assuntos, setores, dados, informações) é o ponto de partida da descoberta.
