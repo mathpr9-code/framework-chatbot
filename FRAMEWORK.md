@@ -351,13 +351,16 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | `abertura` ou `identificando_assunto` | pedido que não bate com nenhum assunto configurado | `transferida` para o setor geral, com o pedido na nota |
 | `identificando_assunto` | informou o assunto | `coletando_dado` ou `transferida` (assunto sem dados) |
 | `coletando_dado` / `escolhendo_opcao` | informou o dado válido / escolheu uma opção da lista | próximo dado do assunto (`coletando_dado` ou `escolhendo_opcao`); com a coleta concluída, `aguardando_confirmacao` (se o assunto pede) ou `transferida` para o setor do assunto |
+| `abertura` ou `identificando_assunto` | informou um dado junto com o assunto ("2ª via do boleto, meu CPF é …") | o dado é aceito com o assunto; a posição segue o próximo dado que ainda falta (o dado sozinho não muda a posição) |
 | `coletando_dado` / `escolhendo_opcao` | dado inválido ou opção fora da lista | mesma posição e mesma pergunta; `tentativas_campo` +1; no 3º → `transferida` |
-| `coletando_dado` | pulou dado opcional | próximo dado |
+| `coletando_dado` / `escolhendo_opcao` | resposta curta ("sim", "ok", "isso"…) que não responde à pergunta de dado ou de opções | **recusada**: fica gravada como fala do cliente, nunca como valor do dado; mesma posição e mesma pergunta, explicando com cordialidade para que o dado é preciso. "Não" para dado obrigatório: explica que o dado é necessário |
+| `coletando_dado` / `escolhendo_opcao` | pulou dado opcional (inclusive "não" ou "não sei") | próximo dado |
+| `encerrada` | mensagem nova no mesmo ticket | `abertura`: atendimento novo, do zero (ticket novo já começa do zero) |
 | `aguardando_confirmacao` | confirmou | `transferida` para o setor do assunto |
 | `aguardando_confirmacao` | negou ou corrigiu um dado | `coletando_dado` (o dado a corrigir) |
 | `oferecendo_ajuda` | trouxe um assunto | `coletando_dado` ou `identificando_assunto` |
 | `oferecendo_ajuda` | não precisa de mais nada | `encerrada` (despedida e nota, sem transferir) |
-| qualquer | mudou de assunto | os dados já dados ficam; segue para o próximo dado do assunto novo |
+| qualquer, menos `aguardando_confirmacao` (seção 8.2) | mudou de assunto | os dados já dados ficam; segue para o próximo dado do assunto novo |
 | qualquer | fez uma dúvida **com** entrada na tabela de respostas | **mesma posição**: responde pela entrada e mantém a pergunta aberta |
 | qualquer | dúvida **sem** entrada, ou a mesma entrada respondida no turno anterior | `transferida`, com a dúvida na nota (O3) |
 | qualquer | pediu pessoa ou sentimento negativo, com assunto conhecido ou setor regulado | `transferida` |
@@ -368,6 +371,8 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | qualquer | quer encerrar | `encerrada` |
 
 A ordem fixa da seção 9 (e as 15 regras de `docs/maquina.md`) continua valendo para escolher o movimento; ela passa a ler a posição desta tabela em vez de deduzi-la.
+
+**Na implementação (T4, 30/11/2026):** a tabela é dado no código (`app/transicoes.py`), testada linha a linha sem modelo. Cada turno diz qual evento levou à posição nova, e a máquina confere a transição contra a tabela: o `diagnostico` mostra o `evento`, o `evento_recusado` e `fora_da_tabela`, e a suíte garante que nenhum caso sai da tabela. As linhas de dado junto com o assunto, de resposta curta, de pular opcional em lista e de `encerrada` → `abertura` entraram em 30/11/2026, aprovadas uma a uma.
 
 ### 8.2 Schema por posição e regras sem LLM
 
