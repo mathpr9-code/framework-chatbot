@@ -155,9 +155,9 @@ modelos/cliente/          arquivos que cada cliente preenche na Etapa 0
 | Porte | Para quem | Repositório |
 |---|---|---|
 | **P · Chatbot** | Empresa pequena: dúvidas, coleta de dados, transferência | este |
-| M e G · Agentes de IA | Atendimento que consulta sistemas, executa processos e resolve sozinho | [mp-ai-platform](https://github.com/mathpr9-code/mp-ai-platform) |
+| M e G · Agentes de IA | Atendimento que consulta sistemas, executa processos e resolve sozinho | [MP-AI](https://github.com/mathpr9-code/MP-AI) |
 | Plataformas | Framework para construir plataformas | [framework-plataformas](https://github.com/mathpr9-code/framework-plataformas) |
 
 ---
 
-Criado por **Matheus Prado** ([@mathpr9-code](https://github.com/mathpr9-code)). Licença [CC BY 4.0](LICENSE.md): pode usar e adaptar, com crédito.
+Criado por **Matheus Pereira Ribeiro** ([@mathpr9-code](https://github.com/mathpr9-code)). Licença [CC BY 4.0](LICENSE.md): pode usar e adaptar, com crédito.
