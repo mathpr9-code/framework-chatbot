@@ -175,7 +175,7 @@ A mesma máquina atende nichos diferentes: uma escola com 5 assuntos sem dado ne
 - **Dado** = uma informação de atendimento do **catálogo fixo da máquina**: CNPJ, CPF, nome, telefone, e-mail, CEP, data, pedido, texto. Cada dado do catálogo tem validação e máscara próprias, iguais para todos os clientes. Campos de opção da Desk também contam como dado.
 - **Destino do dado:** se existe campo personalizado ligado a ele, vai para o campo e para a nota; se não existe, vai só para a nota interna.
 - **Privacidade:** o dado aparece inteiro só na nota e no campo da Desk; em registro, log e erro ele é sempre mascarado.
-- Cliente sem assuntos configurados: a máquina pede todos os campos e transfere pelo setor sugerido, como antes.
+- O setor vem só da tabela assunto → setor; o extrator não escolhe setor. Com mais de um setor, `### ASSUNTOS` é obrigatório. Com um setor só, sem assuntos, a máquina pede todos os campos e transfere para ele.
 
 Formato no campo de prompt: `docs/contratos/campo-prompt.md` (`### ASSUNTOS`, `### FORA DO HORARIO`, "Dados e máscara").
 
@@ -319,7 +319,7 @@ Uma linha por ticket, em Postgres (`chatbot_estado`):
 | `campos` (jsonb) | `{ "<id_campo>": valor }` — para opção, o valor é o ID da opção (lista de IDs em múltipla opção) |
 | `campo_pendente` | ID do campo perguntado e ainda não respondido |
 | `tentativas_campo` | reparos seguidos do mesmo dado (no 3º inválido → transfere, regra 4 da seção 9) |
-| `setor_sugerido` | ID do setor que o extrator apontou pela conversa |
+| `setor_sugerido` | (fora de uso desde o T3a: o setor vem só da tabela assunto → setor) |
 | `assunto` | nome do assunto identificado (vazio até a conversa deixar claro) |
 | `dados` (jsonb) | `{ "<nome do dado>": valor }` dos dados do catálogo que não têm campo na Desk (vão só para a nota) |
 | `turno` | contador |
@@ -393,7 +393,7 @@ Se a regra resolveu, o extrator não roda e o registro do turno anota isso.
 
 A tabela completa, com as 15 regras do Resolver e o que cada nó faz, está em `docs/maquina.md`. Resumo:
 
-**Toda transferência tem assunto**, que é o que o cliente pediu. O destino é o cruzamento do assunto com o setor: o setor do assunto configurado; senão, o setor que a conversa indicou; senão, o **setor geral**. A fila de reserva (`### FILA DE FALHA`) é só para falha da máquina, e quem a usa é o n8n.
+**Toda transferência tem assunto**, que é o que o cliente pediu. O destino é o cruzamento do assunto com o setor: o setor do assunto configurado; senão, o **setor geral**. O extrator nunca escolhe setor. Cliente que só mandou dados, sem dizer do que se trata: a IA pergunta o assunto. A fila de reserva (`### FILA DE FALHA`) é só para falha da máquina, e quem a usa é o n8n.
 
 1. Cliente pediu uma pessoa ou chegou irritado, com o assunto conhecido → `transfer`.
 2. O mesmo, sem assunto conhecido → pergunta o assunto uma vez. Continuou sem assunto → `transfer` para o setor geral, com o pedido na nota.
