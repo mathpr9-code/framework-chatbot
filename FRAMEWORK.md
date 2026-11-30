@@ -474,6 +474,21 @@ Dois arquivos, ambos `.excalidraw.json` (JSON do Excalidraw, nunca SVG ou imagem
 
 **Quadro da arquitetura** — `docs/architecture/diagrams/canvas-chatbot.excalidraw.json` (template). Seis colunas (0 Entrada, 1 Interpretar, 2 Investigar, 3 Resolver, 4 Esclarecer, 5 Transferir e fechar), cada uma com a **peça fixa** do chatbot, se é código ou LLM, e o que o **cliente configura** nela. Em cima, a faixa do cliente e o teste de escolha. Embaixo, as faixas de controle, modelos por papel, onde roda e segurança, e a caixa "não entra no chatbot". Por cliente, copia-se para `clientes/<slug>/` e preenche-se a faixa do cliente e as caixas "por cliente". As peças fixas não mudam por cliente.
 
+**Códigos das peças.** O quadro usa os códigos do catálogo de peças do framework de IA. **Peça fixa** é a opção do catálogo que o chatbot usa sempre, igual para todos os clientes; **por cliente** é o que se preenche na Etapa 0.
+
+| Código | Etapa | Peça |
+|---|---|---|
+| M2 | Entrada (mídia) | Áudio transcrito e seguido como texto |
+| M3 | Entrada (mídia) | Imagem lida por modelo de visão, com saída em JSON estrito |
+| B3 | Entrada (buffer) | Janela deslizante: o tempo recomeça a cada mensagem nova, com teto máximo |
+| N2 | Interpretar | Extrator nível 2, comandos e campos: devolve atos, dados, correções e cancelamentos (N1 só classifica; N3 também resolve referências) |
+| RES3 | Resolver | Regra ou tabela em código; o LLM só redige |
+| ESC1 | Esclarecer | Pergunta pelo dado que falta |
+| ESC5 | Esclarecer | Reformula quando a resposta não encaixou |
+| TR1 | Transferir | Transferência por regra fixa |
+| TR2 | Transferir | Transferência por sinal na fala (pediu pessoa, irritado), com trava em código |
+| TR4 | Transferir | Roteamento por setor |
+
 **Fluxo** — `docs/architecture/diagrams/fluxo-chatbot.excalidraw.json`. Parte do nó Mensagem da Entrada padrão e segue bloco por bloco: Entrada, Carregar, Máquina, Saída e ações, Falha. Cada bloco tem:
 - um **post-it** em cima, com papel, o que entra e o que sai;
 - um **post-it** embaixo, apontando para o README do bloco em `docs/blocks/<bloco>.md`.
