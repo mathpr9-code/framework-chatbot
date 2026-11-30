@@ -147,7 +147,7 @@ Regras que todo chatbot cumpre, em todo cliente, sem configuração para desliga
 | **O9** | **Limite de consumo.** Mensagem do cliente cortada num tamanho máximo; teto de turnos por ticket (passou → transfere, motivo `limite_turnos`); teto de turnos por empresa por dia (passou → 429 → ramo Falha). | OWASP LLM10 (consumo sem limite): número abusivo não pode gerar conta | Máquina + Falha | Testes de cada teto | A construir |
 | **O10** | **Retenção e exclusão (LGPD).** Registro do turno e estado têm prazo de guarda e são apagados sozinhos ao vencer; pedido de exclusão de um ticket é atendido por script. | Finalidade e prazo de tratamento | Máquina (banco) | Teste da limpeza; script de exclusão | A construir (prazo a decidir) |
 | **O11** | **Estado expira pela regra do cliente.** Conversa parada além do prazo definido na Etapa 0 recomeça do zero (assunto, dados e contadores). O prazo é decisão do cliente (seção 4.3), não um número fixo: na API oficial, o padrão acompanha a janela de 24 h; no espelhamento, vale o que o cliente definir (pode não expirar enquanto o ticket estiver aberto) | O cliente que volta depois de muito tempo é outro atendimento | Máquina (Entrada do serviço) | Caso: turno depois do prazo → `welcome`; sem prazo → continua | A construir |
-| **O12** | **Turno como par** (seção 5.1): pergunta aberta gravada para todos os tipos (dado, sim/não, opções, assunto, mais algo) e resposta curta lida contra ela; sem pergunta aberta, resposta curta nunca dispara ação | "Sim", "ok", "o primeiro" só têm sentido junto da pergunta | Máquina (estado) | TUR-002 e casos de resposta curta por tipo de pergunta | Parcial: o dado pendente existe; faltam os outros tipos |
+| **O12** | **Turno como par** (seção 5.1): pergunta aberta gravada para todos os tipos (dado, sim/não, opções, assunto, mais algo) e resposta curta lida contra ela; sem pergunta aberta, resposta curta nunca dispara ação | "Sim", "ok", "o primeiro" só têm sentido junto da pergunta | Máquina (estado) | TUR-002 e casos de resposta curta por tipo de pergunta | Parcial: pergunta aberta gravada para dado, opções e assunto (T1); faltam sim/não e "algo mais?" e a leitura por regra (T2) |
 | **O13** | **Cliente nunca sem resposta.** Erro, máquina fora do ar ou teto de consumo → mensagem de falha, fila de falha e nota com o motivo. | Atendimento não pode cair no vazio | Falha | Execução na conta de teste com erro provocado | Desenhado; constrói na etapa 5 |
 | **O14** | **Toda mensagem tem resposta.** Vídeo, documento, figurinha, localização e contato têm resposta padrão; mensagem repetida não gera segundo turno; o buffer tem teto de espera. | Nada pode cair no vazio na entrada | Entrada | Execução na conta de teste com cada tipo | Parcial: duplicada feita; tipos e teto a construir |
 | **O15** | **Métricas por turno.** Todo turno grava movimento, motivo da transferência, se os dados do assunto estavam completos e se resolveu sem humano; uma consulta pronta dá os indicadores da Etapa 0 para a revisão mensal. | Sem medida não há revisão nem migração para IA | Máquina (registro) | Consulta rodando no banco de desenvolvimento | Parcial: movimento e motivo já gravados |
@@ -329,16 +329,16 @@ Uma linha por ticket, em Postgres (`chatbot_estado`):
 
 **Posições** (lista fechada, igual para todos os clientes; a antiga `fase` vira posição assim: `abertura` → `abertura`; `coletando` → `identificando_assunto`, `coletando_dado`, `escolhendo_opcao` ou `oferecendo_ajuda`; `transferido` → `transferida`; `encerrado` → `encerrada`):
 
-| Posição | O que se espera do cliente | Pergunta aberta | Hoje no serviço |
+| Posição | O que se espera do cliente | Pergunta aberta | No serviço (T1, 30/11) |
 |---|---|---|---|
-| `abertura` | Primeira fala; dizer o que precisa | nenhuma | existe (`fase = abertura`) |
-| `identificando_assunto` | Dizer o assunto, quando não ficou claro | `assunto` | existe dentro de `coletando` |
-| `coletando_dado` | O dado da pergunta aberta | `dado` | existe (`campo_pendente`) |
-| `escolhendo_opcao` | Uma das opções numeradas (campo de opção) | `opcoes` | existe dentro de `coletando` |
+| `abertura` | Primeira fala; dizer o que precisa | nenhuma | existe |
+| `identificando_assunto` | Dizer o assunto, quando não ficou claro | `assunto` | existe |
+| `coletando_dado` | O dado da pergunta aberta | `dado` | existe |
+| `escolhendo_opcao` | Uma das opções numeradas (campo de opção) | `opcoes` | existe |
 | `aguardando_confirmacao` | Sim ou não, quando o assunto pede confirmação dos dados (passo 0.5) | `sim_nao` | a construir |
 | `oferecendo_ajuda` | Responder "posso ajudar em algo mais?", depois de uma dúvida respondida sem assunto em andamento | `mais_algo` | a construir |
-| `transferida` | Nada; o ticket é da equipe | nenhuma | existe (`fase = transferido`) |
-| `encerrada` | Nada; mensagem nova abre conversa nova | nenhuma | existe (`fase = encerrado`) |
+| `transferida` | Nada; o ticket é da equipe | nenhuma | existe |
+| `encerrada` | Nada; mensagem nova abre conversa nova | nenhuma | existe |
 
 ### 8.1 Tabela de transições (fixa, igual para todos os clientes)
 
