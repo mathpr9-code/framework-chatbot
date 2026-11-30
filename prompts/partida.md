@@ -33,6 +33,6 @@ Regras de trabalho:
     algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
     pare e me diga.
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
-    (não o do agente) e confira com git config user.name. Commits sem linha de co-autoria
-    do agente.
+    (não o do agente) e confira com git config user.name. O autor do commit é sempre o
+    dono do repositório; a co-autoria do agente pode constar na mensagem.
 ```
