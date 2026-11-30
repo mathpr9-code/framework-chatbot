@@ -16,7 +16,9 @@ A. Negócio e tamanho
   conversas por dia, horário de atendimento de cada setor.
 - O que mais toma tempo da equipe hoje no WhatsApp?
 - O que o cliente espera do chatbot? Qual problema ele resolve?
-- Conexão do WhatsApp: API oficial da Meta ou não? Se for oficial, há template aprovado para retomar a conversa depois de 24 h? (obrigatório O4)
+- Budget: quanto pode gastar com o chatbot por mês (ou por conversa)? É o limite para o arquiteto escolher os modelos (seção 4.2).
+- Conexão do WhatsApp: API oficial da Meta ou API de espelhamento? Se for oficial, a equipe responde no fim de semana? Há template aprovado para retomar depois de 24 h? (O4, seção 4.3)
+- Quando uma conversa parada deve recomeçar do zero? (O11, seção 4.3)
 - A empresa é de setor regulado pelo governo federal (telefonia, banco, energia, água, saneamento, aérea, plano de saúde)? (obrigatório O2)
 
 B. Público
@@ -50,7 +52,7 @@ Ao final:
 1. Rode o teste de escolha Chatbot × IA (seção 2.1) com as respostas. Se der IA, pare e diga
    qual linha e por quê.
 2. Escreva clientes/<slug>/PRODUCT.md com: escolha (cada linha do teste), entendimento,
-   conexão (API oficial ou não, template de retomada), setor regulado (sim ou não), tamanho da operação, objetivo, assuntos e setores, o que o chatbot responde e o que não
+   conexão (API oficial ou não, template de retomada), setor regulado (sim ou não), budget, tamanho da operação, objetivo, assuntos e setores, o que o chatbot responde e o que não
    responde, indicadores, pendências com responsável.
 3. Liste as perguntas que ficaram sem resposta.
 ```

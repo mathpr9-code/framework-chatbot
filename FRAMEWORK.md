@@ -49,6 +49,9 @@ Regras de trabalho:
 10. Os obrigatórios O1 a O15 (seção 3.1) não se negociam por cliente. Se o cliente pedir
     algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
     pare e me diga.
+11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
+    (não o do agente) e confira com git config user.name. Commits sem linha de co-autoria
+    do agente.
 ```
 
 ## 1. Para que serve
@@ -368,7 +371,7 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 | Passo | O que acontece | Quem | Sai daqui |
 |---|---|---|---|
 | 0.1 Escolha | Teste Chatbot × IA (seção 2.1) | Implantador com o cliente | Decisão escrita no `PRODUCT.md`. Se der IA, para aqui |
-| 0.2 Pasta e quadro | Criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
+| 0.2 Pasta e quadro | Conferir a identidade do Git (commits no nome do autor do repositório, sem co-autoria do agente); criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
 | 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas |
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
 | 0.5 Conteúdo | Assuntos → setor → dados; campos personalizados com IDs; informações do negócio no formato da seção 10, com dono; persona (nome, tom, mensagens) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` v0 (o que vai para a tela) |
