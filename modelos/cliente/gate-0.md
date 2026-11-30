@@ -11,7 +11,10 @@ Checklist da seção 12.7 do `FRAMEWORK.md`. Assinado por: <nome> em <data>.
 - [ ] Modelo de cada papel escolhido pelo arquiteto, com versão e reserva, aprovado na prova com os casos do cliente e dentro do budget
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido
 - [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
-- [ ] Obrigatórios O1 a O15 verdes na versão do serviço
+- [ ] `respostas.yaml` preenchido, com ID, dono e data, aprovado pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
+- [ ] Teste de mesa anotado com posição antes e depois e evento aceito ou recusado em cada turno; nenhum turno fora da tabela de transições
+- [ ] Casos TUR-001 a TUR-008 verdes na versão do serviço
+- [ ] Obrigatórios O1 a O16 verdes na versão do serviço
 - [ ] Decisões do cliente tomadas no quadro e registradas (seção 4.3): conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados
 - [ ] Prazo de guarda dos dados combinado (O10)
 - [ ] Segredos fora do Git; nenhum dado pessoal real nos arquivos

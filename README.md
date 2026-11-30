@@ -5,7 +5,7 @@
 
 > **In English.** A framework for building WhatsApp pre-service chatbots for small businesses: an LLM reads each message into strict JSON and another LLM writes the reply, while a deterministic state machine makes every decision (ask, answer, transfer, close). It defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 15 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), the standard flow block by block, and ready-to-use prompts for a coding agent to run the whole process.
 
-Framework v2.4 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.5 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -64,6 +64,8 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 | 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Redige a fala a partir do movimento já decidido; se falhar, a máquina monta a resposta |
 | 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
 
+**Máquina de estados fixa, igual para todos os clientes.** A conversa tem posições fechadas (abertura, identificando o assunto, coletando dado, escolhendo opção, aguardando confirmação, oferecendo ajuda, transferida, encerrada) e uma tabela de transições: a posição só muda por evento aceito nela ([`FRAMEWORK.md`, seções 8 a 8.2](FRAMEWORK.md)). Por cliente muda só a tabela de respostas e a ordem dos dados.
+
 **Controle do turno: o modelo só traduz.** A pergunta aberta fica no estado; respostas curtas e dados ("sim", "a segunda", CPF, data) são resolvidos por regra antes de qualquer LLM; o extrator devolve eventos com o trecho literal da fala, aceitos só se forem uma transição permitida; a resposta sai de uma tabela de respostas (sem entrada, o chatbot diz que não sabe e transfere), e nada é enviado se o cliente mandou mensagem nova ou um humano assumiu ([`FRAMEWORK.md`, seção 5.1](FRAMEWORK.md)).
 
 **Cada cliente tem a sua arquitetura, montada no quadro na Etapa 0.** A máquina e o fluxo são os mesmos; o que muda são decisões tiradas das informações do cliente: conexão (API oficial, com janela de 24 h, ou espelhamento, sem janela), mensagem de fora do horário, expiração da conversa, mídia, setor regulado, guarda dos dados e modelos ([`FRAMEWORK.md`, seção 4.3](FRAMEWORK.md)).
@@ -82,7 +84,7 @@ Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://
 
 ## 4. Obrigatórios de todo chatbot
 
-Quinze regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
+Dezesseis regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
 
 | | Obrigatório | Origem |
 |---|---|---|
@@ -101,6 +103,7 @@ Quinze regras que valem para todo chatbot, sem configuração para desligar. Cad
 | O13 | Cliente nunca sem resposta: erro vai para um ramo de falha | Operação |
 | O14 | Toda mensagem tem resposta (figurinha, documento, localização…) | Operação |
 | O15 | Métricas por turno para a revisão mensal | Operação |
+| O16 | A posição só muda por evento aceito na tabela de transições; a resposta só sai da tabela de respostas | Controle do turno |
 
 ## 5. Etapa 0: como um chatbot novo nasce
 
@@ -115,14 +118,14 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 | 0.5 Conteúdo | Assuntos → setor → dados, informações do negócio, persona | `campo-prompt.txt` |
 | 0.6–0.7 Arquitetura, modelos e fluxo | Quadro preenchido, modelo de cada papel escolhido pelo arquiteto (arquitetura, desafio, budget), parâmetros de cada bloco | `parametros.md` |
 | 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente | Casos de teste verdes |
-| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O15 | `gate-0.md` assinado |
+| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O16 | `gate-0.md` assinado |
 
 ## 6. Como usar este repositório
 
 1. **Leia o [`FRAMEWORK.md`](FRAMEWORK.md).** É o texto completo: princípios, obrigatórios, seis etapas do turno, movimentos, estado, regras de transferência, formato das informações do negócio, core e persona, Etapa 0.
 2. **Abra um agente de código** (Claude Code, por exemplo) no repositório do serviço que implementa a máquina, com uma cópia do framework em `docs/framework-chatbot.md`, e cole o [prompt de partida](prompts/partida.md). Ele conduz a Etapa 0 um passo por vez e para em cada saída para aprovação.
 3. **Na descoberta (passo 0.3)**, o agente usa o [prompt de descoberta](prompts/descoberta.md) e escreve o `PRODUCT.md`.
-4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `parametros.md` e `gate-0.md`.
+4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `respostas.yaml` (tabela de respostas), `parametros.md` e `gate-0.md`.
 5. **Antes de mexer num bloco do fluxo**, leia o README dele em [`blocos/`](blocos/). Bloco novo ou mudado só depois de desenhado no quadro e aprovado.
 
 A configuração inteira de um cliente cabe num campo de texto com seções. Exemplo completo e válido em [`modelos/cliente/campo-prompt.txt`](modelos/cliente/campo-prompt.txt):
@@ -140,7 +143,7 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 ## 7. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.4)
+FRAMEWORK.md              o framework completo (v2.5)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)

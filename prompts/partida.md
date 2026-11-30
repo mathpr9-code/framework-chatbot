@@ -29,7 +29,7 @@ Regras de trabalho:
    PROMPT e nas mensagens.
 8. Teste de mesa (seção 12.6) antes do gate; cada conversa vira caso em tests/casos/.
 9. Ao fim de cada sessão, registre onde parou em clientes/<slug>/gate-0.md.
-10. Os obrigatórios O1 a O15 (seção 3.1) não se negociam por cliente. Se o cliente pedir
+10. Os obrigatórios O1 a O16 (seção 3.1) não se negociam por cliente. Se o cliente pedir
     algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
     pare e me diga.
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório

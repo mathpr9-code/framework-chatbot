@@ -1,0 +1,16 @@
+# Tabela de respostas do cliente (FRAMEWORK.md, seção 10), preenchida no passo 0.5 da Etapa 0.
+# Uma entrada por bloco das informações do negócio e por pergunta e resposta.
+# O chatbot só responde com uma entrada; sem entrada, diz que não tem a informação e transfere.
+respostas:
+  horario:
+    texto: "Atendemos de segunda a sexta, das 8h às 18h."
+    dono: recepção
+    atualizado_em: 2026-11-30
+  entrega:
+    texto: "Entregamos para todo o Brasil. O frete é calculado no orçamento."
+    dono: comercial
+    atualizado_em: 2026-11-30
+  forma_pagamento:
+    texto: "Pix, cartão em até 3x e boleto."
+    dono: financeiro
+    atualizado_em: 2026-11-30
