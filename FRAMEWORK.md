@@ -350,7 +350,7 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | `abertura` | assunto não ficou claro | `identificando_assunto` |
 | `abertura` ou `identificando_assunto` | pedido que não bate com nenhum assunto configurado | `transferida` para o setor geral, com o pedido na nota |
 | `identificando_assunto` | informou o assunto | `coletando_dado` ou `transferida` (assunto sem dados) |
-| `coletando_dado` / `escolhendo_opcao` | informou o dado válido / escolheu uma opção da lista | próximo dado do assunto (`coletando_dado` ou `escolhendo_opcao`); com a coleta concluída, `aguardando_confirmacao` (se o assunto pede) ou `transferida` para o setor do assunto |
+| `coletando_dado` / `escolhendo_opcao` | informou o dado válido / escolheu uma opção da lista | próximo dado do assunto (`coletando_dado` ou `escolhendo_opcao`); com a coleta concluída, `oferecendo_ajuda`: antes de transferir, a IA pergunta se pode ajudar em algo mais (a transferência nunca é presumida logo depois de um dado) |
 | `abertura` ou `identificando_assunto` | informou um dado junto com o assunto ("2ª via do boleto, meu CPF é …") | o dado é aceito com o assunto; a posição segue o próximo dado que ainda falta (o dado sozinho não muda a posição) |
 | `coletando_dado` / `escolhendo_opcao` | dado inválido ou opção fora da lista | mesma posição e mesma pergunta; `tentativas_campo` +1; no 3º → `transferida` |
 | `coletando_dado` / `escolhendo_opcao` | resposta curta ("sim", "ok", "isso"…) que não responde à pergunta de dado ou de opções | **recusada**: fica gravada como fala do cliente, nunca como valor do dado; mesma posição e mesma pergunta, explicando com cordialidade para que o dado é preciso. "Não" para dado obrigatório: explica que o dado é necessário |
@@ -359,9 +359,9 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | `aguardando_confirmacao` | confirmou | `transferida` para o setor do assunto |
 | `aguardando_confirmacao` | negou ou corrigiu um dado | `coletando_dado` (o dado a corrigir) |
 | `oferecendo_ajuda` | trouxe um assunto | `coletando_dado` ou `identificando_assunto` |
-| `oferecendo_ajuda` | não precisa de mais nada | `encerrada` (despedida e nota, sem transferir) |
+| `oferecendo_ajuda` | não precisa de mais nada (lido no contexto: "não", "só isso", "pode passar", "obrigado"…) | com o assunto coletado: `transferida` para o setor do assunto, com a nota; sem assunto em andamento: `encerrada` (despedida e nota, sem transferir) |
 | qualquer, menos `aguardando_confirmacao` (seção 8.2) | mudou de assunto | os dados já dados ficam; segue para o próximo dado do assunto novo |
-| qualquer | fez uma dúvida **com** entrada na tabela de respostas | **mesma posição**: responde pela entrada e mantém a pergunta aberta |
+| qualquer | fez uma dúvida **com** entrada na tabela de respostas | **mesma posição**: responde pela entrada e mantém a pergunta aberta; se a coleta já terminou, responde e pergunta se pode ajudar em algo mais (`oferecendo_ajuda`) |
 | qualquer | dúvida **sem** entrada, ou a mesma entrada respondida no turno anterior | `transferida`, com a dúvida na nota (O3) |
 | qualquer | pediu pessoa ou sentimento negativo, com assunto conhecido ou setor regulado | `transferida` |
 | qualquer | pediu pessoa ou sentimento negativo, sem assunto conhecido | `identificando_assunto` uma vez; insistiu ou continuou sem assunto → `transferida` para o setor geral |
@@ -383,8 +383,8 @@ As **regras sem LLM** rodam antes do extrator:
 | Pergunta aberta | Regra |
 |---|---|
 | `sim_nao` | Lista fechada de formas: "sim", "não", "ok", "pode ser", "isso", "fechado", mais as formas próprias do cliente (passo 0.5) |
-| `opcoes` | "2", "a segunda", ou o texto exato da opção (sem acento e sem maiúscula), casado com `pergunta_aberta.opcoes` |
-| `dado` | Parser do catálogo de dados (CPF, CNPJ, telefone, e-mail, CEP, data), com validação |
+| `opcoes` | "2", "a segunda", o texto exato da opção (sem acento e sem maiúscula), ou abreviação e erro de digitação que combinem com uma só opção (sem negação e sem palavras a mais), casado com `pergunta_aberta.opcoes`. A IA mostra as opções numeradas na ordem da configuração. Ambíguo ou nenhuma: o extrator lê no contexto e o código confere |
+| `dado` | Parser do catálogo de dados (CPF, CNPJ, telefone, e-mail, CEP, data), com validação, só quando a mensagem é apenas o dado (aceita "meu CPF é …"); dado junto com outra coisa: o extrator lê a sentença inteira |
 | Botão ou lista do WhatsApp | O id do botão é o evento |
 
 Se a regra resolveu, o extrator não roda e o registro do turno anota isso.
