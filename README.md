@@ -5,7 +5,7 @@
 
 > **In English.** A framework for building WhatsApp pre-service chatbots for small businesses: an LLM reads each message into strict JSON and another LLM writes the reply, while a deterministic state machine makes every decision (ask, answer, transfer, close). It defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 15 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), the standard flow block by block, and ready-to-use prompts for a coding agent to run the whole process.
 
-Framework v2.1 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.2 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -57,12 +57,14 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 | Etapa do turno | Onde | O que faz |
 |---|---|---|
 | Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
-| 1 Interpretar | LLM (extrator) | Lê a mensagem com o estado e as últimas falas e devolve JSON estrito, com schema gerado da configuração |
+| 1 Interpretar | LLM (extrator, modelo escolhido por cliente) | Lê a mensagem com o estado e as últimas falas e devolve JSON estrito, com schema gerado da configuração |
 | Validar | código | Catálogo de dados com validação e máscara; nome → ID |
 | 2 Investigar | código | Setor do assunto, dados que faltam, horário e retomada |
 | 3 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
-| 4 Esclarecer | LLM (narrador) | Redige a fala a partir do movimento já decidido; se falhar, a máquina monta a resposta |
+| 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Redige a fala a partir do movimento já decidido; se falhar, a máquina monta a resposta |
 | 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
+
+**Nenhum modelo é chumbado.** O framework fixa o papel e o contrato de cada etapa com LLM; o modelo de cada papel (extrator, narrador, áudio, imagem e os reservas) é escolhido pelo arquiteto para cada cliente, de um catálogo (Claude Haiku 5.5, GPT 6 Luna, GPT-5.4 mini, Qwen3.8 Flash, Gemini Flash, GPT 6.1 Terra…), de acordo com a arquitetura, o desafio e o budget do cliente. A escolha passa por uma prova com os casos do próprio cliente antes de ir para produção ([`FRAMEWORK.md`, seção 4.2](FRAMEWORK.md)).
 
 **Quadro da arquitetura** ([`diagramas/canvas-chatbot.excalidraw.json`](diagramas/canvas-chatbot.excalidraw.json)): o que é peça fixa e o que o cliente preenche, coluna por coluna.
 
@@ -107,7 +109,7 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 | 0.3 Descoberta | Negócio, público, atendimento, informações, riscos e sucesso, uma pergunta por vez | `PRODUCT.md` |
 | 0.4 Responsabilidades | Chatbot × equipe, situação por situação | `responsabilidades.md` aprovado pelo cliente |
 | 0.5 Conteúdo | Assuntos → setor → dados, informações do negócio, persona | `campo-prompt.txt` |
-| 0.6–0.7 Arquitetura e fluxo | Quadro preenchido, parâmetros de cada bloco | `parametros.md` |
+| 0.6–0.7 Arquitetura, modelos e fluxo | Quadro preenchido, modelo de cada papel escolhido pelo arquiteto (arquitetura, desafio, budget), parâmetros de cada bloco | `parametros.md` |
 | 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente | Casos de teste verdes |
 | 0.9 Gate | Checklist, incluindo os obrigatórios O1–O15 | `gate-0.md` assinado |
 
@@ -134,7 +136,7 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 ## 7. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.1)
+FRAMEWORK.md              o framework completo (v2.2)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)

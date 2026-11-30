@@ -25,6 +25,7 @@ Passos 0.1 e 0.3 da Etapa 0 (`FRAMEWORK.md`, seções 2.1 e 12.3). Cada resposta
 - Conexão do WhatsApp (API oficial ou não) e template de retomada (O4):
 - Setor regulado (O2):
 - Prazo de guarda dos dados (O10):
+- Budget com o chatbot (por mês ou por conversa), para a escolha dos modelos (seção 4.2):
 
 ## Assuntos e setores
 

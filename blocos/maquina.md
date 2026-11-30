@@ -4,7 +4,7 @@ Papel: decidir o turno e redigir a resposta. É o chatbot propriamente dito.
 Entra: pedido do `POST /atender` (bloco Carregar), com o token de serviço no cabeçalho.
 Sai: `duplicada`, `texto` (até 2 bolhas separadas por `|||`) e `acoes` (`campos_personalizados`, `nota_interna`, `transferir_para`); ou erro 401, 409, 422 ou 5xx com `id` rastreável.
 Nós ou módulos (serviço da máquina, `docs/maquina.md`): 1 Entrada do serviço (token, configuração, trava, mensagem repetida, estado) → 2 Interpretar (extrator) → 3 Validar → 4 Investigar → 5 Resolver (máquina de estados, 15 regras em ordem fixa) → 6 Esclarecer (narrador) → 7 Ações → 8 Gravar (estado e registro do turno).
-Usa LLM: sim, dois. Extrator `anthropic/claude-haiku-5.5` (`app/prompts/extrator.md`, schema estrito gerado da configuração); narrador `openai/gpt-6-luna` (`app/prompts/narrador.md`). Os dois versionados no repositório.
+Usa LLM: sim, dois papéis: extrator (`app/prompts/extrator.md`, schema estrito gerado da configuração) e narrador (`app/prompts/narrador.md`). O modelo de cada papel vem do catálogo e é escolhido por cliente (framework, seção 4.2); ponto de partida medido: extrator `anthropic/claude-haiku-5.5`, narrador `openai/gpt-6-luna`. Parâmetros por família em `llm._parametros_do_modelo`.
 Parâmetros por cliente: nenhum no código; a configuração vem no pedido (campo de prompt).
 Depende de: Postgres (schema próprio, papel com permissão mínima); OpenRouter; Langfuse.
 Regras: o LLM lê e redige, o código decide; nomes para o LLM, IDs para o n8n; nunca finaliza o ticket; dado pessoal mascarado em registro, log e narrador.

@@ -8,6 +8,7 @@ Checklist da seção 12.7 do `FRAMEWORK.md`. Assinado por: <nome> em <data>.
 - [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs conferidos), informações do negócio com dono e data, persona
 - [ ] Core e persona separados: nenhuma regra no `### PROMPT`
 - [ ] Quadro do cliente preenchido e no Git
+- [ ] Modelo de cada papel escolhido pelo arquiteto, com versão e reserva, aprovado na prova com os casos do cliente e dentro do budget
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido
 - [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
 - [ ] Obrigatórios O1 a O15 verdes na versão do serviço
