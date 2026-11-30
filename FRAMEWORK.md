@@ -363,6 +363,7 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | qualquer, menos `aguardando_confirmacao` (seção 8.2) | mudou de assunto | os dados já dados ficam; segue para o próximo dado do assunto novo |
 | qualquer | fez uma dúvida **com** entrada na tabela de respostas | **mesma posição**: responde pela entrada e mantém a pergunta aberta; se a coleta já terminou, responde e pergunta se pode ajudar em algo mais (`oferecendo_ajuda`) |
 | qualquer | dúvida **sem** entrada, ou a mesma entrada respondida no turno anterior | `transferida`, com a dúvida na nota (O3) |
+| qualquer | pergunta fora do negócio | **mesma posição**: recusa curta, com cordialidade, sem transferir |
 | qualquer | pediu pessoa ou sentimento negativo, com assunto conhecido ou setor regulado | `transferida` |
 | qualquer | pediu pessoa ou sentimento negativo, sem assunto conhecido | `identificando_assunto` uma vez; insistiu ou continuou sem assunto → `transferida` para o setor geral |
 | qualquer | 3 turnos seguidos sem avanço | `transferida` |
@@ -457,11 +458,13 @@ respostas:
 Regras da tabela:
 - **Tem entrada:** responde só com ela; o narrador recebe só essa entrada, nunca a base inteira.
 - **Não tem entrada, ou o extrator devolveu "nenhuma":** "não tenho essa informação" nomeando o assunto, e transfere com o assunto na nota interna (O3).
-- **Pergunta fora do negócio:** recusa curta (O3).
+- **Pergunta fora do negócio:** recusa curta, com cordialidade, sem transferir; a conversa segue de onde estava (O3).
 - **Mesma entrada já respondida no turno anterior:** não repete o texto; transfere.
 - **Número, valor ou prazo que não está na entrada:** vale a resposta montada pela máquina (seção 5.1).
 
-Cliente pequeno tem base pequena: a tabela inteira vai para o extrator escolher a entrada, sem banco vetorial; só a entrada escolhida vai para o narrador. Como a tabela chega ao serviço (seção própria no campo de prompt ou na tela nova) é definido na construção (plano, item T5).
+Cliente pequeno tem base pequena: a tabela inteira vai para o extrator escolher a entrada, sem banco vetorial; só a entrada escolhida vai para o narrador.
+
+**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco pode ter a linha `Dono: … | Atualizado: dd/mm/aaaa`; sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: só descreve os assuntos para o extrator. O extrator devolve o id, `nenhuma` ou `fora_do_negocio`; id que não existe vale como `nenhuma`.
 
 ## 11. Core e persona no chatbot
 
