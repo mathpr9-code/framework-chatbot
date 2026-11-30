@@ -5,7 +5,7 @@
 
 > **In English.** A framework for building WhatsApp pre-service chatbots for small businesses: an LLM reads each message into strict JSON and another LLM writes the reply, while a deterministic state machine makes every decision (ask, answer, transfer, close). It defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 15 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), the standard flow block by block, and ready-to-use prompts for a coding agent to run the whole process.
 
-Framework v2.1 · 30/11/2026 · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.1 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -156,4 +156,4 @@ modelos/cliente/          arquivos que cada cliente preenche na Etapa 0
 
 ---
 
-Criado por **Matheus Prado** ([@mathpr9-code](https://github.com/mathpr9-code)).
+Criado por **Matheus Prado** ([@mathpr9-code](https://github.com/mathpr9-code)). Licença [CC BY 4.0](LICENSE.md): pode usar e adaptar, com crédito.
