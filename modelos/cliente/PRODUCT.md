@@ -22,7 +22,8 @@ Passos 0.1 e 0.3 da Etapa 0 (`FRAMEWORK.md`, seções 2.1 e 12.3). Cada resposta
 - O que a empresa faz:
 - Tamanho da operação (pessoas no WhatsApp, setores, conversas por dia, horários):
 - O que espera do chatbot:
-- Conexão do WhatsApp (API oficial ou não) e template de retomada (O4):
+- Conexão do WhatsApp (API oficial ou espelhamento), atendimento no fim de semana e template de retomada (O4, seção 4.3):
+- Quando uma conversa parada recomeça do zero (O11, seção 4.3):
 - Setor regulado (O2):
 - Prazo de guarda dos dados (O10):
 - Budget com o chatbot (por mês ou por conversa), para a escolha dos modelos (seção 4.2):

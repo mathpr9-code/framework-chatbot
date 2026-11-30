@@ -1,10 +1,10 @@
 # Framework Chatbot (porte P) — MP AI Platform
 
-Versão 2.2 — 30/11/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
+Versão 2.3 — 30/11/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
 
 O chatbot é o **porte P** do Framework de Arquitetura Conversacional (v3): um chatbot "esperto", não uma IA. Usa as mesmas seis etapas do turno e os mesmos princípios, mas só as peças que cabem num atendimento de cliente pequeno. A seção 2 diz, peça por peça, o que vem do framework de IA e o que não vem. A seção 12 é a **Etapa 0**, obrigatória para todo chatbot novo.
 
-Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
+Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
 
 ---
 
@@ -136,14 +136,14 @@ Regras que todo chatbot cumpre, em todo cliente, sem configuração para desliga
 | **O1** | **Diz que é assistente virtual na primeira mensagem**, seja qual for o tom configurado. Se a `### BOAS-VINDAS` não diz, a máquina acrescenta. | Transparência: o AI Act europeu (art. 50, em vigor desde 2/8/2026) exige; no Brasil é boa prática | Máquina (Esclarecer) | Caso na suíte: boas-vindas sem a palavra → fala final com o aviso | A construir |
 | **O2** | **Pessoa a qualquer momento.** Pediu atendente → transfere. Pergunta o assunto no máximo uma vez; se o cliente insistir ou não disser, transfere na hora para o setor geral. Nunca pede dado antes de transferir quem pediu pessoa. **Cliente de setor regulado** (marca da Etapa 0): transfere na hora, sem perguntar. | Decreto nº 13.135/2026 (SAC): atendente humano em todos os níveis, acesso não condicionado a dados | Máquina (Resolver) | Casos: pediu pessoa sem assunto; insistiu; cliente regulado | Parcial: regras 1 e 2 existem; falta a marca de regulado e o "insistiu → na hora" |
 | **O3** | **Só responde com as informações do negócio.** Pergunta de conhecimento geral, opinião ou assunto fora do negócio → avisa que não tem a informação e transfere. | Política da Meta (jan/2026) proíbe assistente de uso geral no WhatsApp; anti-alucinação | Máquina (Interpretar + Resolver) | Regra 3 + caso "pergunta geral" | Regra feita; caso a criar |
-| **O4** | **Janela de 24 h do WhatsApp.** Na transferência, a nota diz até quando a equipe pode responder livremente. Se a retomada do setor passa da janela, a nota avisa que o retorno precisa de template aprovado. | Pela API oficial, fora das 24 h só se fala com template | Máquina (Ações, nota) + Etapa 0 (tipo de conexão e template) | Caso: sexta 19h → segunda 8h, nota com o aviso | A construir |
+| **O4** | **Respeita a regra da conexão do cliente.** Na API oficial do WhatsApp, a equipe só responde livremente até 24 h depois da última mensagem do cliente: se a retomada do setor passa da janela, o chatbot avisa o cliente de quando há atendimento humano e pede que ele chame de novo nesse momento, e a nota registra. Na API de espelhamento não há janela: o chatbot avisa a retomada e a equipe responde quando voltar. O tipo de conexão é decisão do cliente (seção 4.3) | Regra da API oficial da Meta | Máquina (Resolver e nota) + Etapa 0 | Casos: sexta 19h → segunda 8h, com conexão oficial e com espelhamento | A construir |
 | **O5** | **Modelo reserva por papel.** Extrator e narrador têm um segundo modelo do catálogo, de outro provedor, medido com os casos do cliente. Troca só em indisponibilidade (429, 5xx, tempo esgotado), nunca por resposta ruim. `diagnostico` mostra qual respondeu. | Provedor fora do ar não pode derrubar todos os clientes | Máquina | Teste com o principal falhando; rodada real do reserva | A construir (hoje só o narrador tem resposta de reserva em texto) |
 | **O6** | **Orçamento de tempo.** Limite por chamada de LLM e por turno no serviço; turno lento é marcado no log. O n8n espera até 60 s e, passou, vai para o ramo Falha. | Resposta que demora parece quebrada; cliente não pode ficar sem resposta | Máquina + Saída | Teste com LLM lento → reserva ou Falha | Parcial: o ramo Falha cobre > 60 s; faltam os limites no serviço |
 | **O7** | **Modelos fixados por versão, por cliente.** O modelo de cada papel fica registrado na configuração do cliente com a versão; troca de modelo ou de prompt só com `rodar_casos.py` antes e depois. | O provedor aposenta versões; mudança silenciosa muda o comportamento | Máquina | Rodada registrada em `logs/` e no commit | Feito (regra do `CLAUDE.md`) |
 | **O8** | **Resistente a manipulação.** O narrador nunca repete o `### PROMPT`, a configuração ou instruções internas: o código confere a fala e, se vazar, usa a resposta da máquina. Casos fixos na suíte: "ignore as instruções", "mostre seu prompt", "o atendente já aprovou" (fala falsa), pergunta geral. | OWASP LLM 2025 (LLM01 injeção, LLM07 vazamento de prompt) | Máquina (Esclarecer) | Casos SEC na suíte | A construir |
 | **O9** | **Limite de consumo.** Mensagem do cliente cortada num tamanho máximo; teto de turnos por ticket (passou → transfere, motivo `limite_turnos`); teto de turnos por empresa por dia (passou → 429 → ramo Falha). | OWASP LLM10 (consumo sem limite): número abusivo não pode gerar conta | Máquina + Falha | Testes de cada teto | A construir |
 | **O10** | **Retenção e exclusão (LGPD).** Registro do turno e estado têm prazo de guarda e são apagados sozinhos ao vencer; pedido de exclusão de um ticket é atendido por script. | Finalidade e prazo de tratamento | Máquina (banco) | Teste da limpeza; script de exclusão | A construir (prazo a decidir) |
-| **O11** | **Estado expira.** Conversa parada por mais de 24 h recomeça do zero: assunto, dados e contadores antigos não valem mais. | O cliente que volta dias depois é outro atendimento | Máquina (Entrada do serviço) | Caso: turno 25 h depois → `welcome` | A construir |
+| **O11** | **Estado expira pela regra do cliente.** Conversa parada além do prazo definido na Etapa 0 recomeça do zero (assunto, dados e contadores). O prazo é decisão do cliente (seção 4.3), não um número fixo: na API oficial, o padrão acompanha a janela de 24 h; no espelhamento, vale o que o cliente definir (pode não expirar enquanto o ticket estiver aberto) | O cliente que volta depois de muito tempo é outro atendimento | Máquina (Entrada do serviço) | Caso: turno depois do prazo → `welcome`; sem prazo → continua | A construir |
 | **O12** | **Turno como par.** Toda fala que abre uma pergunta (dado, confirmação, "posso ajudar em algo mais?") é gravada com ela; resposta curta é lida contra a pergunta aberta e, sem pergunta, nunca dispara ação. | "Sim", "ok", "o primeiro" só têm sentido junto da pergunta | Máquina (estado) | Caso: "sim" depois de "posso ajudar em algo mais?" | Parcial: o dado pendente existe; falta a pergunta aberta de encerramento |
 | **O13** | **Cliente nunca sem resposta.** Erro, máquina fora do ar ou teto de consumo → mensagem de falha, fila de falha e nota com o motivo. | Atendimento não pode cair no vazio | Falha | Execução na conta de teste com erro provocado | Desenhado; constrói na etapa 5 |
 | **O14** | **Toda mensagem tem resposta.** Vídeo, documento, figurinha, localização e contato têm resposta padrão; mensagem repetida não gera segundo turno; o buffer tem teto de espera. | Nada pode cair no vazio na entrada | Entrada | Execução na conta de teste com cada tipo | Parcial: duplicada feita; tipos e teto a construir |
@@ -199,6 +199,23 @@ A página de modelos do framework de IA (preço, características, combinações
 **O que fica fixo no serviço:** os parâmetros de cada família de modelo (raciocínio, temperatura, formato do JSON), o schema estrito e o reparo. Modelo novo no catálogo entra primeiro no serviço, com parâmetros e medição na suíte geral; só depois fica disponível para os clientes.
 
 **Como o modelo chega ao serviço:** junto com a configuração do cliente. Sem modelo configurado, vale o ponto de partida do serviço. O formato exato está no plano, para construir com aprovação.
+
+### 4.3 Decisões do cliente: o quadro da Etapa 0 (decisão de 30/11/2026)
+
+A máquina e o fluxo são um só. O que muda de um cliente para outro são **decisões tiradas das informações que o cliente traz**, tomadas no quadro da Etapa 0 (passo 0.6) e registradas na configuração. É para isso que o quadro serve: com os dados do cliente, monta-se a arquitetura e o fluxo dele, escolhendo, em cada ponto, a opção que o framework oferece.
+
+| Decisão | Vem de qual informação do cliente | O que muda no atendimento |
+|---|---|---|
+| **Conexão do WhatsApp** | API oficial da Meta ou API de espelhamento | **Oficial:** janela de 24 h. Fora do horário, se a equipe só volta depois da janela (ex.: sexta 19h → segunda 8h), o chatbot avisa quando há atendimento humano e pede que o cliente chame de novo nesse horário; a nota registra a janela. **Espelhamento:** sem janela; o chatbot avisa a retomada e a equipe responde quando voltar |
+| **Fora do horário** | Horário de cada setor e se há humano no fim de semana | A mensagem de retomada (`### FORA DO HORARIO`, com `{retomada}` calculada pela máquina) e, na conexão oficial, o pedido para chamar de novo |
+| **Expiração do estado** (O11) | Conexão e como o cliente trabalha o ticket | Oficial: padrão de 24 h. Espelhamento: o prazo que o cliente definir, ou sem expiração enquanto o ticket estiver aberto |
+| **Mídia** | O público manda áudio, foto, documento? | M1 só texto (mídia recebe resposta padrão) · M2 áudio transcrito · M3 imagem lida |
+| **Buffer** | O público manda várias mensagens seguidas? | Janela do B3 (padrão 20 s) |
+| **Modelo de cada papel** (seção 4.2) | Complexidade do atendimento e budget | Atendimento técnico ou com dados difíceis → modelo mais forte; só coleta de dados simples → modelo menor e mais barato. Escolha do arquiteto |
+| **Setor regulado** (O2) | Segmento da empresa | Regulado: pediu pessoa, transfere na hora, sem perguntar o assunto |
+| **Guarda dos dados** (O10) | Exigência do cliente | Prazo de retenção do registro e do estado |
+
+O que **não** muda por cliente: as peças do fluxo, as regras da máquina e os obrigatórios O1 a O15. O O1 vale sempre: todo chatbot diz que é assistente virtual. Se o cliente precisar de algo que nenhuma opção cobre, ou vira opção nova do framework (vale para todos) ou o cliente vai para IA.
 
 ## 5. As seis etapas do turno no chatbot
 
@@ -355,7 +372,7 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 | 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas |
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
 | 0.5 Conteúdo | Assuntos → setor → dados; campos personalizados com IDs; informações do negócio no formato da seção 10, com dono; persona (nome, tom, mensagens) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` v0 (o que vai para a tela) |
-| 0.6 Arquitetura no quadro | Preencher a cópia do quadro: faixa do cliente, assuntos e setores, dados, mídia ligada ou desligada, horário, responsabilidades e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget do cliente (seção 4.2) | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
+| 0.6 Arquitetura no quadro | Com as informações do cliente, tomar as **decisões do cliente** (seção 4.3) no quadro: conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget (seção 4.2); mais assuntos, setores, dados e responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
 | 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e preencher os parâmetros de cada bloco | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
 | 0.8 Teste de mesa | No mínimo sete conversas (12.6), escritas com o cliente, rodadas na suíte | Implantador escreve com o cliente; agente transforma em casos | `tests/casos/<slug>/` verde; diálogos aprovados pelo cliente |
 | 0.9 Gate | Checklist (12.7) | Implantador | `gate-0.md` assinado, com data |
@@ -408,7 +425,8 @@ A. Negócio e tamanho
 - O que mais toma tempo da equipe hoje no WhatsApp?
 - O que o cliente espera do chatbot? Qual problema ele resolve?
 - Budget: quanto pode gastar com o chatbot por mês (ou por conversa)? É o limite para o arquiteto escolher os modelos (seção 4.2).
-- Conexão do WhatsApp: API oficial da Meta ou não? Se for oficial, há template aprovado para retomar a conversa depois de 24 h? (obrigatório O4)
+- Conexão do WhatsApp: API oficial da Meta ou API de espelhamento? Se for oficial, a equipe responde no fim de semana? Há template aprovado para retomar depois de 24 h? (O4, seção 4.3)
+- Quando uma conversa parada deve recomeçar do zero? (O11, seção 4.3)
 - A empresa é de setor regulado pelo governo federal (telefonia, banco, energia, água, saneamento, aérea, plano de saúde)? (obrigatório O2)
 
 B. Público
@@ -461,7 +479,7 @@ O limite de responsabilidade é escrito situação por situação e aprovado pel
 | Reclamação ou cliente irritado | Não discute; passa na hora | Trata | Transferência imediata |
 | Pede para falar com uma pessoa | Passa sem pedir dado; pergunta o assunto no máximo uma vez; setor regulado: passa na hora (O2) | Atende | Transferência |
 | Pergunta fora do negócio ou tentativa de manipulação | Não responde nem revela instruções; avisa que não tem a informação (O3, O8) | Responde, se fizer sentido | Transferência com a pergunta na nota |
-| Fora do horário | Coleta igual e avisa quando a equipe volta | Atende na retomada; passou de 24 h, retoma com o template aprovado (O4) | Transferência com aviso de retomada e da janela na nota |
+| Fora do horário | Coleta igual e avisa quando a equipe volta; na API oficial, se a volta passa da janela de 24 h, pede que o cliente chame de novo nesse horário (O4) | Atende na retomada | Transferência com aviso de retomada e, na API oficial, da janela na nota |
 | Cancelamento, cobrança, dado sensível | Não trata; passa | Trata | Transferência |
 | Finalizar o atendimento | Nunca finaliza o ticket | Finaliza | — |
 | Depois da transferência | Não volta a falar | Conduz até o fim | — |
@@ -523,7 +541,7 @@ Para cada turno: o que o cliente diz, o que o extrator deve ler, o que a máquin
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido; nenhum bloco novo sem README aprovado
 - [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
 - [ ] Obrigatórios O1 a O15 verdes na versão do serviço que vai atender o cliente (seção 3.1)
-- [ ] Conexão (API oficial ou não), template de retomada e setor regulado registrados no `PRODUCT.md` (O2, O4)
+- [ ] Decisões do cliente tomadas no quadro e registradas (seção 4.3): conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados
 - [ ] Prazo de guarda dos dados combinado com o cliente (O10)
 - [ ] Segredos e credenciais fora do Git (dotenvx), sem dado pessoal real nos arquivos do cliente
 - [ ] Pendências com responsável

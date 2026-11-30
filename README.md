@@ -5,7 +5,7 @@
 
 > **In English.** A framework for building WhatsApp pre-service chatbots for small businesses: an LLM reads each message into strict JSON and another LLM writes the reply, while a deterministic state machine makes every decision (ask, answer, transfer, close). It defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 15 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), the standard flow block by block, and ready-to-use prompts for a coding agent to run the whole process.
 
-Framework v2.2 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.3 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -64,6 +64,8 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 | 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Redige a fala a partir do movimento já decidido; se falhar, a máquina monta a resposta |
 | 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
 
+**Cada cliente tem a sua arquitetura, montada no quadro na Etapa 0.** A máquina e o fluxo são os mesmos; o que muda são decisões tiradas das informações do cliente: conexão (API oficial, com janela de 24 h, ou espelhamento, sem janela), mensagem de fora do horário, expiração da conversa, mídia, setor regulado, guarda dos dados e modelos ([`FRAMEWORK.md`, seção 4.3](FRAMEWORK.md)).
+
 **Nenhum modelo é chumbado.** O framework fixa o papel e o contrato de cada etapa com LLM; o modelo de cada papel (extrator, narrador, áudio, imagem e os reservas) é escolhido pelo arquiteto para cada cliente, de um catálogo (Claude Haiku 5.5, GPT 6 Luna, GPT-5.4 mini, Qwen3.8 Flash, Gemini Flash, GPT 6.1 Terra…), de acordo com a arquitetura, o desafio e o budget do cliente. A escolha passa por uma prova com os casos do próprio cliente antes de ir para produção ([`FRAMEWORK.md`, seção 4.2](FRAMEWORK.md)).
 
 **Quadro da arquitetura** ([`diagramas/canvas-chatbot.excalidraw.json`](diagramas/canvas-chatbot.excalidraw.json)): o que é peça fixa e o que o cliente preenche, coluna por coluna.
@@ -85,14 +87,14 @@ Quinze regras que valem para todo chatbot, sem configuração para desligar. Cad
 | O1 | Diz que é assistente virtual na primeira mensagem | Transparência (AI Act, art. 50) |
 | O2 | Fala com uma pessoa a qualquer momento, sem precisar dar dados antes | Decreto de SAC nº 13.135/2026 |
 | O3 | Responde só com as informações do negócio; não é assistente de uso geral | Política da Meta para IA no WhatsApp |
-| O4 | Respeita a janela de 24 h do WhatsApp na transferência | Regra da API oficial |
+| O4 | Respeita a regra da conexão: janela de 24 h na API oficial; sem janela no espelhamento | Regra da API oficial da Meta |
 | O5 | Modelo reserva por papel, trocado só em indisponibilidade | Confiabilidade |
 | O6 | Orçamento de tempo por chamada e por turno | Confiabilidade |
 | O7 | Modelos fixados por versão; troca só com medição antes e depois | Confiabilidade |
 | O8 | Resistente a manipulação e a vazamento do prompt | OWASP LLM 2025 (LLM01, LLM07) |
 | O9 | Teto de consumo por mensagem, por conversa e por empresa | OWASP LLM 2025 (LLM10) |
 | O10 | Prazo de guarda e exclusão dos dados da conversa | LGPD |
-| O11 | Estado expira: conversa parada por 24 h recomeça | Operação |
+| O11 | Estado expira pela regra do cliente (24 h na oficial, prazo definido no espelhamento) | Operação |
 | O12 | Turno como par: "sim" só vale junto da pergunta que ele responde | Operação |
 | O13 | Cliente nunca sem resposta: erro vai para um ramo de falha | Operação |
 | O14 | Toda mensagem tem resposta (figurinha, documento, localização…) | Operação |
@@ -136,7 +138,7 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 ## 7. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.2)
+FRAMEWORK.md              o framework completo (v2.3)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)

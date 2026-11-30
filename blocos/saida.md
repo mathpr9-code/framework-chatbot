@@ -10,5 +10,5 @@ Depende de: blocos Carregar e Máquina; API da Desk.
 Regras: executa exatamente o que veio, na ordem fixa; campos antes da nota e da transferência; nunca finaliza o ticket; nunca reescreve o texto.
 Erros previstos: falha ao gravar campo → segue com nota e transferência e registra; falha na transferência → nota com o motivo (a definir).
 Testes: execução na conta de teste gravando texto, opção única e transferindo para o setor certo (critério da etapa 5).
-Obrigatórios (framework, seção 3.1): O6 espera até 60 s pelo `/atender` (passou → Falha); executa a nota da janela de 24 h (O4) sem reescrever.
+Obrigatórios (framework, seção 3.1): O6 espera até 60 s pelo `/atender` (passou → Falha); executa a nota da regra da conexão (O4) sem reescrever.
 Status: desenhado; construção na etapa do fluxo n8n.

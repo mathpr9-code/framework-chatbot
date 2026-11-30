@@ -12,7 +12,7 @@ Checklist da seção 12.7 do `FRAMEWORK.md`. Assinado por: <nome> em <data>.
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido
 - [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
 - [ ] Obrigatórios O1 a O15 verdes na versão do serviço
-- [ ] Conexão, template de retomada e setor regulado registrados (O2, O4)
+- [ ] Decisões do cliente tomadas no quadro e registradas (seção 4.3): conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados
 - [ ] Prazo de guarda dos dados combinado (O10)
 - [ ] Segredos fora do Git; nenhum dado pessoal real nos arquivos
 - [ ] Pendências com responsável
