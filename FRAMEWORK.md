@@ -482,6 +482,30 @@ Regras:
 2. As informações do negócio guardam fatos, não tom.
 3. Trocar o `### PROMPT` nunca muda um movimento: a suíte do cliente roda igual com outro tom.
 
+### 11.1 Padrão de tom fixo (decisão de 30/11/2026)
+
+Mesmo sendo um chatbot, o atendimento é educado, formal e cordial, com bom uso das palavras. Esse padrão é **fixo em todo prompt que escreve para o cliente**, em qualquer chatbot ou IA, e nenhum `### PROMPT` de cliente o desliga. A persona do cliente só ajusta o que fica por cima: nome, estilo, um tratamento ainda mais formal que "você" e emoji.
+
+| Regra fixa | Em vez de | Escreva |
+|---|---|---|
+| Tratar por "você", com cordialidade e formalidade | "e aí, beleza?" | "Olá! Será um prazer ajudar." |
+| Português correto, sem gíria nem abreviação | "vc", "blz", "pra", "tá" | "você", "certo", "para", "está" |
+| "Por favor" ao pedir; agradecer o que o cliente informa; desculpas quando a falha é da empresa | "Me passa o CPF." | "Poderia me informar o seu CPF, por favor?" |
+| Nunca culpar nem corrigir o cliente com secura | "CPF inválido." | "Parece que faltou um número. Poderia conferir, por favor?" |
+| Sem emoji, a não ser que a persona peça | "Pronto! 😊" | "Pronto!" |
+| Ao transferir: a equipe assumiu e dará continuidade; o cliente não repete nada | "Em breve alguém te responde por aqui." | "Já encaminhei todas as informações ao nosso time de Suporte. Nossa equipe dará continuidade ao seu atendimento por aqui e entrará em contato assim que tiver uma atualização. Você não precisará repetir as informações que já compartilhou conosco." |
+
+**No formato do modelo que redige.** O padrão é escrito do jeito que o modelo do narrador entende melhor. Desde 01/12/2026 o narrador é o Claude Haiku 5.5, com raciocínio adaptativo `low`, e isso significa:
+- **instruções fixas, iguais para todo cliente e guardadas em cache:** papel, tom, como ler a entrada, como responder em cada passo, como escrever, exemplos e a linha de aderência da Anthropic. A parte da empresa (nome da assistente e o `### PROMPT`) vem no fim;
+- **orientar pela intenção, não pela frase:** a máquina manda, a cada turno, uma `<entrada>` estruturada (os passos da mensagem e os dados para cumpri-los), e o modelo escreve com as próprias palavras. Frase pronta no prompt é copiada;
+- **regras em forma positiva, com o motivo de cada uma:** o modelo generaliza a partir da explicação;
+- **exemplos:** 3 atendimentos completos, da abertura ao encerramento, de empresas fictícias, com duas respostas certas por turno e marcados como ilustrativos. Todo exemplo segue o padrão, porque o modelo aprende também com o que o exemplo deixa de fazer;
+- **validador na saída:** o código recusa a fala que mostra bastidor (tarefa, mensagem base, o cliente em terceira pessoa, tags), tenta de novo uma vez e, se falhar, usa a resposta de reserva.
+
+Se o modelo do narrador mudar, o prompt é reescrito no formato do modelo novo, com `rodar_casos.py` antes e depois.
+
+**Como se mede.** A régua (`app/tom.py`) confere cada fala: gíria, emoji, "alguém" na transferência, pedido sem "por favor", secura e termo interno. O `rodar_casos.py` mostra quantas falas passam, quantas copiam frase dos exemplos e quantas o validador recusou. No teste de mesa da Etapa 0, cada fala é conferida contra o padrão antes do gate.
+
 ## 12. Etapa 0 — obrigatória para todo chatbot
 
 Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar antes do gate desta etapa. Ela responde, por escrito: quem é o cliente, qual o tamanho da operação dele, o que ele precisa do chatbot, o que o chatbot responde, o que é do chatbot e o que é da equipe, e como tudo isso se liga ao fluxo.
