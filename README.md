@@ -3,9 +3,9 @@
 **Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável.**
 É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo.
 
-> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses: an LLM reads each message into strict JSON and another LLM writes the reply, while a deterministic state machine makes every decision (ask, answer, transfer, close). It defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 15 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), the standard flow block by block, and ready-to-use prompts for a coding agent to run the whole process.
+> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses. One LLM reads each message into strict JSON, a hybrid search (keyword + embeddings + reranker) finds the right business fact, and a deterministic state machine with a fixed transition table makes every decision (ask, answer, transfer, close). A second LLM writes the reply from a structured brief produced by the machine, never from canned sentences. The framework defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 16 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), a measure-before-choosing rule for every model (criteria written before the run, results kept), and a method to learn the client's tone from real conversations without fine-tuning, proven by four evals.
 
-Framework v2.5 · 30/11/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.7 · 02/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -59,12 +59,16 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 | Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
 | 1 Interpretar | LLM (extrator, modelo escolhido por cliente) | Lê a mensagem com o estado e as últimas falas e devolve JSON estrito, com schema gerado da configuração |
 | Validar | código | Catálogo de dados com validação e máscara; nome → ID |
-| 2 Investigar | código | Setor do assunto, dados que faltam, horário e retomada |
+| 2 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o extrator escolhe entre os 8 candidatos ou diz "nenhuma" |
 | 3 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
-| 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Redige a fala a partir do movimento já decidido; se falhar, a máquina monta a resposta |
+| 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. Se falhar, a máquina monta a resposta |
 | 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
 
 **Máquina de estados fixa, igual para todos os clientes.** A conversa tem posições fechadas (abertura, identificando o assunto, coletando dado, escolhendo opção, aguardando confirmação, oferecendo ajuda, transferida, encerrada) e uma tabela de transições: a posição só muda por evento aceito nela ([`FRAMEWORK.md`, seções 8 a 8.2](FRAMEWORK.md)). Por cliente muda só a tabela de respostas e a ordem dos dados.
+
+**Medir antes de escolher.** Nenhum modelo, prompt ou peça da busca entra em produção sem uma rodada de teste no nosso caso, com o critério escrito antes de rodar e o resultado guardado: o teste de conversa (turno a turno, com os modelos reais) escolhe extrator e narrador; a medição da busca (centenas de perguntas-ouro escritas como o cliente escreve, com erro perigoso limitado a 1%) escolhe embedding e reranker. O teste mostra as opções lado a lado; quem decide é o arquiteto, olhando qualidade, custo e budget ([`FRAMEWORK.md`, seção 4.4](FRAMEWORK.md)).
+
+**Tom aprendido das conversas reais, sem fine-tuning.** De 10 a 30 conversas do atendimento humano, anonimizadas, saem o padrão de tom (como comportamento, nunca como frase), as perguntas reais do público e o vocabulário do negócio. Quatro evals provam o resultado: decisão, busca, tom pela régua e uma leitura humana cega em que pessoas do cliente não sabem qual fala é da IA ([`FRAMEWORK.md`, seção 11.2](FRAMEWORK.md)).
 
 **Controle do turno: o modelo só traduz.** A pergunta aberta fica no estado; respostas curtas e dados ("sim", "a segunda", CPF, data) são resolvidos por regra antes de qualquer LLM; o extrator devolve eventos com o trecho literal da fala, aceitos só se forem uma transição permitida; a resposta sai de uma tabela de respostas (sem entrada, o chatbot diz que não sabe e transfere), e nada é enviado se o cliente mandou mensagem nova ou um humano assumiu ([`FRAMEWORK.md`, seção 5.1](FRAMEWORK.md)).
 
@@ -113,11 +117,13 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 |---|---|---|
 | 0.1 Escolha | As 8 perguntas | Chatbot ou IA, por escrito |
 | 0.2 Pasta e quadro | Pasta do cliente com a cópia do quadro | `canvas-chatbot.excalidraw.json` do cliente |
-| 0.3 Descoberta | Negócio, público, atendimento, informações, riscos e sucesso, uma pergunta por vez | `PRODUCT.md` |
+| 0.3 Descoberta | Negócio, público, atendimento, informações, riscos e sucesso, uma pergunta por vez; pedido das conversas reais | `PRODUCT.md`, conversas de referência |
 | 0.4 Responsabilidades | Chatbot × equipe, situação por situação | `responsabilidades.md` aprovado pelo cliente |
-| 0.5 Conteúdo | Assuntos → setor → dados, informações do negócio, persona | `campo-prompt.txt` |
-| 0.6–0.7 Arquitetura, modelos e fluxo | Quadro preenchido, modelo de cada papel escolhido pelo arquiteto (arquitetura, desafio, budget), parâmetros de cada bloco | `parametros.md` |
-| 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente | Casos de teste verdes |
+| 0.5 Conteúdo | Assuntos → setor → dados, tabela de respostas, padrão de tom tirado das conversas | `campo-prompt.txt`, `respostas.yaml`, `padrao-de-tom.md` |
+| 0.6 Arquitetura e modelos | Quadro preenchido; modelo de cada papel escolhido pelo arquiteto (arquitetura, desafio, budget) | `parametros.md` |
+| 0.6b Medição | Cada escolha passa pela rodada com os casos e as perguntas do cliente, critério escrito antes | `medicoes/<data>/` |
+| 0.7 Fluxo | Fluxo padrão conferido; parâmetros de cada bloco | `parametros.md` |
+| 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente, anotadas turno a turno; evals E1 a E4 | Casos de teste verdes, leitura cega aprovada |
 | 0.9 Gate | Checklist, incluindo os obrigatórios O1–O16 | `gate-0.md` assinado |
 
 ## 6. Como usar este repositório
@@ -125,7 +131,7 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 1. **Leia o [`FRAMEWORK.md`](FRAMEWORK.md).** É o texto completo: princípios, obrigatórios, seis etapas do turno, movimentos, estado, regras de transferência, formato das informações do negócio, core e persona, Etapa 0.
 2. **Abra um agente de código** (Claude Code, por exemplo) no repositório do serviço que implementa a máquina, com uma cópia do framework em `docs/framework-chatbot.md`, e cole o [prompt de partida](prompts/partida.md). Ele conduz a Etapa 0 um passo por vez e para em cada saída para aprovação.
 3. **Na descoberta (passo 0.3)**, o agente usa o [prompt de descoberta](prompts/descoberta.md) e escreve o `PRODUCT.md`.
-4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `respostas.yaml` (tabela de respostas), `parametros.md` e `gate-0.md`.
+4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `respostas.yaml` (tabela de respostas), `padrao-de-tom.md`, `perguntas-ouro.jsonl`, `parametros.md` e `gate-0.md`.
 5. **Antes de mexer num bloco do fluxo**, leia o README dele em [`blocos/`](blocos/). Bloco novo ou mudado só depois de desenhado no quadro e aprovado.
 
 A configuração inteira de um cliente cabe num campo de texto com seções. Exemplo completo e válido em [`modelos/cliente/campo-prompt.txt`](modelos/cliente/campo-prompt.txt):
@@ -143,7 +149,7 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 ## 7. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.5)
+FRAMEWORK.md              o framework completo (v2.7)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)

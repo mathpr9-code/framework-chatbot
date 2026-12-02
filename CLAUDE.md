@@ -9,3 +9,17 @@ Repositório público e **versão oficial** do Framework Chatbot (porte P). A im
 - **Como mudar o framework:** a mudança é feita no `docs/framework-chatbot.md` do serviço e publicada aqui com `scripts/publicar_framework.py`, que tira o que é interno e regera `FRAMEWORK.md`, `prompts/`, `blocos/` e os quadros. Conferir o `git diff` antes do commit. Imagens dos quadros (`diagramas/*.png`) são só prévia; a fonte é o `.excalidraw.json`.
 - Toda mudança do framework é registrada também no Notion (página de consulta), com data.
 - Mensagens de commit em português, dizendo o que mudou.
+
+## Etapas do framework como regras (v2.7, 02/12/2026)
+
+Quem usa este framework para implantar um chatbot segue estas regras, na ordem, sem pular nenhuma:
+
+1. Escolha Chatbot × IA (2.1) antes de qualquer configuração.
+2. Obrigatórios O1 a O16 (3.1) valem para todo cliente.
+3. Modelo de cada papel é escolha do arquiteto (4.2); decisões do cliente saem das informações dele (4.3).
+4. **Medir antes de escolher** (4.4): nenhum modelo, prompt ou peça da busca entra sem rodada com critério escrito antes e resultado guardado em `clientes/<slug>/medicoes/`.
+5. Controle do turno (5.1, 8 a 8.2): carregar contexto → regra em código → busca → extrator → validação em código → tabelas de transições e de respostas.
+6. **O payload do narrador é orientação da máquina, nunca frase** (7.1); variáveis chegam resolvidas.
+7. Tom fixo (11.1) e **conversas de referência com evals E1 a E4** (11.2): o tom do cliente vem de conversas reais anonimizadas, como comportamento, e é provado por medição e leitura humana cega.
+8. Etapa 0 completa (12), com o passo 0.6b de medição e o gate, antes de qualquer coisa ir para produção.
+9. Depois do go-live (11.2.5): transferências, dúvidas sem resposta e falas reclamadas viram entradas, perguntas-ouro ou casos; revisão mensal.

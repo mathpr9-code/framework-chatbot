@@ -42,6 +42,7 @@ E. Riscos e limites
 - Reclamação, cancelamento, cobrança: como a equipe quer receber?
 - Algum dado sensível passa pelo WhatsApp?
 - O cliente exige prazo de guarda dos dados da conversa menor que o padrão do serviço? (obrigatório O10)
+- O cliente pode fornecer de 10 a 30 conversas reais do atendimento (anonimizadas) para servirem de referência de tom e de perguntas? (seção 11.2)
 
 F. Sucesso
 - Como o cliente vai saber que funcionou? Proponha três indicadores medíveis

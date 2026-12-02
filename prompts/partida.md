@@ -35,4 +35,10 @@ Regras de trabalho:
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
     (não o do agente) e confira com git config user.name. O autor do commit é sempre o
     dono do repositório; a co-autoria do agente pode constar na mensagem.
+12. Medir antes de escolher (seção 4.4, passo 0.6b): nenhum modelo, prompt ou peça da busca
+    entra sem rodada com critério escrito antes e resultado guardado em clientes/<slug>/medicoes/.
+13. O payload do narrador é orientação da máquina, nunca frase (seção 7.1): se encontrar
+    frase pronta indo ao narrador, ou variável sem resolver, pare e me diga.
+14. Peça ao cliente de 10 a 30 conversas reais (seção 11.2), anonimize antes de versionar e
+    siga 11.2.2 a 11.2.4: padrão de tom, perguntas-ouro, vocabulário e as evals E1 a E4.
 ```

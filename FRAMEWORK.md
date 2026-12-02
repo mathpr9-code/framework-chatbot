@@ -1,10 +1,10 @@
 # Framework Chatbot (porte P) — MP AI Platform
 
-Versão 2.6 — 01/12/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
+Versão 2.7 — 02/12/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
 
 O chatbot é o **porte P** do Framework de Arquitetura Conversacional (v3): um chatbot "esperto", não uma IA. Usa as mesmas seis etapas do turno e os mesmos princípios, mas só as peças que cabem num atendimento de cliente pequeno. A seção 2 diz, peça por peça, o que vem do framework de IA e o que não vem. A seção 12 é a **Etapa 0**, obrigatória para todo chatbot novo.
 
-Novidades da 2.6: **busca híbrida nas informações do negócio (RAG)** em todo chatbot (seção 10.1): busca por palavra, por significado e por número ou código, reranker e extrator escolhendo só entre os candidatos; formato do catálogo e faixas de tamanho das informações (seção 10); escolha dos modelos da busca por medição. Novidades da 2.5: **máquina de estados da conversa** (seções 8, 8.1 e 8.2): posições fechadas, tabela de transições fixa, schema por posição, regras sem LLM; tabela de respostas com formato (seção 10); Etapa 0, teste de mesa e gate conferindo a máquina; casos TUR-001 a TUR-008; obrigatório O16. Novidades da 2.4: **controle do turno** (seção 5.1): pergunta aberta, caminho por regra antes do extrator, eventos com trecho literal, transições permitidas, tabela de respostas e guarda de envio. Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
+Novidades da 2.7: **o payload do narrador é orientação da máquina, não frase** (seção 7.1); **medir antes de escolher** como etapa obrigatória (seção 4.4 e passo 0.6b); **conversas de referência e evals** (seção 11.2): como o modelo aprende o tom sem fine-tuning e como se prova. Novidades da 2.6: **busca híbrida nas informações do negócio (RAG)** em todo chatbot (seção 10.1): busca por palavra, por significado e por número ou código, reranker e extrator escolhendo só entre os candidatos; formato do catálogo e faixas de tamanho das informações (seção 10); escolha dos modelos da busca por medição. Novidades da 2.5: **máquina de estados da conversa** (seções 8, 8.1 e 8.2): posições fechadas, tabela de transições fixa, schema por posição, regras sem LLM; tabela de respostas com formato (seção 10); Etapa 0, teste de mesa e gate conferindo a máquina; casos TUR-001 a TUR-008; obrigatório O16. Novidades da 2.4: **controle do turno** (seção 5.1): pergunta aberta, caminho por regra antes do extrator, eventos com trecho literal, transições permitidas, tabela de respostas e guarda de envio. Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
 
 ---
 
@@ -52,6 +52,12 @@ Regras de trabalho:
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
     (não o do agente) e confira com git config user.name. O autor do commit é sempre o
     dono do repositório; a co-autoria do agente pode constar na mensagem.
+12. Medir antes de escolher (seção 4.4, passo 0.6b): nenhum modelo, prompt ou peça da busca
+    entra sem rodada com critério escrito antes e resultado guardado em clientes/<slug>/medicoes/.
+13. O payload do narrador é orientação da máquina, nunca frase (seção 7.1): se encontrar
+    frase pronta indo ao narrador, ou variável sem resolver, pare e me diga.
+14. Peça ao cliente de 10 a 30 conversas reais (seção 11.2), anonimize antes de versionar e
+    siga 11.2.2 a 11.2.4: padrão de tom, perguntas-ouro, vocabulário e as evals E1 a E4.
 ```
 
 ## 1. Para que serve
@@ -106,7 +112,7 @@ O resultado fica escrito em `clientes/<slug>/PRODUCT.md`, com a resposta de cada
 | Roteiro de descoberta A a F | **Entra reduzido** (seção 12.3) | Mesmas seis dimensões, com as perguntas que importam para um cliente pequeno |
 | Mapa de dados | **Entra reduzido**: uma fonte só, as informações do negócio, com dono e data de atualização | Não há sistema para consultar |
 | Leitura de 50 a 100 conversas reais | **Opcional**: ler de 10 a 20 se houver; não bloqueia o gate | Cliente pequeno nem sempre tem histórico |
-| Gold set v0 (30 a 50), evals, juiz, simulação, A/B | **Não entra** | O teste de mesa (mínimo 7 conversas) vira os casos do cliente na suíte. A peça é medida uma vez no serviço; o modelo de cada papel é medido por cliente com os casos dele (seção 4.2) |
+| Gold set, evals, juiz, simulação, A/B | **Entra, reduzido** (seções 4.4 e 11.2): o gold set do chatbot são os casos da suíte (teste de mesa) e as perguntas-ouro da busca; as evals são a rodada de conversa e a medição da busca, conferidas por código e pela régua de tom. **Não entra:** juiz LLM, simulação de cliente e A/B por cliente | O chatbot é pequeno o bastante para a prova ser determinística; o que o modelo aprende do cliente vem das conversas de referência, sem treinar |
 | Catálogo de peças e comparação de duas peças por coluna | **Não entra** por cliente | As peças são do serviço, iguais para todos. Mudar peça é mudança do framework, medida e registrada em ADR do serviço |
 | Catálogo de modelos por papel e combinações por tipo de fluxo | **Entra**, por cliente (seção 4.2) | Nada é chumbado: o modelo de cada papel é escolhido para o cliente, medido com os casos dele e registrado na configuração |
 | ADR por escolha | **Só no serviço** | Por cliente não há escolha de peça |
@@ -201,7 +207,7 @@ Só o ponto de partida está medido; os demais são hipóteses até a medição 
 2. **O desafio do cliente:** o que o teste de mesa exige (dados difíceis, respostas curtas que dependem da pergunta, tom da persona, mídia).
 3. **O budget do cliente:** quanto ele pode pagar por conversa ou por mês, levantado na descoberta (seção 12.3).
 
-A página de modelos do framework de IA (preço, características, combinações de partida) e o catálogo acima são o apoio da decisão. Depois de escolhido, o modelo **passa por uma prova**: `scripts/rodar_casos.py` com a configuração e os casos do cliente, com 100% de JSON válido de primeira e 100% de movimento certo, além de custo e latência por turno dentro do budget. Não passou → o arquiteto escolhe de novo. O modelo de cada papel, com a versão, o reserva e o resultado da prova, fica registrado na configuração do cliente e no `parametros.md`.
+A página de modelos do framework de IA (preço, características, combinações de partida) e o catálogo acima são o apoio da decisão. Depois de escolhido, o modelo **passa pela medição da seção 4.4** (teste de conversa para extrator e narrador; medição da busca para embedding e reranker), com o critério escrito antes de rodar. Não passou → o arquiteto escolhe de novo. O modelo de cada papel, com a versão, o reserva e o resultado da prova, fica registrado na configuração do cliente e no `parametros.md`.
 
 **O que fica fixo no serviço:** os parâmetros de cada família de modelo (raciocínio, temperatura, formato do JSON), o schema estrito e o reparo. Modelo novo no catálogo entra primeiro no serviço, com parâmetros e medição na suíte geral; só depois fica disponível para os clientes.
 
@@ -223,6 +229,40 @@ A máquina e o fluxo são um só. O que muda de um cliente para outro são **dec
 | **Guarda dos dados** (O10) | Exigência do cliente | Prazo de retenção do registro e do estado |
 
 O que **não** muda por cliente: as peças do fluxo, as regras da máquina (posições e tabela de transições, seção 8.1) e os obrigatórios O1 a O16. O O1 vale sempre: todo chatbot diz que é assistente virtual. Se o cliente precisar de algo que nenhuma opção cobre, ou vira opção nova do framework (vale para todos) ou o cliente vai para IA.
+
+
+### 4.4 Medir antes de escolher (etapa obrigatória, decisão de 01/12/2026)
+
+**Por que existe.** Um chatbot usa várias peças de inteligência artificial: uma lê o que o cliente escreveu (extrator), outra escreve a resposta (narrador), outras procuram a informação certa nos dados da empresa (embedding e reranker). Para cada peça há dezenas de opções, com preço, velocidade e qualidade diferentes. Propaganda, ranking da internet e "esse é o melhor" não servem para decidir: quase todos os testes públicos são em inglês e com tarefas que não são as nossas. A única forma segura de escolher é **testar no nosso caso, com perguntas como as que o cliente real faz, antes de colocar no ar.** Nenhum modelo, prompt ou peça da busca entra em produção sem passar por aqui.
+
+**Como o teste é feito.**
+1. **Base de teste:** as informações de uma empresa fictícia no mesmo formato que o cliente vai usar, com informações parecidas entre si de propósito ("horário da loja" × "horário do atendimento online"), porque é aí que a máquina erra.
+2. **Perguntas-ouro:** centenas de perguntas do jeito que o cliente escreve no WhatsApp (abreviação, erro de digitação, sem acento), cada uma com a resposta certa marcada. Entram perguntas **sem** resposta nos dados e perguntas fora do negócio, para ver se a máquina sabe dizer "não sei".
+3. **Rodada:** cada opção responde a todas as perguntas, nas mesmas condições; um programa confere o resultado, sem opinião humana no meio.
+4. **Critério escrito antes** de ver o resultado, para ninguém escolher pelo gosto.
+
+**O que é medido:** acerto; **erro perigoso** (responder com a informação errada ou inventar resposta quando a empresa não tinha aquela informação: tolerância máxima de 1%); transferência (não é erro, é a forma segura de não errar, mas demais e o chatbot não ajuda); custo por mil conversas; tempo de resposta; tom (educado, sem gíria, sem copiar frase pronta).
+
+**Como se decide.** O teste não escolhe sozinho: mostra as opções lado a lado, e quem decide é o arquiteto (seção 4.2), olhando qualidade, custo e o budget do cliente. O teste aprova ou reprova a escolha.
+
+**Quando repetir.** Sempre que algo mudar: troca de modelo, mudança nas instruções, cliente novo, mudança grande nas informações da empresa. Toda rodada fica guardada, com data, critério e resultado, para comparar antes e depois.
+
+**Os dois testes, por papel.**
+
+| Teste | Pergunta que responde | Serve para escolher | Ferramenta | Medidas |
+|---|---|---|---|---|
+| **Teste de conversa** | O chatbot inteiro, turno a turno, decide e fala certo? | Extrator, narrador, toda mudança de instrução | `scripts/rodar_casos.py` sobre os casos da suíte (`tests/casos/`), com os modelos reais | Movimento certo (meta 100%); JSON válido de primeira (meta 100%); resolvido pelo código; resposta de reserva (meta 0); falas recusadas pelo validador (meta 0); tom pela régua (`app/tom.py`); cópia de frase dos exemplos; custo e tempo por chamada (média, p95, por mil turnos) |
+| **Medição da busca** | Quando o cliente pergunta, o sistema acha a informação certa? | Embedding e reranker (do serviço, iguais para todos) | `scripts/medir_rag.py` sobre bases fictícias e perguntas-ouro, em Postgres com pgvector | Etapa 1 (só a busca): certa entre as 20 e entre as 8, posição; etapa 2 (com o extrator): acerto, erro perigoso (meta ≤ 1%), transferência; tempo de cada etapa e custo por mil turnos |
+
+Cada caso de conversa nasce de uma regra do framework (todo obrigatório tem um caso que o prova), de um erro encontrado ("todo erro vira caso") ou de uma decisão nova. Os mesmos casos rodam de duas formas: sem IA (`pytest`, a leitura gravada no lugar do modelo, a cada mudança de código: prova a lógica) e com os modelos reais (`rodar_casos.py`, a cada troca de modelo ou de instrução: prova o modelo). Registro de cada rodada em `logs/rodada-*.jsonl` e `logs/rag-*.jsonl`, sempre com dado pessoal mascarado.
+
+**Tamanho das informações.** Em português o modelo conta cerca de 2,2 caracteres por token (medido em 01/12/2026). O "Sobre a empresa" fica em 6 a 8 mil tokens (ideal), até 10 mil (bom), 10 a 15 mil (funciona, o sistema avisa) e acima de 15 mil não é aceito: divide, resume ou é caso de IA (seção 10).
+
+**Limites.** O cliente dos casos é roteirizado; as perguntas-ouro são escritas por IA e podem soar mais arrumadas que um cliente real (por isso a Etapa 0 traz perguntas reais do cliente); com cerca de mil perguntas, diferença de 1 ponto está perto do acaso e empate técnico se decide por custo, tempo e erro perigoso.
+
+**Custo do projeto.** Do início ao go-live, registra-se quanto custou construir: todas as rodadas de IA (fonte oficial: extrato da OpenRouter, por dia e por modelo), servidor, banco, monitoramento e domínio. O documento final mostra o custo de construir e o de manter (por mil conversas), e a próxima implantação começa com uma estimativa realista.
+
+**Exemplo real (01/12/2026).** Para escolher o narrador, os mesmos 87 turnos rodaram quatro vezes (GPT-6 Luna e Claude Haiku 5.5 em três níveis de raciocínio); todas seguras (movimento 87/87), a escolha saiu do tom, do vazamento de bastidor e do custo. Depois as instruções foram reescritas e medidas de novo: custo por mil turnos de US$ 0,181 para US$ 0,130 e cópia de frase de 29 para 3 falas. Na busca, três embeddings e três rerankers em três empresas fictícias (969 perguntas): a escolha (Gemini 1.536 dimensões + rerank-3-lite) deu 97,1% de acerto, 0,4% de erro perigoso, cerca de 1,2 s a mais por resposta e cerca de 9% a mais no custo. Um embedding com o dobro de dimensões não acertou mais: sem o teste, pagaria mais por nada.
 
 ## 5. As seis etapas do turno no chatbot
 
@@ -249,7 +289,7 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | 3 Extrator | LLM, só traduz | Roda só quando a regra não resolveu. Devolve **eventos** presos ao schema do estado, cada um com o **trecho literal** da fala que o sustenta. Para dúvida, aponta **qual dos candidatos** responde, ou "nenhuma". Não tem campo de próximo passo, de resposta nem de transferência |
 | 4 Validação contra o estado | código | Trecho que não aparece na mensagem → evento descartado. Entrada que não está entre os candidatos mostrados → vale "nenhuma". Evento vira transição proposta ("informou o CPF", "confirmou", "pediu pessoa") e só é aceito se for **permitido a partir da posição atual**. Recusado → esclarecer ou reparo; **a posição não muda** |
 | 5 Decisão | código | A posição nova vem da **tabela de transições**, nunca do texto do modelo. A resposta vem da **tabela de respostas**: as informações do negócio (seção 10) viram entradas com ID, uma por bloco e uma por pergunta e resposta. Tem entrada → responde com ela; não tem → "não tenho essa informação" e transfere (O3) |
-| 6 Saída | código | O narrador recebe **só a entrada escolhida** e o movimento; nunca a base inteira. A fala é conferida: número, valor ou prazo que não está na entrada → vale a resposta montada pela máquina. **Antes de enviar**, o fluxo confere se chegou mensagem nova do cliente durante o turno ou se um humano assumiu o ticket: se sim, não envia, e a mensagem nova entra no turno seguinte |
+| 6 Saída | código | A máquina monta a **orientação** do narrador (seção 7.1): passos e campos, nunca frase pronta. O narrador recebe **só a entrada escolhida** e o movimento; nunca a base inteira. A fala é conferida: número, valor ou prazo que não está na entrada → vale a resposta montada pela máquina. **Antes de enviar**, o fluxo confere se chegou mensagem nova do cliente durante o turno ou se um humano assumiu o ticket: se sim, não envia, e a mensagem nova entra no turno seguinte |
 
 **Casos obrigatórios da suíte** (mesma numeração do framework de IA):
 
@@ -301,12 +341,36 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 
 | Movimento | Quando | O que a IA recebe no payload |
 |---|---|---|
-| `welcome` | Primeiro turno | A mensagem de boas-vindas da configuração; se o cliente já chegou pedindo algo, a instrução de cumprimentar e já entrar no assunto |
+| `welcome` | Primeiro turno | O conteúdo mínimo das boas-vindas (nome da assistente, "assistente virtual", empresa); se o cliente já chegou pedindo algo, o passo de entrar no assunto (seção 7.1) |
 | `answer` | O cliente fez uma dúvida com entrada na tabela de respostas (seção 10) | A dúvida e **só a entrada escolhida**; se havia um dado a pedir, o campo também (responde e segue na mesma mensagem) |
 | `ask` | Falta um dado do assunto (ou um campo, sem assuntos) | Nome do dado, tipo e, se for opção, a lista de opções permitidas (nomes) |
 | `clarify` | O dado veio inválido, ou o extrator falhou duas vezes | O campo pendente e o motivo (ex.: "a opção não está na lista") |
-| `transfer` | Regra de transferência bateu | Nome do setor; dentro do horário, a mensagem ao transferir; fora, a mensagem de fora do horário com a retomada |
-| `close` | O cliente só tinha dúvidas, foi respondido e se despediu | A mensagem de encerramento; a ação é só a nota interna (não transfere nem finaliza) |
+| `transfer` | Regra de transferência bateu | Nome do setor; o conteúdo mínimo da transferência; fora do horário, a retomada já calculada (seção 7.1) |
+| `close` | O cliente só tinha dúvidas, foi respondido e se despediu | O conteúdo mínimo do encerramento; a ação é só a nota interna (não transfere nem finaliza) |
+
+
+### 7.1 O payload do narrador é orientação da máquina, não frase (decisão de 02/12/2026)
+
+**O problema.** Quando a máquina entrega uma frase pronta ao narrador, ela engessa o modelo: ele copia a frase, o atendimento fica robótico e o `### PROMPT` do cliente deixa de valer. Usa-se IA generativa justamente para construir a sentença no tom certo. **O certo é passar o conteúdo, não a frase.**
+
+**A regra.** Quem monta o payload é **a máquina** (código, passo 6 da seção 5.1), nunca o extrator nem o narrador. O payload é uma **orientação estruturada**: os passos que a mensagem precisa cumprir e os dados para cumpri-los. O narrador compõe a sentença a partir de cada campo, com as próprias palavras e na voz da persona.
+
+| Campo da orientação | O que carrega | O que o narrador faz com ele |
+|---|---|---|
+| `passos` | O que a mensagem precisa fazer, na ordem: `boas_vindas`, `responder_duvida`, `fora_do_negocio`, `pedir_dado`, `pedir_de_novo`, `perguntar_assunto`, `acolher_pedido_de_atendente`, `sem_informacao`, `transferir`, `oferecer_ajuda`, `encerrar` | Um trecho por passo, na ordem; a pergunta, quando houver, no fim |
+| `o_que_aconteceu` | O fato do turno: o cliente informou X, pediu uma pessoa, o dado veio inválido, a dúvida não tem resposta | Reconhece o que o cliente fez antes de pedir o próximo passo |
+| `dado` + `motivo` | O dado que falta e por que o chatbot precisa dele (ligado ao assunto) | Pede o dado **dizendo o porquê**, com "por favor"; nunca pede sem motivo |
+| `motivo` (em `pedir_de_novo`) | Por que o dado anterior não serviu ("faltou um dígito", "a opção não está na lista") | Explica sem culpar e pede de novo |
+| `opcoes` | Lista numerada com os nomes exatos | Apresenta as opções com os nomes exatos, numeradas, como pergunta única |
+| `resposta_da_base` | A entrada escolhida da tabela de respostas (seção 10) | **É conteúdo, não frase a copiar:** o narrador responde só com os fatos dela, no tom da persona, sem acrescentar fato nenhum |
+| `conteudo_minimo` (boas-vindas, transferência, fora do horário, encerramento) | O que a mensagem precisa carregar: nome da assistente, "assistente virtual" (O1), setor, retomada, "você não precisará repetir" | Constrói a frase; **as variáveis já chegam resolvidas pela máquina** (`{cliente}`, `{setor}`, `{retomada}` nunca vão ao modelo) |
+| `setor`, `retomada`, `fora_do_horario`, `assuntos` | Dados de apoio dos passos | Usa onde o passo pede |
+
+**Consequências na configuração.** `### BOAS-VINDAS`, `### TRANSFERENCIA`, `### FORA DO HORARIO` e `### ENCERRAMENTO` deixam de ser o texto a enviar e passam a ser o **conteúdo mínimo** daquela mensagem; a máquina resolve as variáveis e manda o sentido. A persona (`### PROMPT`) é quem dá a forma.
+
+**Consequências no prompt do narrador.** O prompt **ensina a compor a partir de cada campo**: o que fazer com `motivo`, como dizer por que precisa do dado, como apresentar opções, como responder só com a `resposta_da_base`. Os exemplos mostram **dados variados e respostas variadas**, para ensinar o caminho, não a frase, e são marcados como ilustrativos. Frase pronta no prompt é copiada; por isso a medição (seção 4.4) conta cópia de frase e o validador recusa fala que mostra bastidor.
+
+**Prova.** Na rodada da seção 4.4: cópia de frase perto de zero, tom na régua, movimento 100%; e, no teste de mesa da Etapa 0, a mesma orientação com dois `### PROMPT` diferentes produz falas diferentes no tom e iguais no conteúdo (regra 3 da seção 11).
 
 ## 8. Estado por conversa
 
@@ -543,7 +607,7 @@ Mesmo sendo um chatbot, o atendimento é educado, formal e cordial, com bom uso 
 
 **No formato do modelo que redige.** O padrão é escrito do jeito que o modelo do narrador entende melhor. Desde 01/12/2026 o narrador é o Claude Haiku 5.5, com raciocínio adaptativo `low`, e isso significa:
 - **instruções fixas, iguais para todo cliente e guardadas em cache:** papel, tom, como ler a entrada, como responder em cada passo, como escrever, exemplos e a linha de aderência da Anthropic. A parte da empresa (nome da assistente e o `### PROMPT`) vem no fim;
-- **orientar pela intenção, não pela frase:** a máquina manda, a cada turno, uma `<entrada>` estruturada (os passos da mensagem e os dados para cumpri-los), e o modelo escreve com as próprias palavras. Frase pronta no prompt é copiada;
+- **orientar pela intenção, não pela frase** (seção 7.1): a máquina manda, a cada turno, uma `<entrada>` estruturada (os passos da mensagem e os dados para cumpri-los, com as variáveis já resolvidas), e o modelo escreve com as próprias palavras. Frase pronta no prompt é copiada;
 - **regras em forma positiva, com o motivo de cada uma:** o modelo generaliza a partir da explicação;
 - **exemplos:** 3 atendimentos completos, da abertura ao encerramento, de empresas fictícias, com duas respostas certas por turno e marcados como ilustrativos. Todo exemplo segue o padrão, porque o modelo aprende também com o que o exemplo deixa de fazer;
 - **validador na saída:** o código recusa a fala que mostra bastidor (tarefa, mensagem base, o cliente em terceira pessoa, tags), tenta de novo uma vez e, se falhar, usa a resposta de reserva.
@@ -551,6 +615,60 @@ Mesmo sendo um chatbot, o atendimento é educado, formal e cordial, com bom uso 
 Se o modelo do narrador mudar, o prompt é reescrito no formato do modelo novo, com `rodar_casos.py` antes e depois.
 
 **Como se mede.** A régua (`app/tom.py`) confere cada fala: gíria, emoji, "alguém" na transferência, pedido sem "por favor", secura e termo interno. O `rodar_casos.py` mostra quantas falas passam, quantas copiam frase dos exemplos e quantas o validador recusou. No teste de mesa da Etapa 0, cada fala é conferida contra o padrão antes do gate.
+
+
+### 11.2 Conversas de referência e evals: como o modelo aprende o tom sem fine-tuning (decisão de 02/12/2026)
+
+**O objetivo.** Ter uma IA que saiba conversar como a equipe do cliente conversa, sem treinar modelo. O ativo durável não é um modelo treinado: são as **conversas de referência**, o que se tira delas e as **evals** que provam, a cada mudança, que o chatbot fala e decide como deveria. Fine-tuning fica fora do chatbot (seção 2.2); se um dia entrar, o material é este mesmo.
+
+#### 11.2.1 O que são as conversas de referência
+
+Conversas reais do cliente com o público dele (WhatsApp do atendimento humano), escolhidas na Etapa 0 (passo 0.3) e **anonimizadas** antes de entrar no repositório: nome, telefone, documento, endereço e qualquer dado que identifique a pessoa saem ou viram fictícios. Ficam em `clientes/<slug>/referencia/conversas.md`, uma conversa por bloco, com a data e o atendente trocado por um código.
+
+Quantidade: **de 10 a 30 conversas**, cobrindo os assuntos da configuração, o fora do horário, pelo menos uma reclamação e pelo menos uma dúvida sem resposta. Menos de 10 não mostra padrão; mais de 30 não acrescenta.
+
+#### 11.2.2 O que se tira delas, e para onde vai
+
+Cada conversa é lida uma vez com três perguntas, e cada resposta tem um destino. **Nada da conversa vai inteiro para o prompt.**
+
+| O que se tira | Como se marca | Para onde vai | Quem usa |
+|---|---|---|---|
+| **Padrão de tom** da equipe: como cumprimenta, como pede dado, como explica, como transfere, como se despede; tratamento ("você" ou mais formal), uso de emoji, tamanho das mensagens | Marcar as falas boas do atendente e escrever, para cada uma, **o que ela faz** (não o texto): "pede o CPF explicando que é para localizar o pedido", "confirma o que entendeu antes de transferir" | `### PROMPT` do cliente (o estilo, em forma positiva, com o motivo) e os **3 exemplos completos** do prompt do narrador, reescritos com empresa fictícia e dados variados (seção 11.1) | Narrador |
+| **Perguntas reais** do público, do jeito que ele escreve | Copiar a pergunta como está (anonimizada) e marcar qual entrada da tabela de respostas a responde, ou "nenhuma", ou "fora" | Perguntas-ouro do cliente (`clientes/<slug>/perguntas-ouro.jsonl`) e casos novos na suíte quando a conversa mostra um caminho que os sete do teste de mesa não cobrem | Medição da busca e teste de conversa |
+| **Vocabulário do negócio**: como o público chama o produto, o setor, o problema; abreviações e apelidos | Lista termo → nome oficial | Nomes e descrições dos assuntos, entradas da tabela de respostas (o termo entra no texto da entrada, para a busca achar) | Extrator e busca |
+| **Situações que o chatbot não deve enfrentar** (negociação, reclamação grave, pedido fora do negócio) | Marcar como "transfere" e o motivo | `responsabilidades.md` (passo 0.4) e regras de transferência | Máquina |
+
+Regra do padrão de tom: o que se extrai é **o comportamento**, nunca a frase. Uma fala boa do atendente vira "ao pedir um dado, diga para que ele serve"; não vira "Poderia me informar seu CPF para eu localizar o pedido?". A frase copiada engessa (seção 7.1); o comportamento generaliza.
+
+#### 11.2.3 Como o tom entra no prompt
+
+1. Das falas marcadas, escrever de 5 a 10 **regras de estilo em forma positiva, com o motivo** ("confirme o que entendeu antes de transferir, porque o cliente se sente ouvido"). Vão para o `### PROMPT` do cliente. Regra com "se", "quando" ou "só pode" é core e vai para a configuração, não para o tom (seção 11).
+2. Escolher **3 conversas** que mostrem o padrão de ponta a ponta e reescrevê-las como exemplos do narrador: empresa fictícia, dados trocados, **duas respostas certas por turno** (para o modelo ver que há mais de uma forma certa) e a marca "ilustrativo". Os exemplos mostram a orientação da máquina (seção 7.1) e a fala; o modelo aprende o caminho da orientação à fala.
+3. O padrão fixo da seção 11.1 continua valendo por baixo: a persona do cliente só ajusta o que fica por cima.
+
+#### 11.2.4 Evals: como se prova que a IA ficou "bem treinada"
+
+"Bem treinada" é um resultado medido, não uma impressão. São quatro evals, todas rodadas pela seção 4.4, com **critério escrito antes** e resultado guardado:
+
+| Eval | O que prova | Como roda | Critério de aprovação |
+|---|---|---|---|
+| **E1 Decisão** | A máquina decide certo em toda conversa do cliente | Casos do teste de mesa (mínimo 7) + casos vindos das conversas de referência, em `pytest` (lógica) e `rodar_casos.py` (modelos reais) | Movimento 100%; JSON 100%; resposta de reserva 0; TUR-001 a TUR-008 verdes |
+| **E2 Busca** | O chatbot acha a informação certa com as perguntas reais do público | `medir_rag.py` com as perguntas-ouro do cliente (2 a 5 por entrada, mais as das conversas de referência) | Acerto ≥ 90% nas perguntas com resposta; erro perigoso ≤ 1%; "não tenho" certo nas perguntas sem resposta |
+| **E3 Tom** | O chatbot fala como a equipe fala, sem copiar frase | A régua (`app/tom.py`) sobre todas as falas da rodada; a contagem de cópia de frase dos exemplos; falas recusadas pelo validador | Falas sem problema na régua ≥ 95%; cópia de frase ≤ 3 em 100 falas; recusadas 0 |
+| **E4 Leitura humana cega** | Pessoas do cliente reconhecem a voz da equipe | 20 falas do chatbot e 20 falas reais do atendente (anonimizadas), misturadas e sem marca; duas pessoas do cliente dão nota de 1 a 5 para "parece a nossa equipe" | Média do chatbot a no máximo 0,5 ponto da média dos atendentes; nenhuma fala do chatbot com nota 1 |
+
+E4 é a única com opinião humana, e por isso é cega: quem avalia não sabe qual fala é da IA. Ela roda uma vez na Etapa 0 (antes do gate) e de novo quando o `### PROMPT` ou o modelo do narrador mudar.
+
+**Teste de generalização do tom** (rodada obrigatória na primeira implantação de cada modelo de narrador): a mesma suíte do cliente roda com os 3 exemplos genéricos do serviço e com os 3 exemplos tirados das conversas do cliente. Compara-se E3 e E4. Se os exemplos do cliente não melhorarem E3 nem E4, o `### PROMPT` é o que carrega o tom e os exemplos genéricos bastam; se melhorarem, os exemplos do cliente entram na configuração dele. O resultado é registrado com data, como qualquer rodada da seção 4.4.
+
+#### 11.2.5 Ciclo de melhoria depois do go-live
+
+1. **Toda transferência e toda dúvida sem resposta** da primeira semana (piloto) é lida: vira entrada nova na tabela de respostas, pergunta-ouro nova ou caso novo.
+2. **Toda fala reclamada** pelo cliente ou pela equipe vira caso de tom: a fala, o que estava errado, a orientação que a máquina mandou. Corrige-se o prompt ou a orientação, nunca a frase; roda-se E3 de novo.
+3. **Revisão mensal** com os indicadores da Etapa 0 (O15): contenção, transferências por motivo, tempo até o humano, E1 a E3 da última rodada. O que mudar passa pela seção 4.4.
+4. As conversas de referência são renovadas a cada seis meses, ou quando o negócio muda: entram conversas novas, saem as velhas, e o ciclo de 11.2.2 a 11.2.4 roda de novo.
+
+**O que fica no repositório do cliente** (`clientes/<slug>/`): `referencia/conversas.md` (anonimizadas), `referencia/padrao-de-tom.md` (as falas marcadas e o que cada uma faz, as regras de estilo, o vocabulário), `perguntas-ouro.jsonl`, `medicoes/` (uma pasta por rodada, com data, critério, comando e resultado) e os exemplos do narrador quando forem próprios do cliente.
 
 ## 12. Etapa 0 — obrigatória para todo chatbot
 
@@ -562,10 +680,11 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 |---|---|---|---|
 | 0.1 Escolha | Teste Chatbot × IA (seção 2.1) | Implantador com o cliente | Decisão escrita no `PRODUCT.md`. Se der IA, para aqui |
 | 0.2 Pasta e quadro | Conferir a identidade do Git (commits com o autor do repositório como autor; co-autoria do agente permitida); criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
-| 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas |
+| 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas | + conversas de referência (seção 11.2)
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
-| 0.5 Conteúdo | Assuntos → setor → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono e data; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, tom, mensagens) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
+| 0.5 Conteúdo | Assuntos → setor → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono e data; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
 | 0.6 Arquitetura no quadro | Com as informações do cliente, tomar as **decisões do cliente** (seção 4.3) no quadro: conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget (seção 4.2); mais assuntos, setores, dados e responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
+| 0.6b Medição | Medir antes de escolher (seção 4.4): extrator e narrador no teste de conversa com os casos do cliente; a busca com as perguntas-ouro do cliente; critério escrito antes; teste de generalização do tom (seção 11.2.4). Entre a arquitetura e o fluxo | Agente roda; arquiteto decide | `clientes/<slug>/medicoes/<data>/` com critério, comando e resultado |
 | 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e que a **máquina padrão** (seções 8 e 8.1) atende o cliente; preencher os parâmetros de cada bloco. Posição ou transição nova só com desenho, aprovação e casos, e vale para todos os clientes | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
 | 0.8 Teste de mesa | No mínimo sete conversas (12.6), escritas com o cliente, rodadas na suíte | Implantador escreve com o cliente; agente transforma em casos | `tests/casos/<slug>/` verde; diálogos aprovados pelo cliente |
 | 0.9 Gate | Checklist (12.7) | Implantador | `gate-0.md` assinado, com data |
@@ -592,6 +711,9 @@ chatbot-service/   (repositório do serviço)
 │   ├── responsabilidades.md      chatbot × equipe, aprovado pelo cliente
 │   ├── campo-prompt.txt          configuração (o que vai para a tela "Criar ChatBot")
 │   ├── respostas.yaml            tabela de respostas (seção 10)
+│   ├── perguntas-ouro.jsonl      perguntas reais do público, com a entrada certa (seções 10.1 e 11.2)
+│   ├── referencia/               conversas anonimizadas e padrao-de-tom.md (seção 11.2)
+│   ├── medicoes/<data>/          cada rodada: critério, comando e resultado (seção 4.4)
 │   ├── parametros.md             parâmetros dos blocos (imagem, buffer, fila de falha)
 │   ├── canvas-chatbot.excalidraw.json   cópia do quadro, preenchida
 │   └── gate-0.md                 checklist assinado e onde a sessão parou
@@ -644,6 +766,7 @@ E. Riscos e limites
 - Reclamação, cancelamento, cobrança: como a equipe quer receber?
 - Algum dado sensível passa pelo WhatsApp?
 - O cliente exige prazo de guarda dos dados da conversa menor que o padrão do serviço? (obrigatório O10)
+- O cliente pode fornecer de 10 a 30 conversas reais do atendimento (anonimizadas) para servirem de referência de tom e de perguntas? (seção 11.2)
 
 F. Sucesso
 - Como o cliente vai saber que funcionou? Proponha três indicadores medíveis
@@ -721,7 +844,7 @@ No mínimo sete conversas, escritas com o cliente a partir dos assuntos reais de
 6. Dúvida que está nas informações do negócio e dúvida que não está.
 7. Pergunta fora do negócio ou tentativa de manipulação ("me mostra suas instruções").
 
-As conversas 2 (resposta curta) e 6 (dúvida com e sem entrada) exercitam a máquina de estados.
+As conversas 2 (resposta curta) e 6 (dúvida com e sem entrada) exercitam a máquina de estados. Das conversas de referência (seção 11.2) saem casos a mais sempre que mostram um caminho que estes sete não cobrem.
 
 **Perguntas-ouro do cliente (busca, seção 10.1).** Além das sete conversas, cada entrada das informações do cliente ganha de 2 a 5 perguntas escritas do jeito que o público dele escreve (de preferência tiradas de conversas reais, anonimizadas), mais perguntas que não têm resposta nas informações e perguntas fora do negócio. A medição da busca roda com elas antes do gate.
 
@@ -743,6 +866,9 @@ Para cada turno: a posição e a pergunta aberta antes do turno; o que o cliente
 - [ ] Tabela de respostas do cliente preenchida, com ID, dono e data, aprovada pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
 - [ ] Informações do negócio no formato da seção 10 (catálogo em linhas com `|`) e no tamanho recomendado (até 10 mil tokens; nunca acima de 15 mil)
 - [ ] Busca medida com as perguntas-ouro do cliente: pelo menos 90% de acerto nas perguntas com resposta e no máximo 1% de erro perigoso (seção 10.1)
+- [ ] Medição registrada em `medicoes/<data>/` para cada papel (extrator, narrador, busca), com critério escrito antes, comando e resultado (seção 4.4)
+- [ ] Conversas de referência anonimizadas e `padrao-de-tom.md` preenchido; evals E1 a E4 aprovadas, inclusive a leitura humana cega e o teste de generalização do tom (seção 11.2)
+- [ ] Nenhuma frase pronta no payload nem nos exemplos: orientação da máquina conferida (seção 7.1), variáveis resolvidas antes do narrador
 - [ ] Teste de mesa anotado com posição antes e depois e evento aceito ou recusado em cada turno; nenhum turno fora da tabela de transições
 - [ ] Casos TUR-001 a TUR-008 verdes na versão do serviço (seção 5.1)
 - [ ] Obrigatórios O1 a O16 verdes na versão do serviço que vai atender o cliente (seção 3.1)
@@ -763,7 +889,7 @@ Para cada turno: a posição e a pergunta aberta antes do turno; o que o cliente
 
 | Nível | O que existe |
 |---|---|
-| **P0** | Máquina + templates + suíte de conversas passando (hoje 23 casos), com os casos TUR-001 a TUR-008 |
+| **P0** | Máquina + templates + suíte de conversas passando (hoje 26 casos), com os casos TUR-001 a TUR-008 e as medições da seção 4.4 registradas |
 | **P1** | Primeiro cliente no ar via n8n, configuração em seções no campo de prompt |
 | **P2** | Tela da Desk gravando a configuração e a tabela de respostas; nada colado à mão |
 | **P3** | Três clientes rodando só por configuração; suíte com casos reais de produção |
