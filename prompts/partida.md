@@ -29,7 +29,7 @@ Regras de trabalho:
    PROMPT e nas mensagens.
 8. Teste de mesa (seção 12.6) antes do gate; cada conversa vira caso em tests/casos/.
 9. Ao fim de cada sessão, registre onde parou em clientes/<slug>/gate-0.md.
-10. Os obrigatórios O1 a O16 (seção 3.1) não se negociam por cliente. Se o cliente pedir
+10. Os obrigatórios O1 a O17 (seção 3.1) não se negociam por cliente. Se o cliente pedir
     algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
     pare e me diga.
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
@@ -41,4 +41,7 @@ Regras de trabalho:
     frase pronta indo ao narrador, ou variável sem resolver, pare e me diga.
 14. Peça ao cliente de 10 a 30 conversas reais (seção 11.2), anonimize antes de versionar e
     siga 11.2.2 a 11.2.4: padrão de tom, perguntas-ouro, vocabulário e as evals E1 a E4.
+15. O LLM traduz; o código verifica, decide e executa (seção 3.2). Toda LLM tem verificador em
+    código na entrada e na saída. Se encontrar campo de julgamento ou de decisão no extrator,
+    ou saída de LLM usada sem verificador, pare e me diga.
 ```

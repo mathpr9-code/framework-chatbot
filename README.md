@@ -3,9 +3,9 @@
 **Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável.**
 É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo.
 
-> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses. One LLM reads each message into strict JSON, a hybrid search (keyword + embeddings + reranker) finds the right business fact, and a deterministic state machine with a fixed transition table makes every decision (ask, answer, transfer, close). A second LLM writes the reply from a structured brief produced by the machine, never from canned sentences. The framework defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 16 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention), a measure-before-choosing rule for every model (criteria written before the run, results kept), and a method to learn the client's tone from real conversations without fine-tuning, proven by four evals.
+> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses. One LLM only translates each message into catalog labels with the literal quote that supports them (no judgments, no decisions, no conversation history), a hybrid search (keyword + embeddings + reranker) finds the right business fact, and a deterministic state machine with a fixed transition table makes every decision (ask, answer, transfer, close). A second LLM writes the reply from a structured brief produced by the machine, never from canned sentences. The framework defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 17 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention, a code verifier on the input and output of every LLM, grounded in OWASP, vendor guidance and recent research), a measure-before-choosing rule for every model (criteria written before the run, results kept), and a method to learn the client's tone from real conversations without fine-tuning, proven by four evals.
 
-Framework v2.7 · 02/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.8 · 02/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -52,17 +52,28 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 ## 3. A arquitetura
 
-**Regra de ouro: o LLM lê e redige; o código valida, decide e executa.** São duas chamadas de LLM por turno, e nenhuma transferência ou gravação depende de uma interpretação do modelo.
+**Regra de ouro: o LLM traduz; o código verifica, decide e executa.** O código não entende a língua do cliente, e o LLM entende: por isso o extrator traduz a fala do cliente para o código, e o narrador traduz a decisão do código para a fala. São no máximo duas chamadas de LLM por turno, e nenhuma transferência, gravação, posição ou resposta depende de uma interpretação do modelo.
 
 | Etapa do turno | Onde | O que faz |
 |---|---|---|
 | Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
-| 1 Interpretar | LLM (extrator, modelo escolhido por cliente) | Lê a mensagem com o estado e as últimas falas e devolve JSON estrito, com schema gerado da configuração |
-| Validar | código | Catálogo de dados com validação e máscara; nome → ID |
+| 1 Interpretar | LLM (extrator, modelo escolhido por cliente) | Traduz a mensagem atual (com a última fala da IA e a pergunta aberta, sem o histórico) em atos do catálogo, cada um com o trecho literal; JSON estrito no schema da posição. Não julga nem decide |
+| Verificar | código | O trecho está na mensagem? O dado passa no catálogo (dígito verificador, opção da lista)? A resposta está entre os candidatos? A transição é permitida? Não passou → descartado |
 | 2 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o extrator escolhe entre os 8 candidatos ou diz "nenhuma" |
 | 3 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
-| 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. Se falhar, a máquina monta a resposta |
+| 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. A fala passa por um verificador (bastidor, variável, fato ou número fora da orientação); se falhar, a máquina monta a resposta |
 | 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
+
+**Toda LLM tem verificador em código, na entrada e na saída.** Cada LLM tem um papel só (o extrator traduz, o narrador redige, embedding e reranker ordenam) e nada do que ela devolve é usado sem conferência em código. O extrator devolve atos que o cliente fez, com as palavras dele ("pediu uma pessoa", "reclamou", "informou o CPF"), e nunca julgamentos ("irritado") nem decisões (setor, próximo passo). Ele não recebe o histórico da conversa: o que já foi dito vive no estado, em código. O desenho segue o que a indústria e a pesquisa recomendam, com as fontes conferidas no framework ([`FRAMEWORK.md`, seção 3.2](FRAMEWORK.md)):
+
+| Ponto | Base |
+|---|---|
+| A lógica fica no código; o LLM só interpreta | Rasa CALM; Anthropic, "Building effective agents" (verificações programáticas entre passos); OpenAI, "A practical guide to building agents" (proteções em camadas) |
+| A saída do modelo não é confiável | OWASP Top 10 para LLM 2025 (LLM05, LLM06, LLM09); OpenAI e Anthropic: saída estruturada garante a forma, não o conteúdo |
+| O modelo oscila mesmo com temperatura 0 | Glossário da Anthropic; Thinking Machines (80 respostas diferentes em 1.000 chamadas iguais) |
+| Muitas tarefas por chamada derrubam o acerto | IFScale (NeurIPS 2025), ManyIFEval (EMNLP 2025, Findings), Decomposed Prompting e Least-to-Most (ICLR 2023) |
+| O histórico contamina a leitura da mensagem atual | AMEL (2026); "LLMs Get Lost in Multi-Turn Conversation" (ICLR 2026) |
+| A busca por significado falha com negação e erro de digitação | NevIR (EACL 2024), CLINC150 (EMNLP 2019); por isso negação, resposta curta e dados são resolvidos em código antes da busca |
 
 **Máquina de estados fixa, igual para todos os clientes.** A conversa tem posições fechadas (abertura, identificando o assunto, coletando dado, escolhendo opção, aguardando confirmação, oferecendo ajuda, transferida, encerrada) e uma tabela de transições: a posição só muda por evento aceito nela ([`FRAMEWORK.md`, seções 8 a 8.2](FRAMEWORK.md)). Por cliente muda só a tabela de respostas e a ordem dos dados.
 
@@ -88,7 +99,7 @@ Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://
 
 ## 4. Obrigatórios de todo chatbot
 
-Dezesseis regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
+Dezessete regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
 
 | | Obrigatório | Origem |
 |---|---|---|
@@ -108,6 +119,7 @@ Dezesseis regras que valem para todo chatbot, sem configuração para desligar. 
 | O14 | Toda mensagem tem resposta (figurinha, documento, localização…) | Operação |
 | O15 | Métricas por turno para a revisão mensal | Operação |
 | O16 | A posição só muda por evento aceito na tabela de transições; a resposta só sai da tabela de respostas | Controle do turno |
+| O17 | Toda LLM tem verificador em código na entrada e na saída; o extrator só traduz, sem julgar nem decidir | OWASP LLM 2025 (LLM05, LLM06, LLM09) |
 
 ## 5. Etapa 0: como um chatbot novo nasce
 
@@ -124,7 +136,7 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 | 0.6b Medição | Cada escolha passa pela rodada com os casos e as perguntas do cliente, critério escrito antes | `medicoes/<data>/` |
 | 0.7 Fluxo | Fluxo padrão conferido; parâmetros de cada bloco | `parametros.md` |
 | 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente, anotadas turno a turno; evals E1 a E4 | Casos de teste verdes, leitura cega aprovada |
-| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O16 | `gate-0.md` assinado |
+| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O17 | `gate-0.md` assinado |
 
 ## 6. Como usar este repositório
 
@@ -149,7 +161,7 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 ## 7. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.7)
+FRAMEWORK.md              o framework completo (v2.8)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)
