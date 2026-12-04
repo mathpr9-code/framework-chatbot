@@ -11,10 +11,20 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
+
+
+def comando_da_verificacao(cmd: str) -> list[str]:
+    """A verificação do plano roda sem shell (Bandit B602): o comando vira lista, e `python` vira o Python atual."""
+    partes = shlex.split(cmd, posix=os.name != "nt")
+    if partes and partes[0] in ("python", "python3", "py"):
+        partes[0] = sys.executable
+    return partes
 
 R = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
 PROTEGIDOS = ["docs/plano-ativo.json", "CLAUDE.md", ".claude/**", ".githooks/**", ".github/workflows/**"]
@@ -46,7 +56,7 @@ def pre_commit() -> None:
     if fora:
         falha(f"arquivos fora do passo {ativo['id']}: {', '.join(fora)}")
     cmd = p.get("verificacao")
-    if cmd and subprocess.run(cmd, cwd=R, shell=True).returncode != 0:
+    if cmd and subprocess.run(comando_da_verificacao(cmd), cwd=R).returncode != 0:
         falha(f"verificação vermelha ({cmd}); commit recusado")
 
 

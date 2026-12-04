@@ -1097,8 +1097,10 @@ A máquina, os verificadores e as travas são Python, e a suíte é `pytest`. Qu
 errado, a causa se acha **parando o código na linha e olhando o estado**, não lendo a saída e adivinhando.
 
 - **Ferramentas, iguais em todo projeto:** extensão **Python** (ms-python.python), que traz o painel **Testes** do VS
-  Code rodando o `pytest`, e extensão **Python Debugger** (ms-python.debugpy). O modelo `.vscode/` (em
-  `modelos/execucao/`) já liga o `pytest` no painel, recomenda as duas extensões e traz três configurações de
+  Code rodando o `pytest`; extensão **Python Debugger** (ms-python.debugpy), para parar o código na linha; e extensão
+  **Bandit** (pycqa.bandit-pycqa), que marca no editor os riscos de segurança do código Python (comando montado com
+  `shell=True`, `eval`, segredo escrito no código, `pickle`, requisição sem tempo-limite). O modelo `.vscode/` (em
+  `modelos/execucao/`) já liga o `pytest` no painel, recomenda as três extensões e traz três configurações de
   depuração: o arquivo aberto, o teste em que o cursor está e um caso da suíte. O Django não entra: o chatbot não é
   aplicação web.
 - **Ordem, quando algo falha:**
@@ -1112,6 +1114,10 @@ errado, a causa se acha **parando o código na linha e olhando o estado**, não 
   falha, entrega o teste que falhou, **o arquivo e a linha onde pôr o ponto de parada** e as variáveis a conferir. A
   depuração passo a passo é do responsável.
 - **Nenhum `breakpoint()` ou `pdb` fica no código:** a T4 (testes de arquitetura) procura e falha se achar.
+- **Bandit também no CI:** `python -m bandit -q -ll -r . -x ./tests,./.venv` roda na T5; achado de severidade média
+  ou alta deixa o job vermelho. Corrige-se o código; `# nosec` só com o motivo escrito na mesma linha e aprovação do
+  responsável. (Na primeira passada, o Bandit achou nas próprias travas a verificação rodando com `shell=True`; ela
+  passou a rodar sem shell.)
 
 ### 15.8 Stack e estrutura padrão do repositório (decisão de 04/12/2026)
 
@@ -1122,12 +1128,13 @@ saiba onde está cada coisa.
 |---|---|
 | **Python** | Linguagem da máquina, dos verificadores, das travas e dos scripts |
 | **pytest** | Suíte obrigatória: casos do turno, verificadores, travas (T4) e arquitetura. Verde antes de todo commit |
-| **`requirements.txt`** | Sempre presente, com versão fixa (`==`) em cada dependência; o `pytest` sempre está nele. Dependência nova entra no mesmo commit em que entra no código. O CI instala dele |
+| **Bandit** | Análise de segurança do código Python, no editor (extensão) e no CI (T5) |
+| **`requirements.txt`** | Sempre presente, com versão fixa (`==`) em cada dependência; `pytest` e `bandit` sempre estão nele. Dependência nova entra no mesmo commit em que entra no código. O CI instala dele |
 | **`CLAUDE.md`** | Na raiz, até 200 linhas, com a linha do plano ativo (15.1) |
 | **`.claude/`** | `settings.json` (permissões negadas e hooks) e `hooks/trava.py`, versionados; o `settings.local.json` é pessoal e fica fora do Git |
 | **`docs/plano-ativo.json`** | O plano em execução (15.2) |
 | **`.githooks/`** e **`.github/workflows/`** | As travas T3 e T5 |
-| **`.vscode/`** | `pytest` no painel Testes, extensões recomendadas e configurações de depuração (15.7) |
+| **`.vscode/`** | `pytest` no painel Testes, extensões recomendadas (Python, Python Debugger e Bandit) e configurações de depuração (15.7) |
 | **`.gitignore`** | `.env*` fora (menos o `.env.example`), `.claude/settings.local.json`, `.venv/`, caches e `logs/` |
 | **`tests/`** | `test_travas.py`, `test_arquitetura.py` e a suíte do projeto (`tests/casos/`) |
 
