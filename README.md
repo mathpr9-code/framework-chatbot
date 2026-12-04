@@ -3,9 +3,9 @@
 **Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável.**
 É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo.
 
-> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses. One LLM only translates each message into catalog labels with the literal quote that supports them (no judgments, no decisions, no conversation history), a hybrid search (keyword + embeddings + reranker) finds the right business fact, and a deterministic state machine with a fixed transition table makes every decision (ask, answer, transfer, close). A second LLM writes the reply from a structured brief produced by the machine, never from canned sentences. The framework defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 17 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention, a code verifier on the input and output of every LLM, grounded in OWASP, vendor guidance and recent research), a measure-before-choosing rule for every model (criteria written before the run, results kept), and a method to learn the client's tone from real conversations without fine-tuning, proven by four evals.
+> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses. One LLM only translates each message into catalog labels with the literal quote that supports them (no judgments, no decisions, no conversation history), a hybrid search (keyword + embeddings + reranker) finds the right business fact, and a deterministic state machine with a fixed transition table makes every decision (ask, answer, transfer, close). A second LLM writes the reply from a structured brief produced by the machine, never from canned sentences. The framework defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 17 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention, a code verifier on the input and output of every LLM, grounded in OWASP, vendor guidance and recent research), a measure-before-choosing rule for every model (criteria written before the run, results kept), a method to learn the client's tone from real conversations without fine-tuning, proven by four evals, decisions taken from measured signals in three bands (clear for, clear against, ambiguous → a predefined safe path) so the same reading always yields the same decision, and execution guardrails for the coding agent: a short CLAUDE.md, an active plan file and five locks (Claude Code hooks, Git hooks, tests that prove each block, CI) that stop the agent from leaving the approved plan.
 
-Framework v2.8 · 02/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.10 · 04/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
 ---
 
@@ -17,8 +17,9 @@ Framework v2.8 · 02/12/2026 · **este repositório é a versão oficial do fram
 4. [Obrigatórios de todo chatbot](#4-obrigatórios-de-todo-chatbot)
 5. [Etapa 0: como um chatbot novo nasce](#5-etapa-0-como-um-chatbot-novo-nasce)
 6. [Como usar este repositório](#6-como-usar-este-repositório)
-7. [O que tem aqui](#7-o-que-tem-aqui)
-8. [Família MP AI Platform](#8-família-mp-ai-platform)
+7. [Execução pelo agente de código: travas](#7-execução-pelo-agente-de-código-travas)
+8. [O que tem aqui](#8-o-que-tem-aqui)
+9. [Família MP AI Platform](#9-família-mp-ai-platform)
 
 ---
 
@@ -97,6 +98,8 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://excalidraw.com) ou no VS Code (extensão Excalidraw). As imagens são só prévia.
 
+**Decisão por sinais em três faixas.** Toda decisão que muda o caminho do cliente sai de sinais medidos em código (nota do reranker, catálogo em código, nome escrito), não do julgamento do modelo. Clara a favor, executa; clara contra, descarta; ambígua, segue um caminho seguro definido antes (perguntar o assunto, "não tenho essa informação" e transferir, campo vazio). A mesma leitura e os mesmos sinais dão sempre a mesma decisão, e o replay refaz a decisão com as notas gravadas ([`FRAMEWORK.md`, seção 3.3](FRAMEWORK.md)).
+
 ## 4. Obrigatórios de todo chatbot
 
 Dezessete regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
@@ -144,7 +147,8 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 2. **Abra um agente de código** (Claude Code, por exemplo) no repositório do serviço que implementa a máquina, com uma cópia do framework em `docs/framework-chatbot.md`, e cole o [prompt de partida](prompts/partida.md). Ele conduz a Etapa 0 um passo por vez e para em cada saída para aprovação.
 3. **Na descoberta (passo 0.3)**, o agente usa o [prompt de descoberta](prompts/descoberta.md) e escreve o `PRODUCT.md`.
 4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `respostas.yaml` (tabela de respostas), `padrao-de-tom.md`, `perguntas-ouro.jsonl`, `parametros.md` e `gate-0.md`.
-5. **Antes de mexer num bloco do fluxo**, leia o README dele em [`blocos/`](blocos/). Bloco novo ou mudado só depois de desenhado no quadro e aprovado.
+5. **Antes do primeiro passo de código**, instale a execução de [`modelos/execucao/`](modelos/execucao/) (seção 7 abaixo).
+6. **Antes de mexer num bloco do fluxo**, leia o README dele em [`blocos/`](blocos/). Bloco novo ou mudado só depois de desenhado no quadro e aprovado.
 
 A configuração inteira de um cliente cabe num campo de texto com seções. Exemplo completo e válido em [`modelos/cliente/campo-prompt.txt`](modelos/cliente/campo-prompt.txt):
 
@@ -158,10 +162,28 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 2002 Suporte | seg-sex 08:00-18:00
 ```
 
-## 7. O que tem aqui
+## 7. Execução pelo agente de código: travas
+
+Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agente fugiu do plano, mexeu em prompt para corrigir erro de arquitetura e abriu passos que ninguém aprovou. Por isso todo projeto feito com este framework tem ([`FRAMEWORK.md`, seção 15](FRAMEWORK.md)):
+
+- **CLAUDE.md curto** (até 200 linhas, padrão da Anthropic), com uma linha apontando o plano;
+- **plano ativo em arquivo** (`docs/plano-ativo.json`): passo, arquivos permitidos, critério escrito antes, evidência e estado (`pendente` → `em_execucao` → `implementado` → `validado` → `autorizado`), que só o responsável muda;
+- **cinco travas**:
+
+| Trava | O que bloqueia |
+|---|---|
+| T1 Plano ativo | Sem passo em execução, nada se edita; plano ilegível, tudo para |
+| T2 Hooks do Claude Code | Edição fora do passo; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar sem o passo `autorizado` |
+| T3 Hooks do Git | Commit com testes vermelhos, com arquivo fora do passo ou sem `Passo: <id>` na mensagem |
+| T4 Testes das travas | Prova que cada trava bloqueia de verdade, com a entrada real do hook |
+| T5 CI no GitHub | Repete tudo fora do alcance do agente |
+
+Modelos prontos e testados (36 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+
+## 8. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.8)
+FRAMEWORK.md              o framework completo (v2.10)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)
@@ -171,9 +193,10 @@ diagramas/
   *.png                            prévias para leitura no GitHub
 blocos/                   um README por bloco do fluxo: papel, entra, sai, nós, regras, erros, testes, obrigatórios
 modelos/cliente/          arquivos que cada cliente preenche na Etapa 0
+modelos/execucao/         CLAUDE.md curto, plano ativo e as travas T1 a T5, com os testes que as provam
 ```
 
-## 8. Família MP AI Platform
+## 9. Família MP AI Platform
 
 | Porte | Para quem | Repositório |
 |---|---|---|

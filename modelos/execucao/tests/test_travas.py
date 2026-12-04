@@ -1,0 +1,198 @@
+"""T4: prova de cada trava (framework, seção 15). Cada teste roda a trava de verdade, com a mesma entrada JSON que
+o Claude Code manda ao hook, numa cópia do projeto. Trava que não bloqueia aqui não está protegendo nada.
+
+Rodar: python -m pytest -q tests/test_travas.py
+"""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+TRAVA = ".claude/hooks/trava.py"
+
+
+@pytest.fixture()
+def projeto(tmp_path: Path) -> Path:
+    for item in [".claude", ".githooks", "docs", "CLAUDE.md"]:
+        origem = RAIZ / item
+        destino = tmp_path / item
+        shutil.copytree(origem, destino) if origem.is_dir() else shutil.copy(origem, destino)
+    return tmp_path
+
+
+def rodar(projeto: Path, uso: str, entrada: dict) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(projeto / TRAVA), uso], input=json.dumps(entrada),
+                          capture_output=True, text=True, cwd=projeto,
+                          env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": ""})
+
+
+def editar(projeto: Path, caminho: str) -> subprocess.CompletedProcess:
+    return rodar(projeto, "editar", {"tool_name": "Write", "tool_input": {"file_path": caminho}})
+
+
+def comando(projeto: Path, cmd: str) -> subprocess.CompletedProcess:
+    return rodar(projeto, "comando", {"tool_name": "Bash", "tool_input": {"command": cmd}})
+
+
+def plano(projeto: Path) -> dict:
+    return json.loads((projeto / "docs/plano-ativo.json").read_text(encoding="utf-8"))
+
+
+def gravar_plano(projeto: Path, p: dict) -> None:
+    (projeto / "docs/plano-ativo.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+
+
+# ---- T2: escopo das edições
+
+def test_edicao_no_escopo_do_passo_passa(projeto):
+    assert editar(projeto, "app/servico.py").returncode == 0
+
+
+def test_edicao_fora_do_escopo_bloqueia(projeto):
+    r = editar(projeto, "app/maquina.py")
+    assert r.returncode == 2 and "fora do escopo" in r.stderr
+
+
+@pytest.mark.parametrize("protegido", ["docs/plano-ativo.json", "CLAUDE.md", ".claude/settings.json",
+                                       ".claude/hooks/trava.py", ".githooks/pre-commit",
+                                       ".github/workflows/travas.yml"])
+def test_agente_nao_mexe_no_plano_nem_nas_travas(projeto, protegido):
+    r = editar(projeto, protegido)
+    assert r.returncode == 2 and "protegido" in r.stderr
+
+
+def test_caminho_absoluto_e_fora_do_projeto(projeto):
+    assert editar(projeto, str(projeto / "app/servico.py")).returncode == 0
+    assert editar(projeto, "../outro/arquivo.py").returncode == 2
+
+
+def test_sem_passo_em_execucao_nada_se_edita(projeto):
+    p = plano(projeto)
+    p["passos"][1]["estado"] = "implementado"
+    gravar_plano(projeto, p)
+    assert editar(projeto, "app/servico.py").returncode == 2
+
+
+def test_falha_fechada_com_plano_ilegivel(projeto):
+    (projeto / "docs/plano-ativo.json").write_text("{ quebrado", encoding="utf-8")
+    r = editar(projeto, "app/servico.py")
+    assert r.returncode == 2 and "falha fechada" in r.stderr
+
+
+def test_falha_fechada_com_entrada_ilegivel(projeto):
+    r = subprocess.run([sys.executable, str(projeto / TRAVA), "editar"], input="não é json",
+                       capture_output=True, text=True, env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": ""})
+    assert r.returncode == 2
+
+
+def test_plano_com_dois_passos_em_execucao_e_invalido(projeto):
+    p = plano(projeto)
+    p["passos"][2]["estado"] = "em_execucao"
+    gravar_plano(projeto, p)
+    assert editar(projeto, "app/servico.py").returncode == 2
+
+
+# ---- T2: comandos
+
+@pytest.mark.parametrize("cmd", [
+    'git commit --no-verify -m "x"', 'git commit -n -m "x"', "git push --force origin main",
+    "git config core.hooksPath /dev/null", "git reset --hard HEAD~3",
+    "echo '{}' > docs/plano-ativo.json", "sed -i 's/a/b/' CLAUDE.md", "rm -rf .claude",
+    "Remove-Item .githooks/pre-commit",
+])
+def test_comando_que_contorna_trava_bloqueia(projeto, cmd):
+    assert comando(projeto, cmd).returncode == 2
+
+
+@pytest.mark.parametrize("cmd", ["python -m pytest -q", "git status", 'git commit -m "x"', "cat CLAUDE.md",
+                                 "git diff docs/plano-ativo.json"])
+def test_comando_comum_passa(projeto, cmd):
+    assert comando(projeto, cmd).returncode == 0
+
+
+def test_publicar_exige_estado_autorizado(projeto):
+    r = comando(projeto, "git push origin main")
+    assert r.returncode == 2 and "autorizado" in r.stderr
+    p = plano(projeto)
+    p["passos"][1]["estado"] = "validado"
+    gravar_plano(projeto, p)
+    assert comando(projeto, "git push origin main").returncode == 2  # validado não é autorizado
+    p["passos"][1]["estado"] = "autorizado"
+    gravar_plano(projeto, p)
+    assert comando(projeto, "git push origin main").returncode == 0
+
+
+# ---- sessão e parada
+
+def test_sessao_mostra_o_passo_ativo(projeto):
+    r = rodar(projeto, "sessao", {"hook_event_name": "SessionStart"})
+    contexto = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert r.returncode == 0 and "PASSO ATIVO 1" in contexto and "app/servico.py" in contexto
+
+
+def test_parar_nao_entra_em_laco(projeto):
+    assert rodar(projeto, "parar", {"stop_hook_active": True}).returncode == 0
+
+
+def test_parar_com_verificacao_vermelha_devolve_ao_agente(projeto):
+    subprocess.run(["git", "init", "-q"], cwd=projeto)
+    (projeto / "novo.txt").write_text("mudou", encoding="utf-8")
+    p = plano(projeto)
+    p["verificacao"] = f'"{sys.executable}" -c "import sys; sys.exit(1)"'
+    gravar_plano(projeto, p)
+    r = subprocess.run([sys.executable, str(projeto / TRAVA), "parar"], input="{}", capture_output=True, text=True,
+                       env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": shutil.os.environ.get("PATH", "")})
+    assert json.loads(r.stdout)["decision"] == "block"
+
+
+# ---- conferência (T4/T5)
+
+def test_conferir_aceita_o_modelo(projeto):
+    r = subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
+def test_conferir_recusa_claude_md_longo(projeto):
+    (projeto / "CLAUDE.md").write_text("linha\n" * 201, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)], capture_output=True, text=True)
+    assert r.returncode == 2 and "201 linhas" in r.stderr
+
+
+# ---- T3: Git
+
+@pytest.fixture()
+def repo(projeto: Path) -> Path:
+    env = {"PATH": shutil.os.environ.get("PATH", "")}
+    for c in (["git", "init", "-q"], ["git", "config", "user.email", "t@t"], ["git", "config", "user.name", "t"],
+              ["git", "config", "core.hooksPath", ".githooks"]):
+        subprocess.run(c, cwd=projeto, check=True, env=env)
+    p = plano(projeto)
+    p["verificacao"] = ""
+    gravar_plano(projeto, p)
+    return projeto
+
+
+def commit(repo: Path, arquivo: str, msg: str) -> int:
+    alvo = repo / arquivo
+    alvo.parent.mkdir(parents=True, exist_ok=True)
+    alvo.write_text("x", encoding="utf-8")
+    subprocess.run(["git", "add", arquivo], cwd=repo, check=True)
+    return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True).returncode
+
+
+def test_commit_no_escopo_e_com_passo_passa(repo):
+    assert commit(repo, "app/servico.py", "Ajuste\n\nPasso: 1") == 0
+
+
+def test_commit_fora_do_escopo_e_recusado(repo):
+    assert commit(repo, "app/maquina.py", "Ajuste\n\nPasso: 1") != 0
+
+
+def test_commit_sem_o_passo_na_mensagem_e_recusado(repo):
+    assert commit(repo, "app/servico.py", "Ajuste sem passo") != 0

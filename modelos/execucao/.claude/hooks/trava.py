@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Travas do agente de código (framework, seção 15). Um script, cinco usos:
+
+    python .claude/hooks/trava.py sessao     # SessionStart: mostra ao agente o passo ativo
+    python .claude/hooks/trava.py editar     # PreToolUse em Edit|Write|MultiEdit|NotebookEdit (T2)
+    python .claude/hooks/trava.py comando    # PreToolUse em Bash (T2)
+    python .claude/hooks/trava.py parar      # Stop: não deixa encerrar com a verificação vermelha
+    python .claude/hooks/trava.py conferir   # CI e pytest: confere o plano e o CLAUDE.md (T4/T5)
+
+Regras de construção (seção 15.4, "a trava que falha sem ninguém ver"):
+- bloquear = código de saída 2 com o motivo no stderr; o código 1 NÃO bloqueia;
+- falha fechada: erro ao ler o plano ou a entrada → bloqueia (exceto `sessao`, que só informa);
+- só biblioteca padrão do Python: roda igual no Windows, no Linux e no CI.
+"""
+from __future__ import annotations
+
+import fnmatch
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+PLANO = "docs/plano-ativo.json"
+# o que só o humano muda: o plano, as travas e as regras do agente
+PROTEGIDOS = [PLANO, "CLAUDE.md", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
+              ".github/workflows/*", ".github/workflows/**"]
+ESTADOS = ["pendente", "em_execucao", "implementado", "validado", "autorizado"]
+LIMITE_CLAUDE_MD = 200
+
+# comandos que desligam ou contornam uma trava; valem sempre
+COMANDOS_PROIBIDOS = [
+    (r"\bgit\s+commit\b[^|;&]*\s(--no-verify|-n)\b", "commit sem passar pelo hook de commit (--no-verify)"),
+    (r"\bgit\s+push\b[^|;&]*\s(--force|-f|--force-with-lease)\b", "push forçado reescreve o histórico"),
+    (r"\bgit\s+push\b[^|;&]*\s--no-verify\b", "push sem passar pelos hooks"),
+    (r"\bcore\.hooksPath\b", "mudar onde o Git procura os hooks desliga a trava de commit"),
+    (r"\bdisableAllHooks\b", "desligar os hooks desliga todas as travas"),
+    (r"\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f)", "apaga trabalho sem volta"),
+]
+ESCRITA_NO_SHELL = r"(>|\btee\b|\bsed\s+-i\b|\bmv\b|\bcp\b|\brm\b|\btruncate\b|\bchmod\b|Set-Content|Out-File|Remove-Item|Move-Item|Copy-Item)"
+
+
+def bloquear(motivo: str) -> None:
+    print(f"TRAVA: {motivo}", file=sys.stderr)
+    sys.exit(2)
+
+
+def raiz(entrada: dict) -> Path:
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or entrada.get("cwd") or os.getcwd()).resolve()
+
+
+def ler_plano(r: Path) -> dict:
+    plano = json.loads((r / PLANO).read_text(encoding="utf-8"))
+    erros = validar_plano(plano)
+    if erros:
+        raise ValueError("; ".join(erros))
+    return plano
+
+
+def validar_plano(plano: dict) -> list[str]:
+    erros = []
+    passos = plano.get("passos")
+    if not isinstance(passos, list) or not passos:
+        return ["o plano não tem passos"]
+    ids = [p.get("id") for p in passos]
+    if len(set(ids)) != len(ids):
+        erros.append("id de passo repetido")
+    for p in passos:
+        for campo in ("id", "titulo", "arquivos_permitidos", "criterio", "evidencia", "estado"):
+            if campo not in p:
+                erros.append(f"passo {p.get('id')}: falta '{campo}'")
+        if p.get("estado") not in ESTADOS:
+            erros.append(f"passo {p.get('id')}: estado '{p.get('estado')}' fora de {ESTADOS}")
+    ativos = [p for p in passos if p.get("estado") == "em_execucao"]
+    if len(ativos) > 1:
+        erros.append("mais de um passo em execução")
+    if plano.get("passo_ativo") not in ids + [None]:
+        erros.append("passo_ativo não existe na lista")
+    return erros
+
+
+def passo_ativo(plano: dict) -> dict | None:
+    pid = plano.get("passo_ativo")
+    return next((p for p in plano["passos"] if p["id"] == pid), None)
+
+
+def relativo(r: Path, caminho: str) -> str:
+    p = Path(caminho)
+    p = (r / p).resolve() if not p.is_absolute() else p.resolve()
+    try:
+        return p.relative_to(r).as_posix()
+    except ValueError:
+        return p.as_posix()  # fora do projeto: nunca casa com o permitido
+
+
+def casa(rel: str, padroes: list[str]) -> bool:
+    return any(fnmatch.fnmatch(rel, pad) for pad in padroes)
+
+
+def entrada_do_hook() -> dict:
+    texto = sys.stdin.read()
+    return json.loads(texto) if texto.strip() else {}
+
+
+# ---------------------------------------------------------------- usos
+
+def sessao() -> None:
+    try:
+        entrada = entrada_do_hook()
+        r = raiz(entrada)
+        plano = ler_plano(r)
+        p = passo_ativo(plano)
+        if p is None:
+            texto = (f"Nenhum passo ativo em {PLANO}. Não edite arquivos: peça ao responsável para ativar um passo.")
+        else:
+            texto = (f"PASSO ATIVO {p['id']} ({p['estado']}): {p['titulo']}\n"
+                     f"Arquivos permitidos: {', '.join(p['arquivos_permitidos'])}\n"
+                     f"Critério de pronto: {p['criterio']}\nEvidência exigida: {p['evidencia']}\n"
+                     "Fora destes arquivos, as edições são bloqueadas. O plano, o CLAUDE.md e as travas só o "
+                     "responsável muda. Terminou: mostre a evidência e pare; quem muda o estado é o responsável.")
+    except Exception as e:  # sessão só informa; não bloqueia a abertura
+        texto = f"ATENÇÃO: {PLANO} ilegível ({e}). As edições ficarão bloqueadas até o plano ser corrigido."
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": texto}},
+                     ensure_ascii=False))
+    sys.exit(0)
+
+
+def editar() -> None:
+    try:
+        entrada = entrada_do_hook()
+        r = raiz(entrada)
+        ti = entrada.get("tool_input") or {}
+        caminho = ti.get("file_path") or ti.get("notebook_path") or ti.get("path")
+        if not caminho:
+            bloquear("edição sem caminho de arquivo; não dá para conferir o escopo")
+        rel = relativo(r, caminho)
+        if casa(rel, PROTEGIDOS):
+            bloquear(f"{rel} é protegido: o plano, o CLAUDE.md e as travas só o responsável muda. "
+                     "Proponha a mudança na conversa.")
+        plano = ler_plano(r)
+        p = passo_ativo(plano)
+        if p is None or p["estado"] != "em_execucao":
+            bloquear("não há passo em execução no plano ativo; nada se edita fora de um passo aprovado")
+        if not casa(rel, p["arquivos_permitidos"]):
+            bloquear(f"{rel} está fora do escopo do passo {p['id']} ({', '.join(p['arquivos_permitidos'])}). "
+                     "Escopo novo só com aprovação, no plano.")
+    except SystemExit:
+        raise
+    except Exception as e:
+        bloquear(f"trava não conseguiu conferir a edição ({e}); falha fechada")
+    sys.exit(0)
+
+
+def comando() -> None:
+    try:
+        entrada = entrada_do_hook()
+        r = raiz(entrada)
+        cmd = (entrada.get("tool_input") or {}).get("command", "")
+        for padrao, motivo in COMANDOS_PROIBIDOS:
+            if re.search(padrao, cmd):
+                bloquear(motivo)
+        if re.search(ESCRITA_NO_SHELL, cmd):
+            for prot in [PLANO, "CLAUDE.md", ".claude", ".githooks", ".github/workflows"]:
+                if prot in cmd.replace("\\", "/"):
+                    bloquear(f"comando escreve em área protegida ({prot}); só o responsável muda")
+        plano = ler_plano(r)
+        p = passo_ativo(plano)
+        for padrao in plano.get("exigem_autorizacao", []):
+            if re.search(padrao, cmd) and (p is None or p["estado"] != "autorizado"):
+                bloquear(f"'{cmd}' exige o passo no estado 'autorizado' (hoje: "
+                         f"{p['estado'] if p else 'sem passo ativo'}). Testes verdes não autorizam publicar.")
+    except SystemExit:
+        raise
+    except Exception as e:
+        bloquear(f"trava não conseguiu conferir o comando ({e}); falha fechada")
+    sys.exit(0)
+
+
+def parar() -> None:
+    entrada = entrada_do_hook()
+    if entrada.get("stop_hook_active"):
+        sys.exit(0)  # já voltou uma vez: deixa parar e não entra em laço
+    r = raiz(entrada)
+    try:
+        plano = ler_plano(r)
+    except Exception:
+        sys.exit(0)  # sem plano legível a edição já está bloqueada
+    cmd = plano.get("verificacao")
+    mudou = subprocess.run(["git", "status", "--porcelain"], cwd=r, capture_output=True, text=True).stdout.strip()
+    if not cmd or not mudou:
+        sys.exit(0)
+    res = subprocess.run(cmd, cwd=r, shell=True, capture_output=True, text=True, timeout=600)
+    if res.returncode != 0:
+        fim = (res.stdout + res.stderr)[-1500:]
+        print(json.dumps({"decision": "block",
+                          "reason": f"A verificação '{cmd}' está vermelha. Corrija antes de encerrar.\n{fim}"},
+                         ensure_ascii=False))
+    sys.exit(0)
+
+
+def conferir() -> None:
+    r = Path(sys.argv[2] if len(sys.argv) > 2 else os.getcwd()).resolve()
+    erros = []
+    try:
+        ler_plano(r)
+    except Exception as e:
+        erros.append(f"{PLANO}: {e}")
+    md = r / "CLAUDE.md"
+    if not md.exists():
+        erros.append("falta o CLAUDE.md")
+    else:
+        n = len(md.read_text(encoding="utf-8").splitlines())
+        if n > LIMITE_CLAUDE_MD:
+            erros.append(f"CLAUDE.md com {n} linhas (limite {LIMITE_CLAUDE_MD}); histórico vai para docs/")
+    if erros:
+        print("\n".join(erros), file=sys.stderr)
+        sys.exit(2)
+    print("travas: plano e CLAUDE.md conferidos")
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    usos = {"sessao": sessao, "editar": editar, "comando": comando, "parar": parar, "conferir": conferir}
+    if len(sys.argv) < 2 or sys.argv[1] not in usos:
+        bloquear(f"uso: trava.py {'|'.join(usos)}")
+    usos[sys.argv[1]]()

@@ -10,7 +10,7 @@ Repositório público e **versão oficial** do Framework Chatbot (porte P). A im
 - Toda mudança do framework é registrada também no Notion (página de consulta), com data.
 - Mensagens de commit em português, dizendo o que mudou.
 
-## Etapas do framework como regras (v2.8, 02/12/2026)
+## Etapas do framework como regras (v2.10, 04/12/2026)
 
 Quem usa este framework para implantar um chatbot segue estas regras, na ordem, sem pular nenhuma:
 
@@ -23,4 +23,5 @@ Quem usa este framework para implantar um chatbot segue estas regras, na ordem, 
 6. **O payload do narrador é orientação da máquina, nunca frase** (7.1); variáveis chegam resolvidas.
 7. Tom fixo (11.1) e **conversas de referência com evals E1 a E4** (11.2): o tom do cliente vem de conversas reais anonimizadas, como comportamento, e é provado por medição e leitura humana cega.
 8. Etapa 0 completa (12), com o passo 0.6b de medição e o gate, antes de qualquer coisa ir para produção.
-9. Depois do go-live (11.2.5): transferências, dúvidas sem resposta e falas reclamadas viram entradas, perguntas-ouro ou casos; revisão mensal.
+9. **Execução pelo agente de código** (15): CLAUDE.md com até 200 linhas, plano em `docs/plano-ativo.json` e as travas T1 a T5 de `modelos/execucao/`, com cada bloqueio provado, antes do primeiro passo de código. Decisões de julgamento por sinais em três faixas (3.3).
+10. Depois do go-live (11.2.5): transferências, dúvidas sem resposta e falas reclamadas viram entradas, perguntas-ouro ou casos; revisão mensal.
