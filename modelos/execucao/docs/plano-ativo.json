@@ -1,0 +1,39 @@
+{
+  "projeto": "chatbot-do-cliente",
+  "aprovado_por": "responsável pelo projeto",
+  "aprovado_em": "2026-12-04",
+  "verificacao": "python -m pytest -q",
+  "exigem_autorizacao": ["\\bgit\\s+push\\b.*\\bmain\\b", "\\bdeploy\\b", "docker\\s+compose\\b.*\\bup\\b"],
+  "passo_ativo": "1",
+  "passos": [
+    {
+      "id": "0",
+      "titulo": "Registro do plano e das travas",
+      "arquivos_permitidos": ["docs/**"],
+      "criterio": "plano-ativo.json válido; CLAUDE.md com menos de 200 linhas; cada trava com o bloqueio provado",
+      "evidencia": "saída de python -m pytest tests/test_travas.py",
+      "estado": "validado",
+      "aprovado_em": "2026-12-04"
+    },
+    {
+      "id": "1",
+      "titulo": "Verificador do contexto",
+      "arquivos_permitidos": ["app/verificadores/contexto.py", "app/servico.py", "tests/test_verificador_contexto.py"],
+      "criterio": "pytest verde; todo estado dos casos passa no verificador sem correção",
+      "evidencia": "saída do pytest e lista das verificações por caso",
+      "estado": "em_execucao",
+      "aprovado_em": "2026-12-04"
+    },
+    {
+      "id": "2",
+      "titulo": "Decisor por sinais em três faixas",
+      "arquivos_permitidos": [],
+      "criterio": "a definir pelo responsável antes de ativar o passo",
+      "evidencia": "a definir",
+      "estado": "pendente"
+    }
+  ],
+  "mudancas": [
+    { "em": "2026-12-04", "o_que": "plano criado", "aprovado_por": "responsável pelo projeto" }
+  ]
+}

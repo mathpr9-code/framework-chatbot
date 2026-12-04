@@ -44,4 +44,8 @@ Regras de trabalho:
 15. O LLM traduz; o código verifica, decide e executa (seção 3.2). Toda LLM tem verificador em
     código na entrada e na saída. Se encontrar campo de julgamento ou de decisão no extrator,
     ou saída de LLM usada sem verificador, pare e me diga.
+16. Antes de qualquer código, instale a execução da seção 15: CLAUDE.md curto (até 200 linhas),
+    docs/plano-ativo.json e as travas T1 a T5 de modelos/execucao/, e prove cada bloqueio
+    (python -m pytest -q tests/test_travas.py). Trabalhe só no passo ativo; o estado de cada passo
+    só eu mudo.
 ```

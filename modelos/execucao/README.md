@@ -1,0 +1,35 @@
+# Modelos de execução: CLAUDE.md, plano ativo e travas
+
+Peças que todo projeto feito com este framework copia na raiz do repositório antes do primeiro passo de código
+(framework, seção 15). Elas fazem o agente de código (Claude Code) seguir o plano aprovado: o CLAUDE.md orienta,
+e as travas bloqueiam o que foge dele.
+
+| Arquivo | Trava | O que faz |
+|---|---|---|
+| `CLAUDE.md` | — | Regras curtas (até 200 linhas) e uma linha apontando o plano ativo |
+| `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo |
+| `.claude/settings.json` + `.claude/hooks/trava.py` | T2 | Bloqueia edição fora do passo, mudança no plano e nas travas, e comandos que contornam a trava |
+| `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo ou sem a linha `Passo: <id>` |
+| `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
+| `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
+
+## Instalar
+
+1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `CLAUDE.md` e escreva o `docs/plano-ativo.json`.
+2. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
+3. Prove as travas: `python -m pytest -q tests/test_travas.py` (todas verdes) e abra o Claude Code: a primeira
+   mensagem do agente deve citar o passo ativo.
+4. No GitHub, se o plano da conta permitir, proteja a branch principal exigindo o job `travas` verde.
+
+## Estados de um passo
+
+`pendente` → `em_execucao` → `implementado` → `validado` → `autorizado`.
+Só o responsável muda o estado, no `docs/plano-ativo.json`. O agente só edita com um passo `em_execucao` e só publica
+(comandos de `exigem_autorizacao`) com o passo `autorizado`.
+
+## Limites conhecidos
+
+- Os hooks valem no Claude Code (terminal e extensões de IDE), não em chats sem esses hooks.
+- A trava de comando reconhece escrita por padrões; um comando escrito para escapar pode passar. Por isso existem a
+  T3, a T4 e a T5 depois dela.
+- O Python precisa estar no PATH com o nome `python` (Windows) ou `python3`/`python` (Linux e macOS).
