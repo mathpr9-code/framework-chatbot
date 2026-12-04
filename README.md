@@ -8,18 +8,18 @@
 
 **Solution.** One LLM translates each message into catalog labels, each backed by the customer's literal words. Code verifies that reading, a hybrid search finds the business fact, and a deterministic state machine decides what happens next (ask, answer, transfer, close). A second LLM writes the reply from a structured brief, and its output is checked by code before it is sent.
 
-**Results (measured, in production on a WhatsApp helpdesk):**
+**Pre-production validation.** Nothing reaches a real customer before it passes Python test suites built for it: a pytest suite for every turn of the conversation, and measurement scripts that run the real models against question sets with the expected answer written beforehand. The method is part of the framework, so every new chatbot goes through the same validation.
 
-| Metric | Value |
-|---|---|
-| Correct answer on questions the business data covers | 95.3% (969 test questions, 3 business types) |
-| Dangerous errors (wrong answer instead of "I don't know") | 0.7% |
-| Automated tests in the service | 970+, all green before every commit |
-| Model cost | ≈ US$ 0.35 per 1,000 conversation turns |
+| What is validated | How | Result |
+|---|---|---|
+| Finding the right business answer | 969 test questions across 3 business types, run through the production code path | 95.3% correct |
+| Not inventing answers | Same run: wrong answer given when the right one was "I don't know" | 0.7% |
+| Every decision of the state machine | pytest suite (conversation cases, verifiers, transitions) | 970+ tests, green before every commit |
+| Cost | Model usage per turn, measured in the same runs | ≈ US$ 0.35 per 1,000 turns |
 
 **Stack.** Python (FastAPI) · n8n · PostgreSQL + pgvector · Claude Haiku 5.5 via OpenRouter · Gemini embeddings + reranker · Langfuse · Docker · pytest · Bandit · GitHub Actions
 
-**My role.** I designed the architecture, built the service, ran the measurements that chose each model and put it in production. This repository is the method, written so the next chatbot starts from it.
+**My role.** I designed the architecture, built the service, ran the measurements that chose each model and deployed it; go-live with the first client is in progress. This repository is the method, written so the next chatbot starts from it.
 
 ### Key ideas
 
@@ -34,7 +34,7 @@
 
 **Em português.** Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável. É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo. O texto completo do framework, abaixo e no [`FRAMEWORK.md`](FRAMEWORK.md), está em português.
 
-Framework v2.10 · 04/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
+Framework v2.10 · 04/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
 
 ---
 
