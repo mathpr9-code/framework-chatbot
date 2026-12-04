@@ -35,7 +35,7 @@ O plano em execução é `docs/plano-ativo.json`: passo ativo, arquivos permitid
 
 ## Stack e estrutura (framework, seção 15.8)
 
-- Python, `pytest` como suíte e `requirements.txt` com versão fixa (`==`). Dependência nova entra no
+- Python, `pytest` como suíte, Bandit na segurança do código e `requirements.txt` com versão fixa (`==`). Dependência nova entra no
   `requirements.txt` no mesmo commit em que entra no código.
 - Na raiz: `CLAUDE.md`, `.claude/` (settings e hooks), `docs/plano-ativo.json`, `requirements.txt`, `.gitignore`,
   `.githooks/`, `.github/workflows/`, `.vscode/` e `tests/`. O `tests/test_arquitetura.py` confere.
@@ -44,6 +44,7 @@ O plano em execução é `docs/plano-ativo.json`: passo ativo, arquivos permitid
 
 ```
 python -m pip install -r requirements.txt   # dependências
+python -m bandit -q -ll -r . -x ./tests,./.venv   # segurança do código (Bandit)
 python -m pytest -q                            # verificação (precisa estar verde)
 python .claude/hooks/trava.py conferir .       # plano e CLAUDE.md
 git config core.hooksPath .githooks            # uma vez por clone: liga a trava do Git

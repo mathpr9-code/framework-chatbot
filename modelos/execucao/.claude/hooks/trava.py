@@ -18,9 +18,18 @@ import fnmatch
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
+
+
+def comando_da_verificacao(cmd: str) -> list[str]:
+    """A verificação do plano roda sem shell (Bandit B602): o comando vira lista, e `python` vira o Python atual."""
+    partes = shlex.split(cmd, posix=os.name != "nt")
+    if partes and partes[0] in ("python", "python3", "py"):
+        partes[0] = sys.executable
+    return partes
 
 PLANO = "docs/plano-ativo.json"
 # o que só o humano muda: o plano, as travas e as regras do agente
@@ -190,7 +199,7 @@ def parar() -> None:
     mudou = subprocess.run(["git", "status", "--porcelain"], cwd=r, capture_output=True, text=True).stdout.strip()
     if not cmd or not mudou:
         sys.exit(0)
-    res = subprocess.run(cmd, cwd=r, shell=True, capture_output=True, text=True, timeout=600)
+    res = subprocess.run(comando_da_verificacao(cmd), cwd=r, capture_output=True, text=True, timeout=600)
     if res.returncode != 0:
         fim = (res.stdout + res.stderr)[-1500:]
         print(json.dumps({"decision": "block",

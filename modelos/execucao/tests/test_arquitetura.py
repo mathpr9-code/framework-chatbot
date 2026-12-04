@@ -35,10 +35,11 @@ def test_estrutura_padrao_do_repositorio():
     assert not faltando, "Falta na estrutura padrão (framework, 15.8): " + ", ".join(faltando)
 
 
-def test_requirements_com_pytest_e_versoes_fixas():
+def test_requirements_com_pytest_bandit_e_versoes_fixas():
     linhas = [l.split("#")[0].strip() for l in (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines()]
     linhas = [l for l in linhas if l and not l.startswith("-")]
-    assert any(re.match(r"pytest==", l) for l in linhas), "pytest precisa estar no requirements.txt"
+    for pacote in ("pytest", "bandit"):
+        assert any(l.startswith(pacote + "==") for l in linhas), f"{pacote} precisa estar no requirements.txt"
     soltas = [l for l in linhas if "==" not in l]
     assert not soltas, "Dependência sem versão fixa (use ==): " + ", ".join(soltas)
 

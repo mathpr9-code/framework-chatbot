@@ -13,9 +13,9 @@ e as travas bloqueiam o que foge dele.
 | `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
 | `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
 | `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
-| `requirements.txt` | — | Dependências com versão fixa; o `pytest` sempre |
+| `requirements.txt` | — | Dependências com versão fixa; `pytest` e `bandit` sempre |
 | `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
-| `.vscode/` | — | `pytest` no painel Testes, extensões recomendadas (Python e Python Debugger) e configurações de depuração |
+| `.vscode/` | — | `pytest` no painel Testes, extensões recomendadas (Python, Python Debugger e Bandit) e configurações de depuração |
 
 ## Instalar
 
@@ -40,7 +40,7 @@ Só o responsável muda o estado, no `docs/plano-ativo.json`. O agente só edita
 
 ## Depurar no VS Code (framework, seção 15.7)
 
-Instale as extensões recomendadas (o VS Code oferece ao abrir a pasta): **Python** e **Python Debugger**. No painel
+Instale as extensões recomendadas (o VS Code oferece ao abrir a pasta): **Python**, **Python Debugger** (debugpy) e **Bandit** (PyCQA), que marca no editor, ao abrir o arquivo, os riscos de segurança do código. No painel
 **Testes**, use **Depurar teste** com um ponto de parada na decisão suspeita (verificador, `decidir`, tabela de
 transições). Em **Executar e Depurar** há três configurações: o arquivo aberto, o arquivo de teste aberto e testes pelo
 nome (`pytest -k`, por exemplo `28_` para um caso da suíte).
