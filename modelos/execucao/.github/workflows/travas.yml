@@ -9,10 +9,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt || pip install pytest
+      - run: python -m pip install -r requirements.txt
       - name: Plano e CLAUDE.md
         run: python .claude/hooks/trava.py conferir .
       - name: Prova das travas (T4)
-        run: python -m pytest -q tests/test_travas.py
+        run: python -m pytest -q tests/test_travas.py tests/test_arquitetura.py
       - name: Verificação do projeto
         run: python -m pytest -q

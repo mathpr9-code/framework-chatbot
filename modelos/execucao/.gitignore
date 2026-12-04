@@ -1,0 +1,10 @@
+# Segredos: só o .env.example vai para o Git
+.env*
+!.env.example
+# Configuração pessoal do Claude Code (a do projeto, .claude/settings.json, vai para o Git)
+.claude/settings.local.json
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+logs/

@@ -12,12 +12,16 @@ e as travas bloqueiam o que foge dele.
 | `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo ou sem a linha `Passo: <id>` |
 | `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
 | `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
+| `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
+| `requirements.txt` | — | Dependências com versão fixa; o `pytest` sempre |
+| `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
+| `.vscode/` | — | `pytest` no painel Testes, extensões recomendadas (Python e Python Debugger) e configurações de depuração |
 
 ## Instalar
 
 1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `CLAUDE.md` e escreva o `docs/plano-ativo.json`.
-2. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
-3. Prove as travas: `python -m pytest -q tests/test_travas.py` (todas verdes) e abra o Claude Code: a primeira
+2. Instale as dependências: `python -m pip install -r requirements.txt`. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
+3. Prove as travas: `python -m pytest -q tests/test_travas.py tests/test_arquitetura.py` (todas verdes) e abra o Claude Code: a primeira
    mensagem do agente deve citar o passo ativo.
 4. No GitHub, se o plano da conta permitir, proteja a branch principal exigindo o job `travas` verde.
 
@@ -33,3 +37,10 @@ Só o responsável muda o estado, no `docs/plano-ativo.json`. O agente só edita
 - A trava de comando reconhece escrita por padrões; um comando escrito para escapar pode passar. Por isso existem a
   T3, a T4 e a T5 depois dela.
 - O Python precisa estar no PATH com o nome `python` (Windows) ou `python3`/`python` (Linux e macOS).
+
+## Depurar no VS Code (framework, seção 15.7)
+
+Instale as extensões recomendadas (o VS Code oferece ao abrir a pasta): **Python** e **Python Debugger**. No painel
+**Testes**, use **Depurar teste** com um ponto de parada na decisão suspeita (verificador, `decidir`, tabela de
+transições). Em **Executar e Depurar** há três configurações: o arquivo aberto, o arquivo de teste aberto e testes pelo
+nome (`pytest -k`, por exemplo `28_` para um caso da suíte).

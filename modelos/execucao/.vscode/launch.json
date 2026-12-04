@@ -1,0 +1,43 @@
+{
+  // Depuração da máquina e dos testes (framework, seção 15.7). Python Debugger (ms-python.debugpy).
+  // Teste em que o cursor está: use "Depurar teste" no painel Testes ou o ícone ao lado do teste.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Depurar o arquivo aberto",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Depurar testes pelo nome (pytest -k)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests", "-x", "-l", "--tb=long", "-k", "${input:filtro}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "Depurar o arquivo de teste aberto",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["${file}", "-x", "-l", "--tb=long"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ],
+  "inputs": [
+    {
+      "id": "filtro",
+      "type": "promptString",
+      "description": "Parte do nome do teste ou do caso (ex.: 28_ ou transferencia)"
+    }
+  ]
+}
