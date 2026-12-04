@@ -1,9 +1,38 @@
 # Framework Chatbot (porte P)
 
-**Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável.**
-É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo.
+**A framework for WhatsApp pre-service chatbots where the LLM only reads and writes, and every decision is testable code.**
 
-> **In English.** A framework for building WhatsApp pre-service chatbots for small businesses. One LLM only translates each message into catalog labels with the literal quote that supports them (no judgments, no decisions, no conversation history), a hybrid search (keyword + embeddings + reranker) finds the right business fact, and a deterministic state machine with a fixed transition table makes every decision (ask, answer, transfer, close). A second LLM writes the reply from a structured brief produced by the machine, never from canned sentences. The framework defines when a chatbot is enough and when an AI agent is needed (an 8-question test), a mandatory discovery stage with a gate (Etapa 0), 17 non-negotiable requirements (AI disclosure, human handoff at any time, prompt-leak protection, cost caps, data retention, a code verifier on the input and output of every LLM, grounded in OWASP, vendor guidance and recent research), a measure-before-choosing rule for every model (criteria written before the run, results kept), a method to learn the client's tone from real conversations without fine-tuning, proven by four evals, decisions taken from measured signals in three bands (clear for, clear against, ambiguous → a predefined safe path) so the same reading always yields the same decision, and execution guardrails for the coding agent: a short CLAUDE.md, an active plan file and five locks (Claude Code hooks, Git hooks, tests that prove each block, CI) that stop the agent from leaving the approved plan.
+## At a glance
+
+**Problem.** Small businesses get the same WhatsApp questions all day, and the team can only help after asking the basics (tax ID, product, what happened). Plain LLM bots improvise: they invent answers, transfer to the wrong team and behave differently on the same input.
+
+**Solution.** One LLM translates each message into catalog labels, each backed by the customer's literal words. Code verifies that reading, a hybrid search finds the business fact, and a deterministic state machine decides what happens next (ask, answer, transfer, close). A second LLM writes the reply from a structured brief, and its output is checked by code before it is sent.
+
+**Results (measured, in production on a WhatsApp helpdesk):**
+
+| Metric | Value |
+|---|---|
+| Correct answer on questions the business data covers | 95.3% (969 test questions, 3 business types) |
+| Dangerous errors (wrong answer instead of "I don't know") | 0.7% |
+| Automated tests in the service | 970+, all green before every commit |
+| Model cost | ≈ US$ 0.35 per 1,000 conversation turns |
+
+**Stack.** Python (FastAPI) · n8n · PostgreSQL + pgvector · Claude Haiku 5.5 via OpenRouter · Gemini embeddings + reranker · Langfuse · Docker · pytest · Bandit · GitHub Actions
+
+**My role.** I designed the architecture, built the service, ran the measurements that chose each model and put it in production. This repository is the method, written so the next chatbot starts from it.
+
+### Key ideas
+
+- **The LLM translates; code verifies, decides and executes.** Every LLM has a code verifier on its input and output.
+- **No judgment from the model.** The extractor returns acts with literal quotes (never "the customer is angry") and does not see the conversation history.
+- **Fixed state machine.** Closed positions and a transition table, the same for every client. Only configuration changes.
+- **Three-band decisions.** Measured signals decide: clear yes executes, clear no discards, ambiguous follows a predefined safe path, so the same input always gives the same outcome.
+- **Measure before choosing.** No model, prompt or search component ships without a test run with criteria written beforehand.
+- **Guardrails for the coding agent.** Short CLAUDE.md, an active plan file and five locks (Claude Code hooks, Git hooks, tests, CI) keep an AI coding agent inside the approved plan.
+
+---
+
+**Em português.** Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável. É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo. O texto completo do framework, abaixo e no [`FRAMEWORK.md`](FRAMEWORK.md), está em português.
 
 Framework v2.10 · 04/12/2026 · **este repositório é a versão oficial do framework** · aplicado em produção num helpdesk de WhatsApp (n8n + serviço em Python).
 
