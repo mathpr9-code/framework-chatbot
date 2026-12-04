@@ -1,0 +1,3 @@
+# Dependências do projeto, com versão fixa (framework, seção 15.8). Instalar: python -m pip install -r requirements.txt
+# Toda dependência nova entra aqui no mesmo commit em que entra no código.
+pytest==9.2.0
