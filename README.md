@@ -28,7 +28,7 @@
 - **Fixed state machine.** Closed positions and a transition table, the same for every client. Only configuration changes.
 - **Three-band decisions.** Measured signals decide: clear yes executes, clear no discards, ambiguous follows a predefined safe path, so the same input always gives the same outcome.
 - **Measure before choosing.** No model, prompt or search component ships without a test run with criteria written beforehand.
-- **Guardrails for the coding agent.** Short CLAUDE.md, an active plan file and five locks (Claude Code hooks, Git hooks, tests, CI) keep an AI coding agent inside the approved plan.
+- **Guardrails for the coding agent.** AGENTS.md as the single source of rules (imported by a short CLAUDE.md), path-scoped rules, plans and decisions in their own files, an active plan file and five locks (Claude Code hooks, Git hooks, tests, CI) keep an AI coding agent inside the approved plan.
 
 ---
 
@@ -195,7 +195,7 @@ Equipamento com defeito → Suporte | pedir: CNPJ, texto
 
 Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agente fugiu do plano, mexeu em prompt para corrigir erro de arquitetura e abriu passos que ninguém aprovou. Por isso todo projeto feito com este framework tem ([`FRAMEWORK.md`, seção 15](FRAMEWORK.md)):
 
-- **CLAUDE.md curto** (até 200 linhas, padrão da Anthropic), com uma linha apontando o plano;
+- **instruções em três camadas** (seção 15.1): o `AGENTS.md` traz as regras de toda sessão, para qualquer agente, e um mapa de onde está cada coisa; o `CLAUDE.md` começa com `@AGENTS.md` e só acrescenta o que é do Claude Code (os dois juntos: até 200 linhas, padrão da Anthropic); regras de uma parte do código ficam em `.claude/rules/` e carregam só quando o agente mexe nela; planos aprovados, decisões, histórico e pendências ficam em `docs/` e são abertos quando o assunto aparece;
 - **plano ativo em arquivo** (`docs/plano-ativo.json`): passo, arquivos permitidos, critério escrito antes, evidência e estado (`pendente` → `em_execucao` → `implementado` → `validado` → `autorizado`), que só o responsável muda;
 - **cinco travas**:
 
@@ -211,7 +211,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (40 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (47 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 
@@ -226,7 +226,7 @@ diagramas/
   *.png                            prévias para leitura no GitHub
 blocos/                   um README por bloco do fluxo: papel, entra, sai, nós, regras, erros, testes, obrigatórios
 modelos/cliente/          arquivos que cada cliente preenche na Etapa 0
-modelos/execucao/         CLAUDE.md curto, plano ativo e as travas T1 a T5, com os testes que as provam
+modelos/execucao/         AGENTS.md, CLAUDE.md curto, regras por caminho, planos, decisões, plano ativo e as travas T1 a T5, com os testes que as provam
 ```
 
 ## 9. Família MP AI Platform
