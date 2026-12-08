@@ -1110,6 +1110,7 @@ Só o responsável muda o estado; o agente mostra a evidência e para. Isso impe
 ### 15.4 Outros controles do executor
 
 - **Início de sessão (`SessionStart`):** a trava injeta no contexto o passo ativo, os arquivos permitidos, o critério e a evidência. O agente começa sabendo o que pode fazer, mesmo depois de compactar a conversa.
+- **Sincronia com o GitHub no início da sessão (08/12/2026):** a mesma trava roda `git fetch` e compara o local com o remoto. Local **atrás** → o primeiro aviso da sessão manda o agente avisar o responsável e propor sincronizar (`git stash`, `git pull`, `git stash pop`) antes de qualquer passo; commits locais **não enviados** → propõe o `git push`, com o ok do responsável. Só avisa: nunca bloqueia nem altera nada, e sem rede ou sem remoto diz que não conseguiu conferir. Motivo: num projeto real, a sessão do notebook ficou 29 commits à frente e 4 atrás do GitHub, e trabalhou com regras velhas sem saber; duas sessões no mesmo projeto, uma sem ver a outra.
 - **Parada (`Stop`):** se houve mudança e a `verificacao` está vermelha, a trava devolve o agente ao trabalho com a saída do erro, em vez de deixá-lo encerrar dizendo que terminou.
 - **Permissões negadas (`permissions.deny`):** segunda camada para leitura de `.env*` e edição do plano, do CLAUDE.md e das travas.
 - **Commit rastreável:** cada commit cita o passo (`Passo: <id>`); o histórico do Git mostra o que foi feito em qual passo.
@@ -1129,7 +1130,7 @@ Só o responsável muda o estado; o agente mostra a evidência e para. Isso impe
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `docs/planos/`, `docs/decisoes/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py` (43 provas), `tests/test_arquitetura.py`, `requirements.txt`, `.gitignore`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `docs/planos/`, `docs/decisoes/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py` (47 provas), `tests/test_arquitetura.py`, `requirements.txt`, `.gitignore`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284).
 
