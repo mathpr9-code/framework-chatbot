@@ -23,7 +23,7 @@ Quem usa este framework para implantar um chatbot segue estas regras, na ordem, 
 6. **O payload do narrador é orientação da máquina, nunca frase** (7.1); variáveis chegam resolvidas.
 7. Tom fixo (11.1) e **conversas de referência com evals E1 a E4** (11.2): o tom do cliente vem de conversas reais anonimizadas, como comportamento, e é provado por medição e leitura humana cega.
 8. Etapa 0 completa (12), com o passo 0.6b de medição e o gate, antes de qualquer coisa ir para produção.
-9. **Execução pelo agente de código** (15): CLAUDE.md com até 200 linhas, plano em `docs/plano-ativo.json` e as travas T1 a T5 de `modelos/execucao/`, com cada bloqueio provado, antes do primeiro passo de código. Decisões de julgamento por sinais em três faixas (3.3).
+9. **Execução pelo agente de código** (15): instruções em três camadas (15.1: `AGENTS.md` como fonte única, `CLAUDE.md` com `@AGENTS.md`, juntos até 200 linhas; regras por caminho em `.claude/rules/`; planos, decisões, histórico e pendências em `docs/`), plano em `docs/plano-ativo.json` e as travas T1 a T5 de `modelos/execucao/`, com cada bloqueio provado, antes do primeiro passo de código. Decisões de julgamento por sinais em três faixas (3.3).
    - **Stack padrão** (15.8): Python, `pytest` obrigatório, Bandit na segurança do código, `requirements.txt` com versão fixa, `CLAUDE.md` e `.claude/` (settings e hooks) na raiz, conferidos por `tests/test_arquitetura.py`.
    - **Depuração** (15.7): erro vira caso; o agente roda `pytest -x -l --tb=long` e aponta onde pôr o ponto de parada; o responsável depura no VS Code (Python, Python Debugger e Bandit).
 10. Depois do go-live (11.2.5): transferências, dúvidas sem resposta e falas reclamadas viram entradas, perguntas-ouro ou casos; revisão mensal.

@@ -33,10 +33,10 @@ def comando_da_verificacao(cmd: str) -> list[str]:
 
 PLANO = "docs/plano-ativo.json"
 # o que só o humano muda: o plano, as travas e as regras do agente
-PROTEGIDOS = [PLANO, "CLAUDE.md", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
+PROTEGIDOS = [PLANO, "CLAUDE.md", "AGENTS.md", "docs/planos/*", "docs/planos/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
               ".github/workflows/*", ".github/workflows/**"]
 ESTADOS = ["pendente", "em_execucao", "implementado", "validado", "autorizado"]
-LIMITE_CLAUDE_MD = 200
+LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
 
 # comandos que desligam ou contornam uma trava; valem sempre
 COMANDOS_PROIBIDOS = [
@@ -126,8 +126,8 @@ def sessao() -> None:
             texto = (f"PASSO ATIVO {p['id']} ({p['estado']}): {p['titulo']}\n"
                      f"Arquivos permitidos: {', '.join(p['arquivos_permitidos'])}\n"
                      f"Critério de pronto: {p['criterio']}\nEvidência exigida: {p['evidencia']}\n"
-                     "Fora destes arquivos, as edições são bloqueadas. O plano, o CLAUDE.md e as travas só o "
-                     "responsável muda. Terminou: mostre a evidência e pare; quem muda o estado é o responsável.")
+                     "Fora destes arquivos, as edições são bloqueadas. O plano, o AGENTS.md, o CLAUDE.md e as "
+                     "travas só o responsável muda. Terminou: mostre a evidência e pare; quem muda o estado é o responsável.")
     except Exception as e:  # sessão só informa; não bloqueia a abertura
         texto = f"ATENÇÃO: {PLANO} ilegível ({e}). As edições ficarão bloqueadas até o plano ser corrigido."
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": texto}},
@@ -145,9 +145,12 @@ def editar() -> None:
             bloquear("edição sem caminho de arquivo; não dá para conferir o escopo")
         rel = relativo(r, caminho)
         if casa(rel, PROTEGIDOS):
-            bloquear(f"{rel} é protegido: o plano, o CLAUDE.md e as travas só o responsável muda. "
+            bloquear(f"{rel} é protegido: o plano, os planos aprovados, o AGENTS.md, o CLAUDE.md e as travas só o "
+                     "responsável muda. "
                      "Proponha a mudança na conversa.")
         plano = ler_plano(r)
+        if casa(rel, plano.get("sempre_editaveis", [])):
+            sys.exit(0)  # registro de decisão, histórico e pendências: a qualquer momento
         p = passo_ativo(plano)
         if p is None or p["estado"] != "em_execucao":
             bloquear("não há passo em execução no plano ativo; nada se edita fora de um passo aprovado")
@@ -208,24 +211,74 @@ def parar() -> None:
     sys.exit(0)
 
 
+def linhas_carregadas(r: Path) -> tuple[int, list[str]]:
+    """Linhas que entram em toda sessão: o CLAUDE.md, cada @import dele (recursivo, até 4 saltos, como o Claude
+    Code) e as regras de .claude/rules/ sem `paths`. Importar não reduz o custo: carrega junto."""
+    vistos, total, faltando = set(), 0, []
+
+    def ler(arq: Path, salto: int) -> None:
+        nonlocal total
+        if arq in vistos or salto > 4:
+            return
+        if not arq.is_file():
+            faltando.append(arq.relative_to(r).as_posix() if arq.is_relative_to(r) else str(arq))
+            return
+        vistos.add(arq)
+        texto = arq.read_text(encoding="utf-8")
+        total += len(texto.splitlines())
+        fora_de_codigo = re.sub(r"```.*?```|`[^`]*`", "", texto, flags=re.S)
+        for m in re.finditer(r"(?m)(?:^|\s)@([\w./-]+)", fora_de_codigo):
+            ler((arq.parent / m.group(1)).resolve(), salto + 1)
+
+    ler((r / "CLAUDE.md").resolve(), 0)
+    regras = r / ".claude" / "rules"
+    for regra in sorted(regras.rglob("*.md")) if regras.is_dir() else []:
+        cabeca = regra.read_text(encoding="utf-8").split("---")
+        if not (len(cabeca) > 2 and "paths:" in cabeca[1]):
+            total += len(regra.read_text(encoding="utf-8").splitlines())
+    return total, faltando
+
+
+def referencias_quebradas(r: Path) -> list[str]:
+    """Todo caminho citado entre crases no mapa do AGENTS.md (tabela "Onde está cada coisa") tem de existir."""
+    agentes = r / "AGENTS.md"
+    if not agentes.is_file():
+        return []
+    texto = agentes.read_text(encoding="utf-8")
+    i = texto.find("## Onde está cada coisa")
+    mapa = texto[i:] if i >= 0 else ""
+    citados = re.findall(r"\|\s*`([^`<>*]+)`\s*\|", mapa)
+    return [c for c in citados if not (r / c).exists()]
+
+
 def conferir() -> None:
     r = Path(sys.argv[2] if len(sys.argv) > 2 else os.getcwd()).resolve()
     erros = []
     try:
-        ler_plano(r)
+        plano = ler_plano(r)
+        if plano.get("plano") and not (r / plano["plano"]).is_file():
+            erros.append(f"{PLANO}: o plano aprovado {plano['plano']} não existe")
     except Exception as e:
         erros.append(f"{PLANO}: {e}")
-    md = r / "CLAUDE.md"
-    if not md.exists():
+    if not (r / "CLAUDE.md").is_file():
         erros.append("falta o CLAUDE.md")
+    elif not (r / "AGENTS.md").is_file():
+        erros.append("falta o AGENTS.md (as regras do repositório, para todos os agentes)")
+    elif "@AGENTS.md" not in (r / "CLAUDE.md").read_text(encoding="utf-8"):
+        erros.append("o CLAUDE.md não importa o AGENTS.md (primeira linha: @AGENTS.md)")
     else:
-        n = len(md.read_text(encoding="utf-8").splitlines())
+        n, faltando = linhas_carregadas(r)
+        if faltando:
+            erros.append(f"import do CLAUDE.md aponta arquivo que não existe: {', '.join(faltando)}")
         if n > LIMITE_CLAUDE_MD:
-            erros.append(f"CLAUDE.md com {n} linhas (limite {LIMITE_CLAUDE_MD}); histórico vai para docs/")
+            erros.append(f"instruções de toda sessão com {n} linhas (limite {LIMITE_CLAUDE_MD}): CLAUDE.md, "
+                         "imports e regras sem paths. Histórico, planos e decisões vão para docs/")
+        for c in referencias_quebradas(r):
+            erros.append(f"o mapa do AGENTS.md aponta {c}, que não existe")
     if erros:
         print("\n".join(erros), file=sys.stderr)
         sys.exit(2)
-    print("travas: plano e CLAUDE.md conferidos")
+    print("travas: plano, instruções e referências conferidos")
     sys.exit(0)
 
 

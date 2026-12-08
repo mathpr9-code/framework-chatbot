@@ -6,7 +6,12 @@ e as travas bloqueiam o que foge dele.
 
 | Arquivo | Trava | O que faz |
 |---|---|---|
-| `CLAUDE.md` | — | Regras curtas (até 200 linhas) e uma linha apontando o plano ativo |
+| `AGENTS.md` | — | As regras do repositório, para qualquer agente (Claude Code, Codex, Cursor): como trabalhar, arquitetura, stack, comandos, segredos e o mapa de onde está cada coisa |
+| `CLAUDE.md` | — | `@AGENTS.md` na primeira linha e só o que é do Claude Code. Os dois juntos: até 200 linhas |
+| `.claude/rules/` | — | Regras por caminho (`paths:`): carregam só quando o agente mexe naqueles arquivos |
+| `docs/planos/` | — | Texto inteiro de cada plano aprovado, um arquivo por plano |
+| `docs/decisoes/` | — | Uma decisão do responsável por arquivo, com data, motivo e o que muda |
+| `docs/historico.md`, `docs/pendencias.md` | — | Passos concluídos com prova; o que está em aberto |
 | `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo |
 | `.claude/settings.json` + `.claude/hooks/trava.py` | T2 | Bloqueia edição fora do passo, mudança no plano e nas travas, e comandos que contornam a trava |
 | `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo ou sem a linha `Passo: <id>` |
@@ -19,7 +24,8 @@ e as travas bloqueiam o que foge dele.
 
 ## Instalar
 
-1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `CLAUDE.md` e escreva o `docs/plano-ativo.json`.
+1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `AGENTS.md`, escreva o plano em `docs/planos/` e o
+   `docs/plano-ativo.json`.
 2. Instale as dependências: `python -m pip install -r requirements.txt`. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
 3. Prove as travas: `python -m pytest -q tests/test_travas.py tests/test_arquitetura.py` (todas verdes) e abra o Claude Code: a primeira
    mensagem do agente deve citar o passo ativo.
@@ -44,3 +50,18 @@ Instale as extensões recomendadas (o VS Code oferece ao abrir a pasta): **Pytho
 **Testes**, use **Depurar teste** com um ponto de parada na decisão suspeita (verificador, `decidir`, tabela de
 transições). Em **Executar e Depurar** há três configurações: o arquivo aberto, o arquivo de teste aberto e testes pelo
 nome (`pytest -k`, por exemplo `28_` para um caso da suíte).
+
+## Onde fica cada tipo de informação
+
+| Informação | Lugar | Carrega |
+|---|---|---|
+| Regra que vale em toda sessão, para qualquer agente | `AGENTS.md` | Sempre (o CLAUDE.md importa) |
+| O que é só do Claude Code (hooks, regras por caminho) | `CLAUDE.md`, abaixo do `@AGENTS.md` | Sempre |
+| Regra de uma parte do código (prompts, testes, banco) | `.claude/rules/<tema>.md` com `paths:` | Quando o agente mexe naqueles arquivos |
+| Plano aprovado, texto inteiro | `docs/planos/AAAA-MM-DD-<nome>.md` | Quando o agente abre (o mapa aponta) |
+| Passo ativo, escopo, critério, estado | `docs/plano-ativo.json` | Início da sessão (hook) e a cada edição (trava) |
+| Decisão do responsável | `docs/decisoes/AAAA-MM-DD-<assunto>.md` | Quando o agente abre, antes de perguntar |
+| Passo concluído com prova | `docs/historico.md` | Quando o agente abre |
+
+O `trava.py conferir` soma as linhas que entram em toda sessão (CLAUDE.md, o que ele importa e as regras sem `paths`),
+exige o `@AGENTS.md` e confere que cada caminho do mapa do AGENTS.md existe.

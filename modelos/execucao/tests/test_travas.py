@@ -19,7 +19,7 @@ TRAVA = ".claude/hooks/trava.py"
 
 @pytest.fixture()
 def projeto(tmp_path: Path) -> Path:
-    for item in [".claude", ".githooks", "docs", "CLAUDE.md"]:
+    for item in [".claude", ".githooks", "docs", "CLAUDE.md", "AGENTS.md"]:
         origem = RAIZ / item
         destino = tmp_path / item
         shutil.copytree(origem, destino) if origem.is_dir() else shutil.copy(origem, destino)
@@ -158,10 +158,64 @@ def test_conferir_aceita_o_modelo(projeto):
     assert r.returncode == 0, r.stderr
 
 
+def conferir(projeto: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)],
+                          capture_output=True, text=True)
+
+
 def test_conferir_recusa_claude_md_longo(projeto):
-    (projeto / "CLAUDE.md").write_text("linha\n" * 201, encoding="utf-8")
-    r = subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)], capture_output=True, text=True)
-    assert r.returncode == 2 and "201 linhas" in r.stderr
+    (projeto / "CLAUDE.md").write_text("@AGENTS.md\n" + "linha\n" * 200, encoding="utf-8")
+    r = conferir(projeto)
+    assert r.returncode == 2 and "linhas (limite 200)" in r.stderr
+
+
+def test_conferir_soma_o_que_o_claude_md_importa(projeto):
+    # importar não reduz o custo: AGENTS.md longo estoura mesmo com CLAUDE.md curto
+    (projeto / "AGENTS.md").write_text("linha\n" * 195, encoding="utf-8")
+    r = conferir(projeto)
+    assert r.returncode == 2 and "limite 200" in r.stderr
+
+
+def test_conferir_soma_regra_sem_paths_e_ignora_regra_com_paths(projeto):
+    regras = projeto / ".claude" / "rules"
+    (regras / "sempre.md").write_text("linha\n" * 150, encoding="utf-8")
+    assert conferir(projeto).returncode == 2
+    (regras / "sempre.md").write_text('---\npaths:\n  - "app/**"\n---\n' + "linha\n" * 150, encoding="utf-8")
+    assert conferir(projeto).returncode == 0
+
+
+def test_conferir_exige_agents_md_importado(projeto):
+    (projeto / "CLAUDE.md").write_text("Leia o AGENTS.md antes de tudo.\n", encoding="utf-8")
+    r = conferir(projeto)
+    assert r.returncode == 2 and "@AGENTS.md" in r.stderr
+    (projeto / "AGENTS.md").unlink()
+    assert "falta o AGENTS.md" in conferir(projeto).stderr
+
+
+def test_conferir_recusa_referencia_quebrada_no_mapa(projeto):
+    (projeto / "docs" / "pendencias.md").unlink()
+    r = conferir(projeto)
+    assert r.returncode == 2 and "docs/pendencias.md" in r.stderr
+
+
+def test_conferir_recusa_plano_aprovado_que_nao_existe(projeto):
+    for arq in (projeto / "docs" / "planos").glob("AAAA*"):
+        arq.unlink()
+    assert "não existe" in conferir(projeto).stderr
+
+
+def test_agents_md_e_planos_aprovados_sao_protegidos(projeto):
+    for caminho in ["AGENTS.md", "docs/planos/2026-12-08-go-live.md"]:
+        assert editar(projeto, str(projeto / caminho)).returncode == 2
+
+
+def test_decisao_historico_e_pendencias_editaveis_a_qualquer_momento(projeto):
+    plano = json.loads((projeto / "docs/plano-ativo.json").read_text(encoding="utf-8"))
+    plano["passo_ativo"] = "2"  # passo pendente: nada mais se edita
+    (projeto / "docs/plano-ativo.json").write_text(json.dumps(plano), encoding="utf-8")
+    assert editar(projeto, str(projeto / "app/maquina.py")).returncode == 2
+    for caminho in ["docs/decisoes/2026-12-08-algo.md", "docs/historico.md", "docs/pendencias.md"]:
+        assert editar(projeto, str(projeto / caminho)).returncode == 0, caminho
 
 
 # ---- T3: Git

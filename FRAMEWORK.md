@@ -4,7 +4,7 @@ Versão 2.10 — 04/12/2026. Este é o texto oficial do framework. O repositóri
 
 O chatbot é o **porte P** do Framework de Arquitetura Conversacional (v3): um chatbot "esperto", não uma IA. Usa as mesmas seis etapas do turno e os mesmos princípios, mas só as peças que cabem num atendimento de cliente pequeno. A seção 2 diz, peça por peça, o que vem do framework de IA e o que não vem. A seção 12 é a **Etapa 0**, obrigatória para todo chatbot novo.
 
-Novidades da 2.10: **decisão por sinais em três faixas** (seção 3.3): a mesma leitura e os mesmos sinais dão sempre a mesma decisão; e **execução pelo agente de código** (seção 15): depuração da máquina e dos testes no VS Code (15.7); stack e estrutura padrão do repositório, com `pytest`, `requirements.txt`, `CLAUDE.md` e `.claude/` (15.8); CLAUDE.md no padrão da Anthropic, plano ativo em arquivo e travas (hooks, Git, testes e CI) que bloqueiam o que foge do plano, com modelos prontos em `modelos/execucao/`. Novidades da 2.9: **solicitações da mensagem** (seções 5.1, 7.1, 8, 8.1 e 9): o chatbot não tem integração com nada e só sabe o que está no campo de prompt; cada pergunta ou pedido da mensagem é investigado sozinho no `### SOBRE A EMPRESA` e recebe um desfecho (respondida, sem resposta, fora do negócio, assunto); responde o que sabe, avisa o que não sabe e, quando há mais de uma solicitação e alguma sem resposta, pergunta "posso te transferir?" antes de transferir; tudo fica no estado da máquina; **pessoa nomeada** (`### USUARIOS`): o cliente pede um atendente pelo nome e a transferência leva o usuário; pergunta fora do negócio é sempre recusa curta, sem transferir (O3, 12.4 e 13 alinhados à 8.1); casos CB-001 a CB-008, com numeração própria do chatbot. Novidades da 2.8: **o LLM traduz; o código verifica, decide e executa** (seção 3.2): cada LLM tem um papel só e verificador em código na entrada e na saída; o extrator traduz a língua do cliente em rótulos do catálogo com trecho literal, **sem julgar nem decidir** (sai o "sentimento"; entra o ato "reclamou", com o trecho), e recebe só a mensagem atual, a última fala da IA e a pergunta aberta; obrigatório O17; três verificadores separados da máquina (contexto, extrator e narrador), com o do extrator lendo a mensagem inteira por conta própria (código + embedding), e a máquina conferindo de novo; princípio 9, "causa, não remendo"; fundamentação com as fontes conferidas. Novidades da 2.7: **o payload do narrador é orientação da máquina, não frase** (seção 7.1); **medir antes de escolher** como etapa obrigatória (seção 4.4 e passo 0.6b); **conversas de referência e evals** (seção 11.2): como o modelo aprende o tom sem fine-tuning e como se prova. Novidades da 2.6: **busca híbrida nas informações do negócio (RAG)** em todo chatbot (seção 10.1): busca por palavra, por significado e por número ou código, reranker e extrator escolhendo só entre os candidatos; formato do catálogo e faixas de tamanho das informações (seção 10); escolha dos modelos da busca por medição. Novidades da 2.5: **máquina de estados da conversa** (seções 8, 8.1 e 8.2): posições fechadas, tabela de transições fixa, schema por posição, regras sem LLM; tabela de respostas com formato (seção 10); Etapa 0, teste de mesa e gate conferindo a máquina; casos TUR-001 a TUR-008; obrigatório O16. Novidades da 2.4: **controle do turno** (seção 5.1): pergunta aberta, caminho por regra antes do extrator, eventos com trecho literal, transições permitidas, tabela de respostas e guarda de envio. Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
+Novidades da 2.10: **decisão por sinais em três faixas** (seção 3.3): a mesma leitura e os mesmos sinais dão sempre a mesma decisão; e **execução pelo agente de código** (seção 15): depuração da máquina e dos testes no VS Code (15.7); stack e estrutura padrão do repositório, com `pytest`, `requirements.txt`, `CLAUDE.md` e `.claude/` (15.8); organização das instruções em três camadas: AGENTS.md como fonte única, CLAUDE.md que o importa, regras por caminho, planos e decisões em `docs/` (15.1); CLAUDE.md no padrão da Anthropic, plano ativo em arquivo e travas (hooks, Git, testes e CI) que bloqueiam o que foge do plano, com modelos prontos em `modelos/execucao/`. Novidades da 2.9: **solicitações da mensagem** (seções 5.1, 7.1, 8, 8.1 e 9): o chatbot não tem integração com nada e só sabe o que está no campo de prompt; cada pergunta ou pedido da mensagem é investigado sozinho no `### SOBRE A EMPRESA` e recebe um desfecho (respondida, sem resposta, fora do negócio, assunto); responde o que sabe, avisa o que não sabe e, quando há mais de uma solicitação e alguma sem resposta, pergunta "posso te transferir?" antes de transferir; tudo fica no estado da máquina; **pessoa nomeada** (`### USUARIOS`): o cliente pede um atendente pelo nome e a transferência leva o usuário; pergunta fora do negócio é sempre recusa curta, sem transferir (O3, 12.4 e 13 alinhados à 8.1); casos CB-001 a CB-008, com numeração própria do chatbot. Novidades da 2.8: **o LLM traduz; o código verifica, decide e executa** (seção 3.2): cada LLM tem um papel só e verificador em código na entrada e na saída; o extrator traduz a língua do cliente em rótulos do catálogo com trecho literal, **sem julgar nem decidir** (sai o "sentimento"; entra o ato "reclamou", com o trecho), e recebe só a mensagem atual, a última fala da IA e a pergunta aberta; obrigatório O17; três verificadores separados da máquina (contexto, extrator e narrador), com o do extrator lendo a mensagem inteira por conta própria (código + embedding), e a máquina conferindo de novo; princípio 9, "causa, não remendo"; fundamentação com as fontes conferidas. Novidades da 2.7: **o payload do narrador é orientação da máquina, não frase** (seção 7.1); **medir antes de escolher** como etapa obrigatória (seção 4.4 e passo 0.6b); **conversas de referência e evals** (seção 11.2): como o modelo aprende o tom sem fine-tuning e como se prova. Novidades da 2.6: **busca híbrida nas informações do negócio (RAG)** em todo chatbot (seção 10.1): busca por palavra, por significado e por número ou código, reranker e extrator escolhendo só entre os candidatos; formato do catálogo e faixas de tamanho das informações (seção 10); escolha dos modelos da busca por medição. Novidades da 2.5: **máquina de estados da conversa** (seções 8, 8.1 e 8.2): posições fechadas, tabela de transições fixa, schema por posição, regras sem LLM; tabela de respostas com formato (seção 10); Etapa 0, teste de mesa e gate conferindo a máquina; casos TUR-001 a TUR-008; obrigatório O16. Novidades da 2.4: **controle do turno** (seção 5.1): pergunta aberta, caminho por regra antes do extrator, eventos com trecho literal, transições permitidas, tabela de respostas e guarda de envio. Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
 
 ---
 
@@ -1029,13 +1029,55 @@ Para cada turno: a posição e a pergunta aberta antes do turno; o que o cliente
 
 **Por que.** Em vários projetos o agente de código fugiu do plano: mexeu em prompt para corrigir erro de arquitetura, abriu passo que ninguém aprovou, testou antes da hora, perguntou de novo o que já estava decidido. Escrever a regra no CLAUDE.md não bastou, porque o CLAUDE.md é contexto que o modelo lê, não trava que impede. A regra deste framework: **o CLAUDE.md orienta; as travas bloqueiam.** Nenhum projeto começa o código sem as duas coisas.
 
-### 15.1 CLAUDE.md no padrão da Anthropic
+### 15.1 Organização das instruções: AGENTS.md, CLAUDE.md, regras, planos e decisões (revisto em 08/12/2026)
 
-- **Até 200 linhas.** O guia de memória da Anthropic recomenda menos de 200 linhas por arquivo, porque arquivo longo consome contexto e reduz a obediência. Um CLAUDE.md de 2.338 linhas (caso real) esconde as regras no meio do histórico.
-- **Só o que vale em toda sessão:** como trabalhar, regras de arquitetura, comandos, segredos e onde está o resto.
-- **O plano é uma linha:** "O plano em execução é `docs/plano-ativo.json`". O plano em si não entra no CLAUDE.md.
-- **Histórico, decisões e provas** vão para `docs/historico.md`. O CLAUDE.md não vira diário.
-- A T4 confere o tamanho: acima de 200 linhas, a verificação fica vermelha.
+**O problema que isto resolve.** Num projeto real o CLAUDE.md chegou a 2.338 linhas: planos, decisões, histórico,
+pendências e regras, tudo junto. O agente lia o arquivo inteiro a cada sessão, as regras de hoje ficavam enterradas
+nas de ontem, e ele fugiu do plano mais de uma vez. O erro é de arquitetura das instruções, não do modelo.
+
+**O que a Anthropic documenta (guia de memória do Claude Code, conferido em 08/12/2026):**
+
+- Mirar **menos de 200 linhas por CLAUDE.md**: arquivo longo consome contexto e reduz a obediência.
+- **Importar não reduz o custo.** `@caminho` dentro do CLAUDE.md expande o arquivo importado na sessão (até quatro
+  saltos); ajuda a organizar, mas o importado carrega junto. Quebrar o CLAUDE.md em arquivos importados **não**
+  resolve as 2.338 linhas.
+- **Regras por caminho:** `.claude/rules/*.md` com `paths:` no cabeçalho carregam só quando o agente mexe nos arquivos
+  que casam; regra sem `paths:` carrega sempre.
+- **CLAUDE.md é contexto, não configuração imposta.** Para impedir uma ação, hook (`PreToolUse`) e `permissions.deny`.
+- **AGENTS.md:** é o arquivo de instruções que outros agentes (Codex, Cursor e outros) leem. O Claude Code lê o
+  AGENTS.md sozinho só quando não há CLAUDE.md; havendo CLAUDE.md, a forma documentada de ter uma fonte só é o
+  CLAUDE.md começar com `@AGENTS.md`. Um CLAUDE.md que só **diz em palavras** "leia o AGENTS.md" não basta: o agente
+  só vê o arquivo se decidir abri-lo.
+
+**Regra do framework: três camadas, cada informação no seu lugar.**
+
+| Camada | Onde | Carrega | O que vai |
+|---|---|---|---|
+| 1. Regras de toda sessão | `AGENTS.md` (fonte única, para qualquer agente) | Sempre | Como trabalhar, regras de arquitetura, stack, comandos, segredos e o **mapa** de onde está cada coisa |
+| | `CLAUDE.md` | Sempre | Primeira linha `@AGENTS.md`; abaixo, só o que é do Claude Code (hooks, regras por caminho) |
+| 2. Regras de uma parte do código | `.claude/rules/<tema>.md` com `paths:` | Quando o agente mexe naqueles arquivos | Prompts (skill do modelo, medir antes), testes (erro vira caso, depuração), banco, fluxo |
+| 3. Registro | `docs/plano-ativo.json` | Início da sessão (hook) e a cada edição (trava) | Passo ativo, arquivos permitidos, critério, estado |
+| | `docs/planos/AAAA-MM-DD-<nome>.md` | Quando o agente abre | Texto inteiro de cada plano aprovado, com as mudanças datadas |
+| | `docs/decisoes/AAAA-MM-DD-<assunto>.md` | Quando o agente abre, antes de perguntar | Uma decisão do responsável por arquivo: data, quem, o quê, por quê, o que muda; a substituída aponta a nova |
+| | `docs/historico.md`, `docs/pendencias.md` | Quando o agente abre | Passos concluídos com prova; o que está em aberto |
+
+- **Até 200 linhas somando o que carrega sempre:** CLAUDE.md, o AGENTS.md importado e as regras sem `paths:`.
+- **O mapa é referência, não import.** A tabela "Onde está cada coisa" no fim do AGENTS.md cita os caminhos entre
+  crases, sem `@`: o agente abre quando o assunto aparece, e nada disso pesa na sessão.
+- **Toda decisão do responsável vai para `docs/decisoes/`** antes de qualquer execução que dependa dela; nunca para
+  o AGENTS.md ou o CLAUDE.md, que só mudam quando uma **regra** muda.
+- **Proteções:** o AGENTS.md, o CLAUDE.md, os planos aprovados e o `plano-ativo.json` só o responsável muda (a T2
+  bloqueia); decisões, histórico e pendências o agente registra a qualquer momento (campo `sempre_editaveis` do
+  plano).
+- **A T4 confere** (`trava.py conferir`, também no CI): o AGENTS.md existe e é importado; as linhas que carregam
+  sempre não passam de 200; cada import existe; cada caminho do mapa existe; o plano aprovado citado no
+  `plano-ativo.json` existe. Referência quebrada deixa a verificação vermelha.
+
+**Projeto que já tem um CLAUDE.md grande (migração):** antes do próximo passo do plano, num passo próprio aprovado,
+cada parte do arquivo vai para o seu lugar: regras de toda sessão para o AGENTS.md (enxutas), regras de uma parte do
+código para `.claude/rules/`, cada plano para `docs/planos/`, cada decisão para `docs/decisoes/`, passos concluídos
+para `docs/historico.md`, pendências para `docs/pendencias.md`. Nada se perde (o texto é movido, não resumido) e
+nada se reescreve sem o responsável conferir. O plano em execução continua o mesmo; muda só onde ele mora.
 
 ### 15.2 Plano ativo em arquivo (`docs/plano-ativo.json`)
 
@@ -1087,7 +1129,7 @@ Só o responsável muda o estado; o agente mostra a evidência e para. Isso impe
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `CLAUDE.md`, `docs/plano-ativo.json`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py` (36 provas), `tests/test_arquitetura.py`, `requirements.txt`, `.gitignore`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `docs/planos/`, `docs/decisoes/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py` (43 provas), `tests/test_arquitetura.py`, `requirements.txt`, `.gitignore`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284).
 
@@ -1130,7 +1172,8 @@ saiba onde está cada coisa.
 | **pytest** | Suíte obrigatória: casos do turno, verificadores, travas (T4) e arquitetura. Verde antes de todo commit |
 | **Bandit** | Análise de segurança do código Python, no editor (extensão) e no CI (T5) |
 | **`requirements.txt`** | Sempre presente, com versão fixa (`==`) em cada dependência; `pytest` e `bandit` sempre estão nele. Dependência nova entra no mesmo commit em que entra no código. O CI instala dele |
-| **`CLAUDE.md`** | Na raiz, até 200 linhas, com a linha do plano ativo (15.1) |
+| **`AGENTS.md`** e **`CLAUDE.md`** | Na raiz: o AGENTS.md com as regras de toda sessão e o mapa; o CLAUDE.md com `@AGENTS.md` na primeira linha. Juntos, até 200 linhas (15.1) |
+| **`docs/planos/`**, **`docs/decisoes/`**, **`docs/historico.md`**, **`docs/pendencias.md`** | Planos aprovados, decisões, passos concluídos e o que está em aberto (15.1) |
 | **`.claude/`** | `settings.json` (permissões negadas e hooks) e `hooks/trava.py`, versionados; o `settings.local.json` é pessoal e fica fora do Git |
 | **`docs/plano-ativo.json`** | O plano em execução (15.2) |
 | **`.githooks/`** e **`.github/workflows/`** | As travas T3 e T5 |

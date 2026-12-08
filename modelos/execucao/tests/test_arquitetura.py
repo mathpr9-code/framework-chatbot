@@ -24,7 +24,8 @@ def test_nenhum_ponto_de_parada_esquecido_no_codigo():
     assert not achados, "Ponto de parada esquecido (tire antes do commit):\n" + "\n".join(achados)
 
 
-ESTRUTURA = ["CLAUDE.md", ".claude/settings.json", ".claude/hooks/trava.py", "docs/plano-ativo.json",
+ESTRUTURA = ["AGENTS.md", "CLAUDE.md", "docs/planos/README.md", "docs/decisoes/README.md",
+             "docs/historico.md", "docs/pendencias.md", ".claude/settings.json", ".claude/hooks/trava.py", "docs/plano-ativo.json",
              "requirements.txt", ".gitignore", ".githooks/pre-commit", ".githooks/commit-msg",
              ".github/workflows/travas.yml", ".vscode/settings.json", ".vscode/launch.json",
              ".vscode/extensions.json"]
