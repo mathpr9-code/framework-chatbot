@@ -114,6 +114,32 @@ def entrada_do_hook() -> dict:
 
 # ---------------------------------------------------------------- usos
 
+def sincronia(r: Path) -> str:
+    """R0 automático: compara o local com o GitHub no início da sessão. Só avisa; nunca bloqueia nem altera nada.
+    Duas sessões (notebook e nuvem) no mesmo projeto, uma sem ver a outra, foi a causa de regras velhas em uso."""
+    def git(*args: str, limite: int = 5) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=r, capture_output=True, text=True, timeout=limite)
+    try:
+        if git("rev-parse", "--abbrev-ref", "@{upstream}").returncode != 0:
+            return "SINCRONIA: o ramo local não tem ramo remoto configurado; não dá para conferir se está atualizado."
+        buscou = git("fetch", "--quiet", limite=15).returncode == 0
+        contagem = git("rev-list", "--left-right", "--count", "@{upstream}...HEAD").stdout.split()
+        atras, frente = int(contagem[0]), int(contagem[1])
+    except Exception as e:  # sem git, sem rede ou lento: avisa e segue
+        return f"SINCRONIA: não deu para conferir o local com o GitHub ({type(e).__name__})."
+    avisos = []
+    if not buscou:
+        avisos.append("SINCRONIA: o git fetch falhou (rede?); a comparação abaixo usa o último estado conhecido.")
+    if atras:
+        avisos.append(f"ATENÇÃO, SINCRONIA: o local está {atras} commit(s) ATRÁS do GitHub. Antes de qualquer passo, "
+                      "avise o responsável e proponha sincronizar (git stash, git pull, git stash pop). Regras, "
+                      "plano e decisões do GitHub podem ser mais novos que os daqui.")
+    if frente:
+        avisos.append(f"SINCRONIA: o local tem {frente} commit(s) que não estão no GitHub; a outra sessão não os vê. "
+                      "Proponha ao responsável enviar (git push), com o ok dele.")
+    return "\n".join(avisos)
+
+
 def sessao() -> None:
     try:
         entrada = entrada_do_hook()
@@ -130,6 +156,12 @@ def sessao() -> None:
                      "travas só o responsável muda. Terminou: mostre a evidência e pare; quem muda o estado é o responsável.")
     except Exception as e:  # sessão só informa; não bloqueia a abertura
         texto = f"ATENÇÃO: {PLANO} ilegível ({e}). As edições ficarão bloqueadas até o plano ser corrigido."
+    try:
+        aviso = sincronia(raiz({}))
+    except Exception:
+        aviso = ""
+    if aviso:
+        texto = aviso + "\n\n" + texto
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": texto}},
                      ensure_ascii=False))
     sys.exit(0)

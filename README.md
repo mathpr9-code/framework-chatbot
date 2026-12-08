@@ -201,7 +201,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 | Trava | O que bloqueia |
 |---|---|
-| T1 Plano ativo | Sem passo em execução, nada se edita; plano ilegível, tudo para |
+| T1 Plano ativo | Sem passo em execução, nada se edita; plano ilegível, tudo para. No início da sessão, avisa se o local está atrás do GitHub ou tem commits não enviados |
 | T2 Hooks do Claude Code | Edição fora do passo; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar sem o passo `autorizado` |
 | T3 Hooks do Git | Commit com testes vermelhos, com arquivo fora do passo ou sem `Passo: <id>` na mensagem |
 | T4 Testes das travas | Prova que cada trava bloqueia de verdade, com a entrada real do hook |
@@ -211,7 +211,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (47 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (51 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 

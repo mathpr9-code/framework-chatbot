@@ -250,3 +250,63 @@ def test_commit_fora_do_escopo_e_recusado(repo):
 
 def test_commit_sem_o_passo_na_mensagem_e_recusado(repo):
     assert commit(repo, "app/servico.py", "Ajuste sem passo") != 0
+
+
+# ---- sincronia no início da sessão (R0 automático)
+
+def _git(cwd: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
+                   env={"PATH": shutil.os.environ.get("PATH", ""), "HOME": str(cwd),
+                        "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                        "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+
+
+def _sessao_com_git(projeto: Path) -> str:
+    r = subprocess.run([sys.executable, str(projeto / TRAVA), "sessao"], input="{}", capture_output=True, text=True,
+                       cwd=projeto, env={"CLAUDE_PROJECT_DIR": str(projeto), "HOME": str(projeto),
+                                         "PATH": shutil.os.environ.get("PATH", "")})
+    assert r.returncode == 0
+    return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+
+
+@pytest.fixture()
+def clonado(projeto: Path, tmp_path_factory) -> tuple[Path, Path]:
+    remoto = tmp_path_factory.mktemp("remoto")
+    _git(remoto, "init", "-q", "--bare", "-b", "main")
+    _git(projeto, "init", "-q", "-b", "main")
+    _git(projeto, "add", "-A")
+    _git(projeto, "commit", "-q", "-m", "inicial")
+    _git(projeto, "remote", "add", "origin", str(remoto))
+    _git(projeto, "push", "-q", "-u", "origin", "main")
+    return projeto, remoto
+
+
+def test_sessao_sincronizada_nao_avisa(clonado):
+    projeto, _ = clonado
+    texto = _sessao_com_git(projeto)
+    assert "SINCRONIA" not in texto and "PASSO ATIVO" in texto
+
+
+def test_sessao_avisa_local_atras_do_github(clonado, tmp_path_factory):
+    projeto, remoto = clonado
+    outra = tmp_path_factory.mktemp("outra_sessao") / "c"
+    _git(remoto.parent, "clone", "-q", str(remoto), str(outra))
+    (outra / "novo.md").write_text("x", encoding="utf-8")
+    _git(outra, "add", "-A")
+    _git(outra, "commit", "-q", "-m", "da outra sessão")
+    _git(outra, "push", "-q")
+    texto = _sessao_com_git(projeto)
+    assert "1 commit(s) ATRÁS do GitHub" in texto and texto.index("SINCRONIA") < texto.index("PASSO ATIVO")
+
+
+def test_sessao_avisa_commit_local_nao_enviado(clonado):
+    projeto, _ = clonado
+    (projeto / "local.md").write_text("x", encoding="utf-8")
+    _git(projeto, "add", "-A")
+    _git(projeto, "commit", "-q", "-m", "só local")
+    assert "1 commit(s) que não estão no GitHub" in _sessao_com_git(projeto)
+
+
+def test_sessao_sem_git_ou_sem_remoto_nao_bloqueia(projeto):
+    texto = _sessao_com_git(projeto)  # pasta sem repositório
+    assert "PASSO ATIVO" in texto

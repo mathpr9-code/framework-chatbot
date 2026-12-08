@@ -12,7 +12,7 @@ e as travas bloqueiam o que foge dele.
 | `docs/planos/` | — | Texto inteiro de cada plano aprovado, um arquivo por plano |
 | `docs/decisoes/` | — | Uma decisão do responsável por arquivo, com data, motivo e o que muda |
 | `docs/historico.md`, `docs/pendencias.md` | — | Passos concluídos com prova; o que está em aberto |
-| `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo |
+| `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo. No início da sessão, a trava também compara o local com o GitHub e avisa se está atrás ou com commits não enviados |
 | `.claude/settings.json` + `.claude/hooks/trava.py` | T2 | Bloqueia edição fora do passo, mudança no plano e nas travas, e comandos que contornam a trava |
 | `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo ou sem a linha `Passo: <id>` |
 | `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
