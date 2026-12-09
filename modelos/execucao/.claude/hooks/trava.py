@@ -33,7 +33,8 @@ def comando_da_verificacao(cmd: str) -> list[str]:
 
 PLANO = "docs/plano-ativo.json"
 # o que só o humano muda: o plano, as travas e as regras do agente
-PROTEGIDOS = [PLANO, "CLAUDE.md", "AGENTS.md", "docs/planos/*", "docs/planos/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
+LIVRES = ["docs/plans/handoff.md"]  # dentro de docs/plans/, mas é o agente quem atualiza ao fim da sessão
+PROTEGIDOS = [PLANO, "CLAUDE.md", "AGENTS.md", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
               ".github/workflows/*", ".github/workflows/**"]
 ESTADOS = ["pendente", "em_execucao", "implementado", "validado", "autorizado"]
 LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
@@ -176,13 +177,13 @@ def editar() -> None:
         if not caminho:
             bloquear("edição sem caminho de arquivo; não dá para conferir o escopo")
         rel = relativo(r, caminho)
-        if casa(rel, PROTEGIDOS):
+        if casa(rel, PROTEGIDOS) and not casa(rel, LIVRES):
             bloquear(f"{rel} é protegido: o plano, os planos aprovados, o AGENTS.md, o CLAUDE.md e as travas só o "
                      "responsável muda. "
                      "Proponha a mudança na conversa.")
         plano = ler_plano(r)
         if casa(rel, plano.get("sempre_editaveis", [])):
-            sys.exit(0)  # registro de decisão, histórico e pendências: a qualquer momento
+            sys.exit(0)  # registro de decisão, histórico, pendências e handoff: a qualquer momento
         p = passo_ativo(plano)
         if p is None or p["estado"] != "em_execucao":
             bloquear("não há passo em execução no plano ativo; nada se edita fora de um passo aprovado")

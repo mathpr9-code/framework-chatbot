@@ -10,14 +10,14 @@ Repositório público e **versão oficial** do Framework Chatbot (porte P). A im
 - Toda mudança do framework é registrada também no Notion (página de consulta), com data.
 - Mensagens de commit em português, dizendo o que mudou.
 
-## Etapas do framework como regras (v2.10, 04/12/2026)
+## Etapas do framework como regras (v2.11, 09/12/2026)
 
 Quem usa este framework para implantar um chatbot segue estas regras, na ordem, sem pular nenhuma:
 
 1. Escolha Chatbot × IA (2.1) antes de qualquer configuração.
 2. Obrigatórios O1 a O17 (3.1) valem para todo cliente.
    - **O LLM traduz; o código verifica, decide e executa** (3.2): toda LLM tem verificador em código na entrada e na saída; o extrator devolve atos com trecho literal, nunca julgamento nem decisão, e não recebe o histórico.
-3. Modelo de cada papel é escolha do arquiteto (4.2); decisões do cliente saem das informações dele (4.3).
+3. Modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um reserva testada do outro; o de cada papel é escolha do arquiteto, medida (4.2); esforço de pensamento fixo por chamada, nunca temperatura nem prefill (3.2); material da página de Skills antes de prompt, chamada ou parâmetro (4.2). Decisões do cliente saem das informações dele (4.3).
 4. **Medir antes de escolher** (4.4): nenhum modelo, prompt ou peça da busca entra sem rodada com critério escrito antes e resultado guardado em `clientes/<slug>/medicoes/`.
 5. Controle do turno (5.1, 8 a 8.2): carregar contexto → regra em código → busca → extrator (só traduz) → verificador em código → tabelas de transições e de respostas.
 6. **O payload do narrador é orientação da máquina, nunca frase** (7.1); variáveis chegam resolvidas.

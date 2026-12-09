@@ -1,6 +1,6 @@
 {
   "projeto": "chatbot-do-cliente",
-  "plano": "docs/planos/AAAA-MM-DD-exemplo.md",
+  "plano": "docs/plans/AAAA-MM-DD-exemplo.md",
   "aprovado_por": "responsável pelo projeto",
   "aprovado_em": "2026-12-04",
   "verificacao": "python -m pytest -q",
@@ -54,6 +54,7 @@
   "sempre_editaveis": [
     "docs/decisoes/*.md",
     "docs/historico.md",
-    "docs/pendencias.md"
+    "docs/pendencias.md",
+    "docs/plans/handoff.md"
   ]
 }

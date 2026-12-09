@@ -5,8 +5,16 @@ paths:
 
 # Prompts do extrator e do narrador
 
-- Antes de mudar prompt ou parâmetro de um modelo, leia a skill do modelo do papel (por exemplo, a do Claude Haiku).
+- Antes de escrever ou mudar prompt, chamada, schema ou parâmetro, leia o material do modelo do papel na página de
+  Skills do Notion (https://app.notion.com/p/3ec175aaff5280bcb3bcfe6a1bc2a82a): Claude Haiku 5.5 (skill, extrator,
+  redator, guia de engenharia da API da Anthropic, guia de RAG) ou Gemini 3.5 Flash-Lite (skill, extrator, redator,
+  guia de engenharia da API do Google, guia de RAG). Em dúvida entre os dois, o comparativo de provedores. O que o
+  material diz vence a memória do agente.
+- Nada de temperatura nem prefill em nenhum papel; o esforço de pensamento é fixo e explícito em cada chamada.
 - Prompt muda só com medição antes e depois (`rodar_casos.py`), critério escrito antes e o custo estimado em US$
-  dito ao responsável.
-- Exemplos são de empresas fictícias e de segmentos diferentes; nunca frase pronta que o modelo vá copiar.
+  dito ao responsável. A escolha vira ADR em `docs/architecture/decisions/`.
+- O extrator só traduz: schema da posição, atos com trecho literal da mensagem atual; nada de posição, resposta,
+  transferência, setor, confiança ou julgamento.
+- O narrador recebe orientação, nunca frase pronta. Exemplos são de empresas fictícias e de segmentos diferentes:
+  ensinam o caminho, não a frase.
 - Erro de leitura se corrige no verificador ou na máquina, não acrescentando regra ao prompt.

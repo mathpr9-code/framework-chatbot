@@ -34,7 +34,7 @@
 
 **Em português.** Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável. É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo. O texto completo do framework, abaixo e no [`FRAMEWORK.md`](FRAMEWORK.md), está em português.
 
-Framework v2.10 · 04/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
+Framework v2.11 · 09/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
 
 ---
 
@@ -115,7 +115,7 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 **Cada cliente tem a sua arquitetura, montada no quadro na Etapa 0.** A máquina e o fluxo são os mesmos; o que muda são decisões tiradas das informações do cliente: conexão (API oficial, com janela de 24 h, ou espelhamento, sem janela), mensagem de fora do horário, expiração da conversa, mídia, setor regulado, guarda dos dados e modelos ([`FRAMEWORK.md`, seção 4.3](FRAMEWORK.md)).
 
-**Nenhum modelo é chumbado.** O framework fixa o papel e o contrato de cada etapa com LLM; o modelo de cada papel (extrator, narrador, áudio, imagem e os reservas) é escolhido pelo arquiteto para cada cliente, de um catálogo (Claude Haiku 5.5, GPT 6 Luna, GPT-5.4 mini, Qwen3.8 Flash, Gemini Flash, GPT 6.1 Terra…), de acordo com a arquitetura, o desafio e o budget do cliente. A escolha passa por uma prova com os casos do próprio cliente antes de ir para produção ([`FRAMEWORK.md`, seção 4.2](FRAMEWORK.md)).
+**Dois modelos de texto.** O framework fixa o papel e o contrato de cada etapa com LLM e trabalha com dois modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite. O de cada papel (extrator, narrador, imagem) é escolhido pelo arquiteto entre os dois, medido com os casos do próprio cliente, e o outro fica como reserva testada. Esforço de pensamento fixo em cada chamada; temperatura e prefill não são parâmetros de nenhum papel; antes de mexer em prompt ou parâmetro, consulta-se o material oficial do modelo ([`FRAMEWORK.md`, seção 4.2](FRAMEWORK.md)).
 
 **Quadro da arquitetura** ([`diagramas/canvas-chatbot.excalidraw.json`](diagramas/canvas-chatbot.excalidraw.json)): o que é peça fixa e o que o cliente preenche, coluna por coluna.
 
@@ -216,7 +216,7 @@ Modelos prontos e testados (51 provas) em [`modelos/execucao/`](modelos/execucao
 ## 8. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.10)
+FRAMEWORK.md              o framework completo (v2.11)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)
