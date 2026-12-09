@@ -36,7 +36,7 @@ PLANO = "docs/plano-ativo.json"
 LIVRES = ["docs/plans/handoff.md"]  # dentro de docs/plans/, mas é o agente quem atualiza ao fim da sessão
 PROTEGIDOS = [PLANO, "CLAUDE.md", "AGENTS.md", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
               ".github/workflows/*", ".github/workflows/**"]
-ESTADOS = ["pendente", "em_execucao", "implementado", "validado", "autorizado"]
+ESTADOS = ["planejado", "implementado", "validado", "autorizado"]  # os mesmos do framework de IA
 LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
 
 # comandos que desligam ou contornam uma trava; valem sempre
@@ -82,9 +82,6 @@ def validar_plano(plano: dict) -> list[str]:
                 erros.append(f"passo {p.get('id')}: falta '{campo}'")
         if p.get("estado") not in ESTADOS:
             erros.append(f"passo {p.get('id')}: estado '{p.get('estado')}' fora de {ESTADOS}")
-    ativos = [p for p in passos if p.get("estado") == "em_execucao"]
-    if len(ativos) > 1:
-        erros.append("mais de um passo em execução")
     if plano.get("passo_ativo") not in ids + [None]:
         erros.append("passo_ativo não existe na lista")
     return erros
@@ -185,8 +182,10 @@ def editar() -> None:
         if casa(rel, plano.get("sempre_editaveis", [])):
             sys.exit(0)  # registro de decisão, histórico, pendências e handoff: a qualquer momento
         p = passo_ativo(plano)
-        if p is None or p["estado"] != "em_execucao":
-            bloquear("não há passo em execução no plano ativo; nada se edita fora de um passo aprovado")
+        if p is None or p["estado"] != "planejado":
+            bloquear("não há passo ativo em andamento (passo_ativo com estado 'planejado'); nada se edita fora de "
+                     "um passo aprovado. Passo implementado, validado ou autorizado só volta a ser editado se o "
+                     "responsável o devolver a 'planejado'")
         if not casa(rel, p["arquivos_permitidos"]):
             bloquear(f"{rel} está fora do escopo do passo {p['id']} ({', '.join(p['arquivos_permitidos'])}). "
                      "Escopo novo só com aprovação, no plano.")

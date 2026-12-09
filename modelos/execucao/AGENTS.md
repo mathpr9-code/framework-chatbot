@@ -38,7 +38,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 10. Tom fixo e conversas de referência, provados por medição e leitura humana (seções 11.1 e 11.2).
 11. Todo erro vira caso da suíte antes da correção; nada sai com a suíte vermelha.
 12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
-13. Travas: só o passo ativo de `docs/plano-ativo.json`; commit só com pytest e bandit verdes (seção 15).
+13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
+    verdes; publicação só no estado `autorizado` (seção 15).
 14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, depuração no VS Code (seções 15.7 e 15.8).
 15. Instruções em três camadas, até 200 linhas no que carrega sempre (seção 15.1).
 
@@ -58,6 +59,15 @@ python -m pytest -q                                # verificação (precisa esta
 python .claude/hooks/trava.py conferir .           # plano, instruções e referências
 git config core.hooksPath .githooks                # uma vez por clone: liga a trava do Git
 ```
+
+## Commits — regra obrigatória
+
+- Autor e committer: <nome do responsável> <<e-mail do responsável>>. Antes do primeiro commit da sessão, conferir com
+  `git config user.name` e `git config user.email`.
+- Co-autoria também no nome do responsável: a mensagem termina com a linha
+  `Co-Authored-By: <nome do responsável> <<e-mail do responsável>>`. Nenhum outro nome, nenhuma linha de co-autoria do
+  agente, sem link de sessão e sem assinatura de ferramenta, no commit e na descrição de PR. A trava do Git confere.
+- Mensagem em português, dizendo o que mudou e por quê, com a linha `Passo: <id>` do passo ativo.
 
 ## Segredos
 
