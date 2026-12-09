@@ -86,13 +86,13 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 | Etapa do turno | Onde | O que faz |
 |---|---|---|
-| Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
-| 1 Interpretar | LLM (extrator, modelo escolhido por cliente) | Traduz a mensagem atual (com a última fala da IA e a pergunta aberta, sem o histórico) em atos do catálogo, cada um com o trecho literal; JSON estrito no schema da posição. Não julga nem decide |
+| 1 Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
+| 2 Interpretar | LLM (extrator, modelo escolhido por cliente) | Traduz a mensagem atual (com a última fala da IA e a pergunta aberta, sem o histórico) em atos do catálogo, cada um com o trecho literal; JSON estrito no schema da posição. Não julga nem decide |
 | Verificar | código | O trecho está na mensagem? O dado passa no catálogo (dígito verificador, opção da lista)? A resposta está entre os candidatos? A transição é permitida? Não passou → descartado |
-| 2 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o extrator escolhe entre os 8 candidatos ou diz "nenhuma" |
-| 3 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
-| 4 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. A fala passa por um verificador (bastidor, variável, fato ou número fora da orientação); se falhar, a máquina monta a resposta |
-| 5 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
+| 3 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o extrator escolhe entre os 8 candidatos ou diz "nenhuma" |
+| 4 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
+| 5 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. A fala passa por um verificador (bastidor, variável, fato ou número fora da orientação); se falhar, a máquina monta a resposta |
+| 6 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
 
 **Toda LLM tem verificador em código, na entrada e na saída.** Cada LLM tem um papel só (o extrator traduz, o narrador redige, embedding e reranker ordenam) e nada do que ela devolve é usado sem conferência em código. O extrator devolve atos que o cliente fez, com as palavras dele ("pediu uma pessoa", "reclamou", "informou o CPF"), e nunca julgamentos ("irritado") nem decisões (setor, próximo passo). Ele não recebe o histórico da conversa: o que já foi dito vive no estado, em código. O desenho segue o que a indústria e a pesquisa recomendam, com as fontes conferidas no framework ([`FRAMEWORK.md`, seção 3.2](FRAMEWORK.md)):
 
