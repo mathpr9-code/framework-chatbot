@@ -6,10 +6,12 @@ e as travas bloqueiam o que foge dele.
 
 | Arquivo | Trava | O que faz |
 |---|---|---|
-| `AGENTS.md` | — | As regras do repositório, para qualquer agente (Claude Code, Codex, Cursor): como trabalhar, arquitetura, stack, comandos, segredos e o mapa de onde está cada coisa |
+| `AGENTS.md` | — | As regras do repositório, para qualquer agente (Claude Code, Codex, Cursor): como trabalhar, as regras do framework uma por etapa, stack, comandos, segredos e o mapa de onde está cada coisa |
 | `CLAUDE.md` | — | `@AGENTS.md` na primeira linha e só o que é do Claude Code. Os dois juntos: até 200 linhas |
-| `.claude/rules/` | — | Regras por caminho (`paths:`): carregam só quando o agente mexe naqueles arquivos |
-| `docs/planos/` | — | Texto inteiro de cada plano aprovado, um arquivo por plano |
+| `.claude/rules/` | — | Regras por caminho (`paths:`): `prompts.md` (aponta o material de Skills do modelo de cada papel), `maquina.md` e `testes.md`; carregam só quando o agente mexe naqueles arquivos |
+| `docs/plans/` | — | Texto inteiro de cada plano aprovado, um arquivo por plano, e o `handoff.md` (onde o trabalho parou) |
+| `docs/architecture/decisions/` | — | ADR: escolha de peça com medição |
+| `config/faixas.yaml` | — | Limiares das três faixas por campo (seção 3.3) |
 | `docs/decisoes/` | — | Uma decisão do responsável por arquivo, com data, motivo e o que muda |
 | `docs/historico.md`, `docs/pendencias.md` | — | Passos concluídos com prova; o que está em aberto |
 | `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo. No início da sessão, a trava também compara o local com o GitHub e avisa se está atrás ou com commits não enviados |
@@ -24,7 +26,7 @@ e as travas bloqueiam o que foge dele.
 
 ## Instalar
 
-1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `AGENTS.md`, escreva o plano em `docs/planos/` e o
+1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `AGENTS.md`, escreva o plano em `docs/plans/` e o
    `docs/plano-ativo.json`.
 2. Instale as dependências: `python -m pip install -r requirements.txt`. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
 3. Prove as travas: `python -m pytest -q tests/test_travas.py tests/test_arquitetura.py` (todas verdes) e abra o Claude Code: a primeira
@@ -58,10 +60,14 @@ nome (`pytest -k`, por exemplo `28_` para um caso da suíte).
 | Regra que vale em toda sessão, para qualquer agente | `AGENTS.md` | Sempre (o CLAUDE.md importa) |
 | O que é só do Claude Code (hooks, regras por caminho) | `CLAUDE.md`, abaixo do `@AGENTS.md` | Sempre |
 | Regra de uma parte do código (prompts, testes, banco) | `.claude/rules/<tema>.md` com `paths:` | Quando o agente mexe naqueles arquivos |
-| Plano aprovado, texto inteiro | `docs/planos/AAAA-MM-DD-<nome>.md` | Quando o agente abre (o mapa aponta) |
+| Plano aprovado, texto inteiro; handoff | `docs/plans/AAAA-MM-DD-<nome>.md`, `docs/plans/handoff.md` | Quando o agente abre (o mapa aponta) |
+| Escolha de peça com medição | `docs/architecture/decisions/` (ADR) | Quando o agente abre |
+| Limiares das faixas | `config/faixas.yaml` | Quando a máquina decide; mudança só com rodada |
 | Passo ativo, escopo, critério, estado | `docs/plano-ativo.json` | Início da sessão (hook) e a cada edição (trava) |
 | Decisão do responsável | `docs/decisoes/AAAA-MM-DD-<assunto>.md` | Quando o agente abre, antes de perguntar |
 | Passo concluído com prova | `docs/historico.md` | Quando o agente abre |
 
 O `trava.py conferir` soma as linhas que entram em toda sessão (CLAUDE.md, o que ele importa e as regras sem `paths`),
 exige o `@AGENTS.md` e confere que cada caminho do mapa do AGENTS.md existe.
+
+Os nomes das pastas (`docs/plans/`, `handoff.md`, `docs/architecture/decisions/`, `config/faixas.yaml`) são os mesmos do framework de IA, para que um chatbot e uma IA tenham cada coisa no mesmo lugar.

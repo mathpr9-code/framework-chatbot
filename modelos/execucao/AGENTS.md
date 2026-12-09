@@ -14,21 +14,35 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 - O plano, este arquivo, o CLAUDE.md, os planos aprovados e as travas só o responsável muda. Mudança de escopo, passo
   novo ou plano novo: proponha na conversa e espere a aprovação.
 - Toda decisão do responsável é registrada em `docs/decisoes/` antes de qualquer execução que dependa dela.
+- Ao fim da sessão: `docs/plans/handoff.md`, `docs/historico.md` e `docs/pendencias.md` atualizados.
 - Terminou o passo: mostre a evidência pedida e pare. Quem muda o estado (implementado → validado → autorizado) é o
   responsável. Testes verdes não autorizam publicar.
 - Dúvida real: pergunte. O que já foi decidido (aqui, em `docs/decisoes/` ou no plano) não se pergunta de novo.
 - Erro de modelo se corrige na arquitetura (tirar atribuição do LLM, pôr verificação em código), nunca com remendo de
   prompt. Todo erro vira caso da suíte antes da correção.
 
-## Regras de arquitetura (framework, seções 3.1, 3.2 e 3.3)
+## Regras do framework — uma por etapa
 
-- O LLM traduz e redige; o código verifica, decide e executa. Transferir, gravar campo, encerrar, escolher resposta
-  e setor são decisões da máquina, por tabela.
-- Toda LLM tem verificador em código na entrada e na saída. A máquina só recebe a leitura verificada.
-- O extrator só traduz: atos do catálogo com trecho literal; nunca julgamento nem decisão; sem o histórico.
-- Decisão de julgamento por sinais em três faixas (clara a favor, clara contra, ambígua → caminho seguro definido).
-- O payload do narrador é orientação da máquina, nunca frase pronta; variáveis chegam resolvidas.
-- Medir antes de escolher: modelo, prompt, embedding, reranker ou limiar só entram com critério escrito antes.
+0. Etapa 0 antes de configuração: escolha Chatbot × IA, descoberta, teste de mesa e gate assinado (seção 12).
+1. Obrigatórios O1 a O17 valem para todo cliente; mudar um bloco não pode quebrar nenhum (seção 3.1).
+2. O LLM traduz; o código verifica, decide e executa. Toda LLM tem verificador na entrada e na saída (seção 3.2).
+3. O extrator só traduz: atos do catálogo com trecho literal da mensagem atual; sem histórico, sem julgamento, sem
+   posição, resposta, setor ou transferência (seções 3.2 e 5.1).
+4. A posição é do código: só muda por evento aceito na tabela de transições (seções 8 a 8.2).
+5. A resposta vem da tabela de respostas e da busca; sem entrada, "não tenho essa informação" e transfere (10, 10.1).
+6. Decisão por sinais em três faixas, limiares em `config/faixas.yaml`; a confiança do modelo nunca decide (3.3).
+7. O narrador recebe orientação, nunca frase; variáveis chegam resolvidas; verificador antes de enviar (seção 7.1).
+8. Modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um reserva testada do outro; esforço fixo por
+   chamada; nada de temperatura nem prefill; material da página de Skills antes de prompt ou parâmetro (seção 4.2).
+9. Medir antes de escolher: critério escrito antes, rodada guardada, escolha em ADR (seção 4.4).
+10. Tom fixo e conversas de referência, provados por medição e leitura humana (seções 11.1 e 11.2).
+11. Todo erro vira caso da suíte antes da correção; nada sai com a suíte vermelha.
+12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
+13. Travas: só o passo ativo de `docs/plano-ativo.json`; commit só com pytest e bandit verdes (seção 15).
+14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, depuração no VS Code (seções 15.7 e 15.8).
+15. Instruções em três camadas, até 200 linhas no que carrega sempre (seção 15.1).
+
+O como de cada regra, para a parte do código em que ela vale, está em `.claude/rules/`.
 
 ## Stack (framework, seção 15.8)
 
@@ -55,9 +69,13 @@ git config core.hooksPath .githooks                # uma vez por clone: liga a t
 | Assunto | Arquivo |
 |---|---|
 | Passo ativo, arquivos permitidos, critério e estado | `docs/plano-ativo.json` |
-| Texto completo de cada plano aprovado | `docs/planos/` |
+| Texto inteiro de cada plano aprovado | `docs/plans/` |
+| Onde o trabalho parou e o que vem depois | `docs/plans/handoff.md` |
 | Decisões do responsável, uma por arquivo, com data e motivo | `docs/decisoes/` |
 | Passos concluídos, com data e prova (commit, teste) | `docs/historico.md` |
-| O que está em aberto | `docs/pendencias.md` |
+| O que está em aberto, com responsável | `docs/pendencias.md` |
+| ADR: escolha de peça com medição | `docs/architecture/decisions/` |
+| Limiares das três faixas por campo | `config/faixas.yaml` |
+| Material dos modelos (Haiku 5.5, Gemini 3.5 Flash-Lite) | página de Skills: https://app.notion.com/p/3ec175aaff5280bcb3bcfe6a1bc2a82a |
 | Regras que valem só para uma parte do código | `.claude/rules/` |
 | As travas e o que cada uma bloqueia | `.claude/hooks/trava.py` |

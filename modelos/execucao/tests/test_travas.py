@@ -19,7 +19,7 @@ TRAVA = ".claude/hooks/trava.py"
 
 @pytest.fixture()
 def projeto(tmp_path: Path) -> Path:
-    for item in [".claude", ".githooks", "docs", "CLAUDE.md", "AGENTS.md"]:
+    for item in [".claude", ".githooks", "docs", "config", "CLAUDE.md", "AGENTS.md"]:
         origem = RAIZ / item
         destino = tmp_path / item
         shutil.copytree(origem, destino) if origem.is_dir() else shutil.copy(origem, destino)
@@ -199,13 +199,13 @@ def test_conferir_recusa_referencia_quebrada_no_mapa(projeto):
 
 
 def test_conferir_recusa_plano_aprovado_que_nao_existe(projeto):
-    for arq in (projeto / "docs" / "planos").glob("AAAA*"):
+    for arq in (projeto / "docs" / "plans").glob("AAAA*"):
         arq.unlink()
     assert "não existe" in conferir(projeto).stderr
 
 
 def test_agents_md_e_planos_aprovados_sao_protegidos(projeto):
-    for caminho in ["AGENTS.md", "docs/planos/2026-12-08-go-live.md"]:
+    for caminho in ["AGENTS.md", "docs/plans/2026-12-08-go-live.md"]:
         assert editar(projeto, str(projeto / caminho)).returncode == 2
 
 
@@ -214,7 +214,8 @@ def test_decisao_historico_e_pendencias_editaveis_a_qualquer_momento(projeto):
     plano["passo_ativo"] = "2"  # passo pendente: nada mais se edita
     (projeto / "docs/plano-ativo.json").write_text(json.dumps(plano), encoding="utf-8")
     assert editar(projeto, str(projeto / "app/maquina.py")).returncode == 2
-    for caminho in ["docs/decisoes/2026-12-08-algo.md", "docs/historico.md", "docs/pendencias.md"]:
+    for caminho in ["docs/decisoes/2026-12-08-algo.md", "docs/historico.md", "docs/pendencias.md",
+                    "docs/plans/handoff.md"]:
         assert editar(projeto, str(projeto / caminho)).returncode == 0, caminho
 
 
