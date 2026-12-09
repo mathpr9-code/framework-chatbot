@@ -16,7 +16,7 @@ e as travas bloqueiam o que foge dele.
 | `docs/historico.md`, `docs/pendencias.md` | — | Passos concluídos com prova; o que está em aberto |
 | `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo. No início da sessão, a trava também compara o local com o GitHub e avisa se está atrás ou com commits não enviados |
 | `.claude/settings.json` + `.claude/hooks/trava.py` | T2 | Bloqueia edição fora do passo, mudança no plano e nas travas, e comandos que contornam a trava |
-| `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo ou sem a linha `Passo: <id>` |
+| `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>`, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; sem link de sessão nem assinatura de ferramenta) |
 | `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
 | `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
 | `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
@@ -35,9 +35,10 @@ e as travas bloqueiam o que foge dele.
 
 ## Estados de um passo
 
-`pendente` → `em_execucao` → `implementado` → `validado` → `autorizado`.
-Só o responsável muda o estado, no `docs/plano-ativo.json`. O agente só edita com um passo `em_execucao` e só publica
-(comandos de `exigem_autorizacao`) com o passo `autorizado`.
+`planejado` → `implementado` → `validado` → `autorizado` (os mesmos do framework de IA).
+Só o responsável muda o estado e o `passo_ativo`, no `docs/plano-ativo.json`. O agente só edita no passo ativo com
+estado `planejado` e só publica (comandos de `exigem_autorizacao`) com o passo `autorizado`. Passo implementado só volta
+a ser editado se o responsável o devolver a `planejado`.
 
 ## Limites conhecidos
 

@@ -72,7 +72,7 @@ def test_caminho_absoluto_e_fora_do_projeto(projeto):
     assert editar(projeto, "../outro/arquivo.py").returncode == 2
 
 
-def test_sem_passo_em_execucao_nada_se_edita(projeto):
+def test_passo_ativo_ja_implementado_nada_se_edita(projeto):
     p = plano(projeto)
     p["passos"][1]["estado"] = "implementado"
     gravar_plano(projeto, p)
@@ -91,9 +91,9 @@ def test_falha_fechada_com_entrada_ilegivel(projeto):
     assert r.returncode == 2
 
 
-def test_plano_com_dois_passos_em_execucao_e_invalido(projeto):
+def test_estado_fora_dos_quatro_e_invalido(projeto):
     p = plano(projeto)
-    p["passos"][2]["estado"] = "em_execucao"
+    p["passos"][2]["estado"] = "em_execucao"  # nome antigo: o plano é recusado e a edição para
     gravar_plano(projeto, p)
     assert editar(projeto, "app/servico.py").returncode == 2
 
@@ -211,7 +211,7 @@ def test_agents_md_e_planos_aprovados_sao_protegidos(projeto):
 
 def test_decisao_historico_e_pendencias_editaveis_a_qualquer_momento(projeto):
     plano = json.loads((projeto / "docs/plano-ativo.json").read_text(encoding="utf-8"))
-    plano["passo_ativo"] = "2"  # passo pendente: nada mais se edita
+    plano["passo_ativo"] = "2"  # passo sem arquivos permitidos: nada mais se edita
     (projeto / "docs/plano-ativo.json").write_text(json.dumps(plano), encoding="utf-8")
     assert editar(projeto, str(projeto / "app/maquina.py")).returncode == 2
     for caminho in ["docs/decisoes/2026-12-08-algo.md", "docs/historico.md", "docs/pendencias.md",
@@ -238,19 +238,37 @@ def commit(repo: Path, arquivo: str, msg: str) -> int:
     alvo.parent.mkdir(parents=True, exist_ok=True)
     alvo.write_text("x", encoding="utf-8")
     subprocess.run(["git", "add", arquivo], cwd=repo, check=True)
-    return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True).returncode
+    env = {k: v for k, v in shutil.os.environ.items() if not k.startswith("GIT_")}
+    return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True, env=env).returncode
+
+
+COAUTOR = "Co-Authored-By: t <t@t>"  # o próprio autor do repositório de teste
 
 
 def test_commit_no_escopo_e_com_passo_passa(repo):
-    assert commit(repo, "app/servico.py", "Ajuste\n\nPasso: 1") == 0
+    assert commit(repo, "app/servico.py", f"Ajuste\n\nPasso: 1\n\n{COAUTOR}") == 0
 
 
 def test_commit_fora_do_escopo_e_recusado(repo):
-    assert commit(repo, "app/maquina.py", "Ajuste\n\nPasso: 1") != 0
+    assert commit(repo, "app/maquina.py", f"Ajuste\n\nPasso: 1\n\n{COAUTOR}") != 0
 
 
 def test_commit_sem_o_passo_na_mensagem_e_recusado(repo):
-    assert commit(repo, "app/servico.py", "Ajuste sem passo") != 0
+    assert commit(repo, "app/servico.py", f"Ajuste sem passo\n\n{COAUTOR}") != 0
+
+
+def test_registro_de_decisao_entra_no_commit_de_qualquer_passo(repo):
+    assert commit(repo, "docs/decisoes/2026-12-09-algo.md", f"Decisão\n\nPasso: 1\n\n{COAUTOR}") == 0
+
+
+@pytest.mark.parametrize("msg", [
+    "Ajuste\n\nPasso: 1",                                                        # sem co-autoria
+    "Ajuste\n\nPasso: 1\n\nCo-Authored-By: Outra Pessoa <o@o>",                  # outro co-autor
+    f"Ajuste\n\nPasso: 1\n\n{COAUTOR}\nCo-Authored-By: Claude <noreply@anthropic.com>",  # dois
+    f"Ajuste\n\nPasso: 1\n\n{COAUTOR}\nClaude-Session: https://exemplo",          # link de sessão
+])
+def test_co_autoria_e_so_do_autor(repo, msg):
+    assert commit(repo, "app/servico.py", msg) != 0
 
 
 # ---- sincronia no início da sessão (R0 automático)

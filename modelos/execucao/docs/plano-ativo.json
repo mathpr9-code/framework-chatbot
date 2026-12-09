@@ -32,7 +32,7 @@
       ],
       "criterio": "pytest verde; todo estado dos casos passa no verificador sem correção",
       "evidencia": "saída do pytest e lista das verificações por caso",
-      "estado": "em_execucao",
+      "estado": "planejado",
       "aprovado_em": "2026-12-04"
     },
     {
@@ -41,7 +41,7 @@
       "arquivos_permitidos": [],
       "criterio": "a definir pelo responsável antes de ativar o passo",
       "evidencia": "a definir",
-      "estado": "pendente"
+      "estado": "planejado"
     }
   ],
   "mudancas": [

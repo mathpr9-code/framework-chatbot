@@ -3,7 +3,9 @@
 
     pre-commit : a verificação do plano verde e só arquivos do passo ativo (mais os protegidos, que só o
                  responsável edita) no commit
-    commit-msg : a mensagem cita o passo ativo ("Passo: <id>")
+    commit-msg : a mensagem cita o passo ativo ("Passo: <id>") e a co-autoria é do próprio autor: uma linha
+                 "Co-Authored-By: <autor> <email do autor>", nenhuma outra, sem link de sessão nem assinatura de
+                 ferramenta (regra de commits do framework, 09/12/2026)
 
 Sozinho, o hook do Git se contorna com --no-verify: por isso a T2 barra --no-verify e a T5 (CI) repete a conferência.
 """
@@ -27,7 +29,8 @@ def comando_da_verificacao(cmd: str) -> list[str]:
     return partes
 
 R = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
-PROTEGIDOS = ["docs/plano-ativo.json", "CLAUDE.md", ".claude/**", ".githooks/**", ".github/workflows/**"]
+PROTEGIDOS = ["docs/plano-ativo.json", "CLAUDE.md", "AGENTS.md", "docs/plans/**", ".claude/**", ".githooks/**",
+              ".github/workflows/**"]
 
 
 def falha(motivo: str) -> None:
@@ -52,7 +55,8 @@ def pre_commit() -> None:
     p, ativo = plano()
     nomes = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRD"],
                            cwd=R, capture_output=True, text=True).stdout.split()
-    fora = [n for n in nomes if not casa(n, ativo["arquivos_permitidos"]) and not casa(n, PROTEGIDOS)]
+    livres = ativo["arquivos_permitidos"] + p.get("sempre_editaveis", [])
+    fora = [n for n in nomes if not casa(n, livres) and not casa(n, PROTEGIDOS)]
     if fora:
         falha(f"arquivos fora do passo {ativo['id']}: {', '.join(fora)}")
     cmd = p.get("verificacao")
@@ -65,6 +69,23 @@ def commit_msg(arquivo: str) -> None:
     msg = Path(arquivo).read_text(encoding="utf-8")
     if not re.search(rf"^Passo:\s*{re.escape(str(ativo['id']))}\s*$", msg, re.M):
         falha(f"a mensagem precisa da linha 'Passo: {ativo['id']}' (passo ativo)")
+    autor = identidade()
+    coautores = re.findall(r"^Co-Authored-By:\s*(.+?)\s*$", msg, re.M | re.I)
+    if coautores != [autor]:
+        falha(f"a co-autoria é do próprio autor: uma linha só, 'Co-Authored-By: {autor}' "
+              f"(encontrado: {coautores or 'nenhuma'})")
+    for marca in ("Claude-Session:", "Generated with", "noreply@anthropic.com"):
+        if marca.lower() in msg.lower():
+            falha(f"a mensagem não leva link de sessão nem assinatura de ferramenta ('{marca}')")
+
+
+def identidade() -> str:
+    """Nome e e-mail do autor do commit: as variáveis do Git, se definidas, senão o git config."""
+    def cfg(chave: str) -> str:
+        return subprocess.run(["git", "config", chave], cwd=R, capture_output=True, text=True).stdout.strip()
+    nome = os.environ.get("GIT_AUTHOR_NAME") or cfg("user.name")
+    email = os.environ.get("GIT_AUTHOR_EMAIL") or cfg("user.email")
+    return f"{nome} <{email}>"
 
 
 if __name__ == "__main__":
