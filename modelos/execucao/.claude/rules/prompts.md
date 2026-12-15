@@ -17,4 +17,6 @@ paths:
   transferência, setor, confiança ou julgamento.
 - O narrador recebe orientação, nunca frase pronta. Exemplos são de empresas fictícias e de segmentos diferentes:
   ensinam o caminho, não a frase.
+- Toda fala segue o piso de hospitalidade (seção 11.3): leia a skill `.claude/skills/hospitalidade-conversacional/`
+  antes de escrever ou revisar o prompt, os exemplos do narrador, boas-vindas ou encerramento.
 - Erro de leitura se corrige no verificador ou na máquina, não acrescentando regra ao prompt.

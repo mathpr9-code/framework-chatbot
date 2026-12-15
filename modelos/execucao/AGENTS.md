@@ -35,7 +35,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 8. Modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um reserva testada do outro; esforço fixo por
    chamada; nada de temperatura nem prefill; material da página de Skills antes de prompt ou parâmetro (seção 4.2).
 9. Medir antes de escolher: critério escrito antes, rodada guardada, escolha em ADR (seção 4.4).
-10. Tom fixo e conversas de referência, provados por medição e leitura humana (seções 11.1 e 11.2).
+10. Tom fixo, piso de hospitalidade e conversas de referência, provados por medição e leitura humana (seções 11.1
+    a 11.3; skill `.claude/skills/hospitalidade-conversacional/`).
 11. Todo erro vira caso da suíte antes da correção; nada sai com a suíte vermelha.
 12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
 13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
@@ -87,5 +88,6 @@ git config core.hooksPath .githooks                # uma vez por clone: liga a t
 | ADR: escolha de peça com medição | `docs/architecture/decisions/` |
 | Limiares das três faixas por campo | `config/faixas.yaml` |
 | Material dos modelos (Haiku 5.5, Gemini 3.5 Flash-Lite) | página de Skills: https://app.notion.com/p/3ec175aaff5280bcb3bcfe6a1bc2a82a |
+| Piso de hospitalidade: como toda fala ouve, responde, lê o momento e fecha | `.claude/skills/hospitalidade-conversacional/` |
 | Regras que valem só para uma parte do código | `.claude/rules/` |
 | As travas e o que cada uma bloqueia | `.claude/hooks/trava.py` |
