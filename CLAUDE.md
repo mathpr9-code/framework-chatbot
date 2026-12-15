@@ -10,7 +10,7 @@ Repositório público e **versão oficial** do Framework Chatbot (porte P). A im
 - Toda mudança do framework é registrada também no Notion (página de consulta), com data.
 - Mensagens de commit em português, dizendo o que mudou.
 
-## Etapas do framework como regras (v2.11, 09/12/2026)
+## Etapas do framework como regras (v2.12, 15/12/2026)
 
 Quem usa este framework para implantar um chatbot segue estas regras, na ordem, sem pular nenhuma:
 
@@ -22,6 +22,7 @@ Quem usa este framework para implantar um chatbot segue estas regras, na ordem, 
 5. Controle do turno (5.1, 8 a 8.2): carregar contexto → regra em código → busca → extrator (só traduz) → verificador em código → tabelas de transições e de respostas.
 6. **O payload do narrador é orientação da máquina, nunca frase** (7.1); variáveis chegam resolvidas.
 7. Tom fixo (11.1) e **conversas de referência com evals E1 a E4** (11.2): o tom do cliente vem de conversas reais anonimizadas, como comportamento, e é provado por medição e leitura humana cega.
+   - **Piso de hospitalidade** (11.3): toda conversa escuta, responde primeiro, varia a fala, deixa a porta aberta de leve e lê o momento do cliente; abertura com convite de descoberta, "você" formal sem "te", emoji só se liberado; portões G1 a G5 e regras R-F1 a R-F10 em código, rubrica de doze critérios; skill `hospitalidade-conversacional` em `modelos/execucao/`.
 8. Etapa 0 completa (12), com o passo 0.6b de medição e o gate, antes de qualquer coisa ir para produção.
 9. **Execução pelo agente de código** (15): instruções em três camadas (15.1: `AGENTS.md` como fonte única, `CLAUDE.md` com `@AGENTS.md`, juntos até 200 linhas; regras por caminho em `.claude/rules/`; planos, decisões, histórico e pendências em `docs/`), plano em `docs/plano-ativo.json` e as travas T1 a T5 de `modelos/execucao/`, com cada bloqueio provado, antes do primeiro passo de código. Decisões de julgamento por sinais em três faixas (3.3).
    - **Stack padrão** (15.8): Python, `pytest` obrigatório, Bandit na segurança do código, `requirements.txt` com versão fixa, `CLAUDE.md` e `.claude/` (settings e hooks) na raiz, conferidos por `tests/test_arquitetura.py`.

@@ -34,7 +34,7 @@
 
 **Em português.** Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável. É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo. O texto completo do framework, abaixo e no [`FRAMEWORK.md`](FRAMEWORK.md), está em português.
 
-Framework v2.11 · 09/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
+Framework v2.12 · 15/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
 
 ---
 
@@ -109,7 +109,7 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 **Medir antes de escolher.** Nenhum modelo, prompt ou peça da busca entra em produção sem uma rodada de teste no nosso caso, com o critério escrito antes de rodar e o resultado guardado: o teste de conversa (turno a turno, com os modelos reais) escolhe extrator e narrador; a medição da busca (centenas de perguntas-ouro escritas como o cliente escreve, com erro perigoso limitado a 1%) escolhe embedding e reranker. O teste mostra as opções lado a lado; quem decide é o arquiteto, olhando qualidade, custo e budget ([`FRAMEWORK.md`, seção 4.4](FRAMEWORK.md)).
 
-**Tom aprendido das conversas reais, sem fine-tuning.** De 10 a 30 conversas do atendimento humano, anonimizadas, saem o padrão de tom (como comportamento, nunca como frase), as perguntas reais do público e o vocabulário do negócio. Quatro evals provam o resultado: decisão, busca, tom pela régua e uma leitura humana cega em que pessoas do cliente não sabem qual fala é da IA ([`FRAMEWORK.md`, seção 11.2](FRAMEWORK.md)).
+**Tom aprendido das conversas reais, sem fine-tuning.** De 10 a 30 conversas do atendimento humano, anonimizadas, saem o padrão de tom (como comportamento, nunca como frase), as perguntas reais do público e o vocabulário do negócio. Quatro evals provam o resultado: decisão, busca, tom pela régua e uma leitura humana cega em que pessoas do cliente não sabem qual fala é da IA ([`FRAMEWORK.md`, seção 11.2](FRAMEWORK.md)). Por baixo do tom de cada cliente há um **piso de hospitalidade** igual para todos: responder primeiro, não perguntar de novo o que o cliente já disse, variar a fala, ler o momento (pressa, irritação, dúvida) e fechar com a porta aberta, conferido em código por portões e regras de forma ([`FRAMEWORK.md`, seção 11.3](FRAMEWORK.md)).
 
 **Controle do turno: o modelo só traduz.** A pergunta aberta fica no estado; respostas curtas e dados ("sim", "a segunda", CPF, data) são resolvidos por regra antes de qualquer LLM; o extrator devolve eventos com o trecho literal da fala, aceitos só se forem uma transição permitida; a resposta sai de uma tabela de respostas (sem entrada, o chatbot diz que não sabe e transfere), e nada é enviado se o cliente mandou mensagem nova ou um humano assumiu ([`FRAMEWORK.md`, seção 5.1](FRAMEWORK.md)).
 
@@ -216,7 +216,7 @@ Modelos prontos e testados (56 provas) em [`modelos/execucao/`](modelos/execucao
 ## 8. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.11)
+FRAMEWORK.md              o framework completo (v2.12)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)
