@@ -33,4 +33,9 @@
   da tela, os quadros (v1.9), o anexo 4.4.1, o Notion e a página "Reorganizar as instruções de um projeto de chatbot".
   O plano é `docs/plans/2026-12-28-gerenciamento-da-conversa.md`. Os projetos já abertos (como o `mp-chatbot-service`)
   recebem as seções como pendências. A migração do núcleo deles só acontece depois do replay.
-- **Pontos do porte P a decidir antes do texto:** listados no plano, seção "Portão 0".
+- **Pontos do porte P, decididos em 28/12/2026:**
+  - a resposta da base é escolhida pelo Investigar, em código;
+  - o apontador (A6) é uma terceira chamada, só quando sobra trecho;
+  - os termos de cada assunto ficam em `### ASSUNTOS`, com o passo a passo do implantador (seção 4.1.1);
+  - as guardas de transição se chamam T0 a T8;
+  - Langfuse Cloud vira o obrigatório O18.

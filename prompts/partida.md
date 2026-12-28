@@ -29,7 +29,7 @@ Regras de trabalho:
    PROMPT e nas mensagens.
 8. Teste de mesa (seção 12.6) antes do gate; cada conversa vira caso em tests/casos/.
 9. Ao fim de cada sessão, registre onde parou em clientes/<slug>/gate-0.md.
-10. Os obrigatórios O1 a O17 (seção 3.1) não se negociam por cliente. Se o cliente pedir
+10. Os obrigatórios O1 a O18 (seção 3.1) não se negociam por cliente. Se o cliente pedir
     algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
     pare e me diga.
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
@@ -49,4 +49,10 @@ Regras de trabalho:
     docs/plano-ativo.json e as travas T1 a T5 de modelos/execucao/, e prove cada bloqueio
     (python -m pytest -q tests/test_travas.py). Trabalhe só no passo ativo; o estado de cada passo
     só eu mudo.
+17. A conversa é gerenciada por assuntos (seções 8 a 8.8): o extrator só devolve trechos com ato,
+    sem ver o estado; o código liga cada trecho (A1 a A5) e o que sobra é marca não conferida, que
+    nunca fecha, transfere nem coleta. Escreva os termos de cada assunto pela seção 4.1.1, a partir
+    das conversas reais; toda pergunta da fala sai do catálogo (8.5) e vira expectativa antes do envio.
+18. Langfuse Cloud desde o primeiro turno de teste (O18, seção 8.7): sessão, trace, observações por
+    etapa, agente_id e os oito scores; prompts por rótulo production com reserva no repositório.
 ```

@@ -8,8 +8,15 @@ paths:
 
 # Máquina de estados, verificadores e faixas
 
-- A posição só muda por evento aceito na tabela de transições; evento fora dela é recusado e registrado. Nenhum modelo
-  escreve posição, resposta, setor ou transferência.
+- O estado é por assunto (assunto ativo, assuntos com situação, pontas e fatos ditos, expectativa, versão). Só muda por
+  efeito de expectativa com ligação conferida ou por guarda T0 a T8 satisfeita; a posição do assunto ativo só muda por
+  evento aceito na tabela de transições. Nenhum modelo escreve estado, resposta, setor ou transferência.
+- Ligar (A1 a A5) roda em código antes do apontador; o apontamento fora da lista fechada vira nenhum (F4b). Marca não
+  conferida nunca satisfaz fechar (T3), coletar (T4) nem transferir (T6).
+- O Investigar escolhe a entrada da busca pela nota, pelo código exato e pelo atributo pedido; sem entrada clara,
+  `a_esclarecer` ou lacuna de cobertura. Pergunta só do catálogo, gravada como expectativa antes do envio.
+- Registro do turno só de acréscimo, com tradução, ligações, árvore, guarda e agenda antes e depois; versão do estado
+  diferente da lida no início não grava nem envia (F5). Replay sem modelo reproduz a decisão.
 - A máquina só recebe a leitura verificada. Verificador do contexto, do extrator e do narrador são camadas próprias;
   a máquina confere de novo as próprias pré-condições.
 - Campo que muda o caminho do atendimento decide por sinal independente do extrator, em três faixas. Limiares só em

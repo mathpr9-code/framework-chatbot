@@ -34,7 +34,7 @@
 
 **Em português.** Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável. É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo. O texto completo do framework, abaixo e no [`FRAMEWORK.md`](FRAMEWORK.md), está em português.
 
-Framework v2.12 · 15/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
+Framework v2.13 · 28/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
 
 ---
 
@@ -111,6 +111,8 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 **Tom aprendido das conversas reais, sem fine-tuning.** De 10 a 30 conversas do atendimento humano, anonimizadas, saem o padrão de tom (como comportamento, nunca como frase), as perguntas reais do público e o vocabulário do negócio. Quatro evals provam o resultado: decisão, busca, tom pela régua e uma leitura humana cega em que pessoas do cliente não sabem qual fala é da IA ([`FRAMEWORK.md`, seção 11.2](FRAMEWORK.md)). Por baixo do tom de cada cliente há um **piso de hospitalidade** igual para todos: responder primeiro, não perguntar de novo o que o cliente já disse, variar a fala, ler o momento (pressa, irritação, dúvida) e fechar com a porta aberta, conferido em código por portões e regras de forma ([`FRAMEWORK.md`, seção 11.3](FRAMEWORK.md)).
 
+**A conversa é gerenciada por assuntos.** Cada pedido do cliente vira um assunto, com situação e pontas; um fica ativo por vez e os outros esperam, sem se perder. O modelo só recorta a mensagem em trechos; quem liga cada trecho a um assunto é o código, pelas palavras que o implantador escreveu para cada assunto. O que o código não liga o modelo aponta numa lista fechada, e esse palpite nunca fecha, transfere nem coleta sozinho. Toda pergunta que o chatbot faz vem de um catálogo e fica gravada como expectativa, para que um "ok" depois de "posso ajudar em algo mais?" e um "ok" depois de "posso transferir você?" tenham cada um o seu efeito. Todo turno vai para o Langfuse Cloud ([`FRAMEWORK.md`, seções 4.1.1 e 8 a 8.8](FRAMEWORK.md)).
+
 **Controle do turno: o modelo só traduz.** A pergunta aberta fica no estado; respostas curtas e dados ("sim", "a segunda", CPF, data) são resolvidos por regra antes de qualquer LLM; o extrator devolve eventos com o trecho literal da fala, aceitos só se forem uma transição permitida; a resposta sai de uma tabela de respostas (sem entrada, o chatbot diz que não sabe e transfere), e nada é enviado se o cliente mandou mensagem nova ou um humano assumiu ([`FRAMEWORK.md`, seção 5.1](FRAMEWORK.md)).
 
 **Cada cliente tem a sua arquitetura, montada no quadro na Etapa 0.** A máquina e o fluxo são os mesmos; o que muda são decisões tiradas das informações do cliente: conexão (API oficial, com janela de 24 h, ou espelhamento, sem janela), mensagem de fora do horário, expiração da conversa, mídia, setor regulado, guarda dos dados e modelos ([`FRAMEWORK.md`, seção 4.3](FRAMEWORK.md)).
@@ -152,6 +154,7 @@ Dezessete regras que valem para todo chatbot, sem configuração para desligar. 
 | O15 | Métricas por turno para a revisão mensal | Operação |
 | O16 | A posição só muda por evento aceito na tabela de transições; a resposta só sai da tabela de respostas | Controle do turno |
 | O17 | Toda LLM tem verificador em código na entrada e na saída; o extrator só traduz, sem julgar nem decidir | OWASP LLM 2025 (LLM05, LLM06, LLM09) |
+| O18 | Langfuse Cloud em todo turno: sessão por conversa, trace por turno, observação por etapa, oito scores gravados pelo código, prompts por rótulo | Sem ele não dá para abrir a conversa, comparar versões nem medir a tradução e a ligação |
 
 ## 5. Etapa 0: como um chatbot novo nasce
 
@@ -168,7 +171,7 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 | 0.6b Medição | Cada escolha passa pela rodada com os casos e as perguntas do cliente, critério escrito antes | `medicoes/<data>/` |
 | 0.7 Fluxo | Fluxo padrão conferido; parâmetros de cada bloco | `parametros.md` |
 | 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente, anotadas turno a turno; evals E1 a E4 | Casos de teste verdes, leitura cega aprovada |
-| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O17 | `gate-0.md` assinado |
+| 0.9 Gate | Checklist, incluindo os obrigatórios O1–O18 | `gate-0.md` assinado |
 
 ## 6. Como usar este repositório
 
@@ -216,7 +219,7 @@ Modelos prontos e testados (56 provas) em [`modelos/execucao/`](modelos/execucao
 ## 8. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.12)
+FRAMEWORK.md              o framework completo (v2.13)
 prompts/
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)

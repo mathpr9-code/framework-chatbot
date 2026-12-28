@@ -24,12 +24,16 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 ## Regras do framework — uma por etapa
 
 0. Etapa 0 antes de configuração: escolha Chatbot × IA, descoberta, teste de mesa e gate assinado (seção 12).
-1. Obrigatórios O1 a O17 valem para todo cliente; mudar um bloco não pode quebrar nenhum (seção 3.1).
+1. Obrigatórios O1 a O18 valem para todo cliente; mudar um bloco não pode quebrar nenhum (seção 3.1).
 2. O LLM traduz; o código verifica, decide e executa. Toda LLM tem verificador na entrada e na saída (seção 3.2).
-3. O extrator só traduz: atos do catálogo com trecho literal da mensagem atual; sem histórico, sem julgamento, sem
-   posição, resposta, setor ou transferência (seções 3.2 e 5.1).
-4. A posição é do código: só muda por evento aceito na tabela de transições (seções 8 a 8.2).
-5. A resposta vem da tabela de respostas e da busca; sem entrada, "não tenho essa informação" e transfere (10, 10.1).
+3. O extrator só traduz: sem ver o estado, devolve trechos literais da mensagem atual com ato e menções; nenhum campo
+   de assunto, posição, resposta, setor ou transferência. Ligar é do código (A1 a A5, F4b); o apontador só escolhe na
+   lista fechada, e isso é marca não conferida (seções 3.2, 8.3).
+4. O estado é do código, por assunto: situação, pontas e expectativa só mudam por ligação conferida ou guarda T0 a T8
+   satisfeita; marca não conferida nunca fecha, transfere nem coleta. Toda pergunta sai do catálogo e é gravada como
+   expectativa antes do envio (seções 8 a 8.6).
+5. Escopo, termos, dados e respostas vêm do pacote do cliente; o Investigar escolhe a entrada da busca em código; sem
+   assunto ou sem dado, lacuna de cobertura: alerta, aviso honesto e equipe (seções 4.1.1, 8.4, 10, 10.1).
 6. Decisão por sinais em três faixas, limiares em `config/faixas.yaml`; a confiança do modelo nunca decide (3.3).
 7. O narrador recebe orientação, nunca frase; variáveis chegam resolvidas; verificador antes de enviar (seção 7.1).
 8. Modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um reserva testada do outro; esforço fixo por
@@ -37,7 +41,9 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 9. Medir antes de escolher: critério escrito antes, rodada guardada, escolha em ADR (seção 4.4).
 10. Tom fixo, piso de hospitalidade e conversas de referência, provados por medição e leitura humana (seções 11.1
     a 11.3; skill `.claude/skills/hospitalidade-conversacional/`).
-11. Todo erro vira caso da suíte antes da correção; nada sai com a suíte vermelha.
+11. Todo erro vira caso da suíte antes da correção; nada sai com a suíte vermelha. Langfuse Cloud em todo turno
+    (sessão, trace, observações, `agente_id`, oito scores, prompts por rótulo); replay das conversas registradas antes
+    de mudança em produção (O18, seção 8.7, anexo 4.4.1).
 12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
 13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
     verdes; publicação só no estado `autorizado` (seção 15).

@@ -1,6 +1,6 @@
 # Gerenciamento da conversa e Langfuse Cloud no Framework Chatbot (2.13)
 
-Estado: **planejado, aguardando aprovação**. A decisão está em `docs/decisoes/2026-12-28-gerenciamento-da-conversa.md`.
+Estado: **C1 a C6 feitos em 28/12/2026; C7 (Notion e página de reorganizar) em seguida**. A decisão está em `docs/decisoes/2026-12-28-gerenciamento-da-conversa.md`.
 O ponto de partida é o commit `c33867f`. A fonte é o MP-AI no `main` (`9c9a567`).
 
 O texto-fonte é `mp-chatbot-service/docs/framework-chatbot.md`. Ele é publicado aqui com `scripts/publicar_framework.py`,
@@ -26,7 +26,7 @@ e cada passo leva um commit nos dois repositórios no mesmo dia.
    ponta fica `a_esclarecer` ou vira lacuna de cobertura.
 2. O A6 entra como terceira chamada condicional, só quando sobra trecho sem âncora. O extrator continua sem ver o
    estado.
-3. Em aberto: onde ficam os termos de cada assunto.
+3. Os termos ficam na linha do assunto (`| termos: …` em `### ASSUNTOS`), escritos pelo implantador e conferidos no gate. O framework traz o passo a passo na seção 4.1.1, a pedido do Matheus: "precisamos alinhar isso no documento também para o implantador ter essa ideia e detalhar bem como ele deve fazer". O catálogo de perguntas e as formas conferidas são fixos no framework (8.5).
 4. As guardas de transição se chamam T0 a T8 no porte P. G1 a G5 continuam sendo os portões de hospitalidade.
 
 ## Passos

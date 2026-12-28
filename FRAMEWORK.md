@@ -1,10 +1,10 @@
 # Framework Chatbot (porte P) — MP AI Platform
 
-Versão 2.11 — 09/12/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
+Versão 2.13 — 28/12/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
 
 O chatbot é o **porte P** do Framework de Arquitetura Conversacional (v3): um chatbot "esperto", não uma IA. Usa as mesmas seis etapas do turno e os mesmos princípios, mas só as peças que cabem num atendimento de cliente pequeno. A seção 2 diz, peça por peça, o que vem do framework de IA e o que não vem. A seção 12 é a **Etapa 0**, obrigatória para todo chatbot novo.
 
-Novidades da 2.12 (15/12/2026, alinhada ao framework de IA de 15/12): **hospitalidade conversacional** (seção 11.3): piso de dez comportamentos em toda conversa (destaque para deixar a porta aberta, de leve), abertura com convite de descoberta no lugar do "como posso ajudar?" fixo, tratamento "você" formal sem "te", emoji desligado por padrão, forma no WhatsApp, leitura do momento com o que o porte P já extrai, gold set elevado, rubrica de doze critérios com portões G1 a G5 e regras de forma R-F1 a R-F10 em código, e os pontos em aberto do porte P; o que o serviço implementa para cada item (configuração, orientação, prompt e verificador do narrador, régua, casos); quadro da arquitetura com o piso na coluna Esclarecer; skill `hospitalidade-conversacional` no modelo de execução. Novidades da 2.11 (09/12/2026, alinhada ao framework de IA de 09/12): **commits** com autor e co-autor no nome do dono do repositório, conferidos pela trava do Git (seção 15.4); **estados do plano** iguais aos do framework de IA (`planejado`, `implementado`, `validado`, `autorizado`, seção 15.2); o **procedimento completo de medição** no anexo da seção 4.4; **dois modelos de texto**, Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um como reserva testada do outro (seção 4.2); **temperatura e prefill fora de todo papel**, estabilidade pelo esforço fixo por chamada e medida em cinco passagens (seção 3.2); **material da página de Skills como consulta obrigatória** antes de prompt, chamada, schema ou parâmetro (seção 4.2); **saída codificada para o destino** e **confiança declarada pelo modelo nunca decide** (seção 3.2); limiares das faixas em `config/faixas.yaml` (seção 3.3); **etapas do turno numeradas de 1 a 6**, como no framework de IA (1 Entrada, 2 Interpretar, 3 Investigar, 4 Resolver, 5 Esclarecer, 6 Transferir e fechar; seção 5 e quadro); instruções do agente de código no mesmo formato do framework de IA: `docs/plans/` com `handoff.md`, ADR em `docs/architecture/decisions/`, regras do framework uma por etapa no `AGENTS.md` e regra da máquina por caminho (seção 15.1). Novidades da 2.10: **decisão por sinais em três faixas** (seção 3.3): a mesma leitura e os mesmos sinais dão sempre a mesma decisão; e **execução pelo agente de código** (seção 15): depuração da máquina e dos testes no VS Code (15.7); stack e estrutura padrão do repositório, com `pytest`, `requirements.txt`, `CLAUDE.md` e `.claude/` (15.8); organização das instruções em três camadas: AGENTS.md como fonte única, CLAUDE.md que o importa, regras por caminho, planos e decisões em `docs/` (15.1); CLAUDE.md no padrão da Anthropic, plano ativo em arquivo e travas (hooks, Git, testes e CI) que bloqueiam o que foge do plano, com modelos prontos em `modelos/execucao/`. Novidades da 2.9: **solicitações da mensagem** (seções 5.1, 7.1, 8, 8.1 e 9): o chatbot não tem integração com nada e só sabe o que está no campo de prompt; cada pergunta ou pedido da mensagem é investigado sozinho no `### SOBRE A EMPRESA` e recebe um desfecho (respondida, sem resposta, fora do negócio, assunto); responde o que sabe, avisa o que não sabe e, quando há mais de uma solicitação e alguma sem resposta, pergunta "posso transferir você?" antes de transferir; tudo fica no estado da máquina; **pessoa nomeada** (`### USUARIOS`): o cliente pede um atendente pelo nome e a transferência leva o usuário; pergunta fora do negócio é sempre recusa curta, sem transferir (O3, 12.4 e 13 alinhados à 8.1); casos CB-001 a CB-008, com numeração própria do chatbot. Novidades da 2.8: **o LLM traduz; o código verifica, decide e executa** (seção 3.2): cada LLM tem um papel só e verificador em código na entrada e na saída; o extrator traduz a língua do cliente em rótulos do catálogo com trecho literal, **sem julgar nem decidir** (sai o "sentimento"; entra o ato "reclamou", com o trecho), e recebe só a mensagem atual, a última fala da IA e a pergunta aberta; obrigatório O17; três verificadores separados da máquina (contexto, extrator e narrador), com o do extrator lendo a mensagem inteira por conta própria (código + embedding), e a máquina conferindo de novo; princípio 9, "causa, não remendo"; fundamentação com as fontes conferidas. Novidades da 2.7: **o payload do narrador é orientação da máquina, não frase** (seção 7.1); **medir antes de escolher** como etapa obrigatória (seção 4.4 e passo 0.6b); **conversas de referência e evals** (seção 11.2): como o modelo aprende o tom sem fine-tuning e como se prova. Novidades da 2.6: **busca híbrida nas informações do negócio (RAG)** em todo chatbot (seção 10.1): busca por palavra, por significado e por número ou código, reranker e extrator escolhendo só entre os candidatos; formato do catálogo e faixas de tamanho das informações (seção 10); escolha dos modelos da busca por medição. Novidades da 2.5: **máquina de estados da conversa** (seções 8, 8.1 e 8.2): posições fechadas, tabela de transições fixa, schema por posição, regras sem LLM; tabela de respostas com formato (seção 10); Etapa 0, teste de mesa e gate conferindo a máquina; casos TUR-001 a TUR-008; obrigatório O16. Novidades da 2.4: **controle do turno** (seção 5.1): pergunta aberta, caminho por regra antes do extrator, eventos com trecho literal, transições permitidas, tabela de respostas e guarda de envio. Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
+Novidades da 2.13 (28/12/2026, alinhada ao framework de IA de 28/12): **a conversa é gerenciada por assuntos** (seções 8 a 8.8): cada pedido do cliente é um assunto, com situação, pontas e fatos ditos, e a conversa guarda o assunto ativo, a última fala e a expectativa aberta; **o Interpretar tem dois passos**: o extrator traduz em trechos literais com ato, sem ver o estado, e o código liga cada trecho (regras A1 a A5, fronteira F4b); o que sobra o modelo aponta numa lista fechada, numa terceira chamada só quando precisa, e o apontamento é **marca não conferida**, que nunca fecha, transfere nem executa; **termos por assunto** escritos pelo implantador em `### ASSUNTOS`, com o passo a passo (seção 4.1.1); **a resposta da base é escolhida pelo Investigar, em código**, sobre a busca; **árvore por assunto** e **lacuna de cobertura**; **catálogo de perguntas** e formas conferidas, com a expectativa gravada antes do envio; **guardas T0 a T8** nas transições (transferência só com aceite conferido ou pedido explícito); **registro do turno só de acréscimo**; **Langfuse Cloud obrigatório** (O18, seção 8.7); medição da tradução e replay das conversas registradas (anexo 4.4.1); casos CB-010 a CB-016. Novidades da 2.12 (15/12/2026, alinhada ao framework de IA de 15/12): **hospitalidade conversacional** (seção 11.3): piso de dez comportamentos em toda conversa (destaque para deixar a porta aberta, de leve), abertura com convite de descoberta no lugar do "como posso ajudar?" fixo, tratamento "você" formal sem "te", emoji desligado por padrão, forma no WhatsApp, leitura do momento com o que o porte P já extrai, gold set elevado, rubrica de doze critérios com portões G1 a G5 e regras de forma R-F1 a R-F10 em código, e os pontos em aberto do porte P; o que o serviço implementa para cada item (configuração, orientação, prompt e verificador do narrador, régua, casos); quadro da arquitetura com o piso na coluna Esclarecer; skill `hospitalidade-conversacional` no modelo de execução. Novidades da 2.11 (09/12/2026, alinhada ao framework de IA de 09/12): **commits** com autor e co-autor no nome do dono do repositório, conferidos pela trava do Git (seção 15.4); **estados do plano** iguais aos do framework de IA (`planejado`, `implementado`, `validado`, `autorizado`, seção 15.2); o **procedimento completo de medição** no anexo da seção 4.4; **dois modelos de texto**, Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um como reserva testada do outro (seção 4.2); **temperatura e prefill fora de todo papel**, estabilidade pelo esforço fixo por chamada e medida em cinco passagens (seção 3.2); **material da página de Skills como consulta obrigatória** antes de prompt, chamada, schema ou parâmetro (seção 4.2); **saída codificada para o destino** e **confiança declarada pelo modelo nunca decide** (seção 3.2); limiares das faixas em `config/faixas.yaml` (seção 3.3); **etapas do turno numeradas de 1 a 6**, como no framework de IA (1 Entrada, 2 Interpretar, 3 Investigar, 4 Resolver, 5 Esclarecer, 6 Transferir e fechar; seção 5 e quadro); instruções do agente de código no mesmo formato do framework de IA: `docs/plans/` com `handoff.md`, ADR em `docs/architecture/decisions/`, regras do framework uma por etapa no `AGENTS.md` e regra da máquina por caminho (seção 15.1). Novidades da 2.10: **decisão por sinais em três faixas** (seção 3.3): a mesma leitura e os mesmos sinais dão sempre a mesma decisão; e **execução pelo agente de código** (seção 15): depuração da máquina e dos testes no VS Code (15.7); stack e estrutura padrão do repositório, com `pytest`, `requirements.txt`, `CLAUDE.md` e `.claude/` (15.8); organização das instruções em três camadas: AGENTS.md como fonte única, CLAUDE.md que o importa, regras por caminho, planos e decisões em `docs/` (15.1); CLAUDE.md no padrão da Anthropic, plano ativo em arquivo e travas (hooks, Git, testes e CI) que bloqueiam o que foge do plano, com modelos prontos em `modelos/execucao/`. Novidades da 2.9: **solicitações da mensagem** (seções 5.1, 7.1, 8, 8.1 e 9): o chatbot não tem integração com nada e só sabe o que está no campo de prompt; cada pergunta ou pedido da mensagem é investigado sozinho no `### SOBRE A EMPRESA` e recebe um desfecho (respondida, sem resposta, fora do negócio, assunto); responde o que sabe, avisa o que não sabe e, quando há mais de uma solicitação e alguma sem resposta, pergunta "posso transferir você?" antes de transferir; tudo fica no estado da máquina; **pessoa nomeada** (`### USUARIOS`): o cliente pede um atendente pelo nome e a transferência leva o usuário; pergunta fora do negócio é sempre recusa curta, sem transferir (O3, 12.4 e 13 alinhados à 8.1); casos CB-001 a CB-008, com numeração própria do chatbot. Novidades da 2.8: **o LLM traduz; o código verifica, decide e executa** (seção 3.2): cada LLM tem um papel só e verificador em código na entrada e na saída; o extrator traduz a língua do cliente em rótulos do catálogo com trecho literal, **sem julgar nem decidir** (sai o "sentimento"; entra o ato "reclamou", com o trecho), e recebe só a mensagem atual, a última fala da IA e a pergunta aberta; obrigatório O17; três verificadores separados da máquina (contexto, extrator e narrador), com o do extrator lendo a mensagem inteira por conta própria (código + embedding), e a máquina conferindo de novo; princípio 9, "causa, não remendo"; fundamentação com as fontes conferidas. Novidades da 2.7: **o payload do narrador é orientação da máquina, não frase** (seção 7.1); **medir antes de escolher** como etapa obrigatória (seção 4.4 e passo 0.6b); **conversas de referência e evals** (seção 11.2): como o modelo aprende o tom sem fine-tuning e como se prova. Novidades da 2.6: **busca híbrida nas informações do negócio (RAG)** em todo chatbot (seção 10.1): busca por palavra, por significado e por número ou código, reranker e extrator escolhendo só entre os candidatos; formato do catálogo e faixas de tamanho das informações (seção 10); escolha dos modelos da busca por medição. Novidades da 2.5: **máquina de estados da conversa** (seções 8, 8.1 e 8.2): posições fechadas, tabela de transições fixa, schema por posição, regras sem LLM; tabela de respostas com formato (seção 10); Etapa 0, teste de mesa e gate conferindo a máquina; casos TUR-001 a TUR-008; obrigatório O16. Novidades da 2.4: **controle do turno** (seção 5.1): pergunta aberta, caminho por regra antes do extrator, eventos com trecho literal, transições permitidas, tabela de respostas e guarda de envio. Novidades da 2.3: **decisões do cliente** (seção 4.3): conexão do WhatsApp, janela, fora do horário, expiração do estado, mídia e modelos saem das informações do cliente, no quadro da Etapa 0; nada de 24 h fixo. Novidades da 2.2: **nenhum modelo fixo** — cada papel com LLM escolhe o modelo de um catálogo, por cliente, na Etapa 0 (seção 4.2). Novidades da 2.1: **obrigatórios de todo chatbot** (seção 3.1), ligados a bloco, teste e gate. Novidades da 2.0: escolha Chatbot × IA (seção 2), Entrada padrão (seção 6), core e persona (seção 11), Etapa 0 completa com quadro Excalidraw, desenho do fluxo com post-its e README por bloco, prompt de partida e prompt de descoberta (seção 12).
 
 ---
 
@@ -16,7 +16,7 @@ Novidades da 2.12 (15/12/2026, alinhada ao framework de IA de 15/12): **hospital
 4. Toda decisão fica em arquivo: no repositório do serviço e neste repositório. Conversa de chat não conta como registro.
 5. O que não estiver no material do cliente é pendência, não suposição.
 7. **A construção segue a seção 15**: antes do primeiro passo de código, o projeto recebe o CLAUDE.md curto, o `docs/plano-ativo.json` e as travas T1 a T5, com cada bloqueio provado. Regra escrita orienta; trava bloqueia.
-6. Os **obrigatórios** O1 a O17 (seção 3.1) valem para todo chatbot, em todo cliente. Nenhum se desliga por configuração; o que varia por cliente (conexão, setor regulado, retenção) é registrado na Etapa 0.
+6. Os **obrigatórios** O1 a O18 (seção 3.1) valem para todo chatbot, em todo cliente. Nenhum se desliga por configuração; o que varia por cliente (conexão, setor regulado, retenção) é registrado na Etapa 0.
 
 ### Prompt de partida (cole no agente de código, no repositório do serviço)
 
@@ -47,7 +47,7 @@ Regras de trabalho:
    PROMPT e nas mensagens.
 8. Teste de mesa (seção 12.6) antes do gate; cada conversa vira caso em tests/casos/.
 9. Ao fim de cada sessão, registre onde parou em clientes/<slug>/gate-0.md.
-10. Os obrigatórios O1 a O17 (seção 3.1) não se negociam por cliente. Se o cliente pedir
+10. Os obrigatórios O1 a O18 (seção 3.1) não se negociam por cliente. Se o cliente pedir
     algo que fere um deles (não dizer que é assistente virtual, não deixar falar com pessoa),
     pare e me diga.
 11. Antes do primeiro commit, configure o Git com o nome e o e-mail do autor do repositório
@@ -67,6 +67,12 @@ Regras de trabalho:
     docs/plano-ativo.json e as travas T1 a T5 de modelos/execucao/, e prove cada bloqueio
     (python -m pytest -q tests/test_travas.py). Trabalhe só no passo ativo; o estado de cada passo
     só eu mudo.
+17. A conversa é gerenciada por assuntos (seções 8 a 8.8): o extrator só devolve trechos com ato,
+    sem ver o estado; o código liga cada trecho (A1 a A5) e o que sobra é marca não conferida, que
+    nunca fecha, transfere nem coleta. Escreva os termos de cada assunto pela seção 4.1.1, a partir
+    das conversas reais; toda pergunta da fala sai do catálogo (8.5) e vira expectativa antes do envio.
+18. Langfuse Cloud desde o primeiro turno de teste (O18, seção 8.7): sessão, trace, observações por
+    etapa, agente_id e os oito scores; prompts por rótulo production com reserva no repositório.
 ```
 
 ## 1. Para que serve
@@ -170,8 +176,10 @@ Regras que todo chatbot cumpre, em todo cliente, sem configuração para desliga
 | **O13** | **Cliente nunca sem resposta.** Erro, máquina fora do ar ou teto de consumo → mensagem de falha, fila de falha e nota com o motivo. | Atendimento não pode cair no vazio | Falha | Execução na conta de teste com erro provocado | Desenhado; constrói na etapa 5 |
 | **O14** | **Toda mensagem tem resposta.** Vídeo, documento, figurinha, localização e contato têm resposta padrão; mensagem repetida não gera segundo turno; o buffer tem teto de espera. | Nada pode cair no vazio na entrada | Entrada | Execução na conta de teste com cada tipo | Parcial: duplicada feita; tipos e teto a construir |
 | **O15** | **Métricas por turno.** Todo turno grava movimento, motivo da transferência, se os dados do assunto estavam completos e se resolveu sem humano; uma consulta pronta dá os indicadores da Etapa 0 para a revisão mensal. | Sem medida não há revisão nem migração para IA | Máquina (registro) | Consulta rodando no banco de desenvolvimento | Parcial: movimento e motivo já gravados |
-| **O16** | **A posição só muda por evento aceito na tabela de transições; a resposta só sai da tabela de respostas** (seções 8.1 e 10). Nenhum texto do modelo muda a posição nem vira resposta fora de uma entrada | Um erro de leitura do extrator não pode levar a conversa para o lugar errado | Máquina | TUR-001 a TUR-008 | A construir |
+| **O16** | **O estado é do código, por assunto: só muda por efeito de ligação conferida ou por guarda satisfeita (T0 a T8); a resposta só sai do pacote do cliente** (seções 8 a 8.6 e 10). A posição do assunto ativo só muda por evento aceito na tabela de transições (8.1). Marca não conferida nunca fecha assunto, transfere nem executa. Nenhum texto do modelo muda o estado nem vira resposta fora de uma entrada | Um erro de leitura do extrator não pode levar a conversa para o lugar errado | Máquina | TUR-001 a TUR-008 | A construir |
 | **O17** | **Toda LLM tem verificador em código, na entrada e na saída** (seção 3.2). O extrator só traduz: devolve rótulos do catálogo da posição, cada um com o trecho literal da mensagem, e nunca julgamento nem decisão; recebe a mensagem atual, a última fala da IA e a pergunta aberta, sem o histórico. A fala do narrador é conferida antes de sair. O que não passa no verificador é descartado (extrator) ou trocado pela resposta da máquina (narrador) | O modelo oscila mesmo com temperatura 0, e o schema garante a forma, não o conteúdo; a saída do modelo é tratada como entrada não confiável (OWASP LLM05) | Máquina (Interpretar e Esclarecer) | TUR-009 e TUR-010; casos de cada verificador | Parcial no serviço (02/12/2026): verificador do contexto; extrator só com atos e trecho, sem histórico, e verificador do extrator com leitor próprio (código + embedding, veto); candidatos, transição, bastidor, variável e aviso feitos; falta a conferência de fato e número na fala |
+
+| **O18** | **Langfuse Cloud em todo chatbot** (decisão de 28/12/2026, seção 8.7): sessão = conversa, trace = turno, uma observação por etapa, `agente_id` em todo trace; os oito scores gravados pelo código; prompts do extrator e do narrador por rótulo `production`, com reserva no repositório; gold set como dataset | Sem o Langfuse igual em todos os chatbots, o registro do turno existe no banco mas não dá para abrir a conversa, comparar versões nem medir a tradução e a ligação | Máquina (registro) + Saída | Um turno do teste fumaça com sessão, trace, observações e os scores no projeto do cliente | Parcial no serviço: trace `turno` com `extrator` e `narrador`; faltam sessão, observações por etapa, `agente_id`, scores e prompts por rótulo |
 
 Já eram regra e continuam obrigatórios: dado pessoal mascarado em registro, log e narrador; a IA nunca finaliza o ticket; toda transferência tem assunto; segredo só no dotenvx.
 
@@ -185,12 +193,24 @@ Valores iniciais (limites e prazos) são propostos no plano e aprovados pelo res
 
 | Papel | Faz | Nunca faz | Verificador de entrada (código) | Verificador de saída (código) | Falhou |
 |---|---|---|---|---|---|
-| **Extrator** | Traduz a mensagem atual em **rótulos do catálogo da posição** (seção 8.2), cada um com o **trecho literal** que o sustenta | Julgar (estado de espírito, intenção que o cliente não escreveu, "tem pedido"), escolher setor, próximo passo, resposta ou transferência, deduzir dado que não está escrito | Monta só o que o extrator precisa: a mensagem atual inteira, a última fala da IA, a pergunta aberta, o schema da posição e os candidatos da busca. **Sem o histórico** | JSON no schema; cada trecho aparece na mensagem; cada dado passa no catálogo (dígito verificador, formato, opção da lista); cada entrada está entre os candidatos da sua pergunta; a pessoa citada está em `### USUARIOS`; o evento é permitido a partir da posição (8.1) | Rótulo descartado; posição não muda; 1 reparo, depois `clarify` |
+| **Extrator** (traduzir) | Separa a mensagem atual em **trechos literais** que a cobrem, cada um com o **ato** (`pedido`, `pergunta`, `informacao`, `confirmacao`, `negacao`, `correcao`, `agradecimento`, `despedida`, `pede_humano`, `reclama`, `outro`) e as menções como escritas (seção 8.3) | Ver o estado; dizer a que assunto o trecho pertence, se é do escopo, qual resposta da base serve, setor, próximo passo ou transferência; julgar; deduzir dado que não está escrito | A mensagem atual inteira e a última fala da IA. **Sem o estado, sem o histórico e sem os candidatos da busca** | JSON no schema único (o mesmo em toda posição); cada trecho aparece na mensagem e não se sobrepõe a outro; a mensagem fica coberta (F4); cada dado passa no catálogo (dígito verificador, formato); parser vence o modelo | Trecho descartado; nada muda no estado; 1 reparo, depois `clarify` |
+| **Apontador** (ligar, A6; só quando sobra trecho) | Aponta, para cada trecho que o código não ligou, um id da **lista fechada** do turno (expectativa com a resposta admitida, assunto aberto, tipo de assunto) ou nenhum | Qualquer coisa fora da lista; decidir o que acontece com o trecho | A mensagem, a última fala e a lista fechada com os rótulos; nada mais | Alvo na lista e resposta admitida pela expectativa (F4b); fora disso, nenhum. O que passa é **marca não conferida** | Ligação vira nenhum; o agente pergunta |
 | **Narrador** | Redige a fala a partir da **orientação** da máquina (seção 7.1), no tom da persona | Decidir, acrescentar fato, número, prazo ou promessa que não veio na orientação, mostrar bastidor | A orientação estruturada, com as variáveis já resolvidas e **só as entradas escolhidas** da tabela de respostas (uma por solicitação respondida), nunca a base inteira | Sem bastidor (tags, nomes de campo, instruções); sem variável sem resolver; sem fato, número ou prazo fora da orientação (TUR-006); "assistente virtual" na boas-vindas (O1); régua do tom fixo (11.1) | Uma nova tentativa; depois, a resposta montada pela máquina |
 | **Embedding e reranker** (busca, 10.1) | Ordenam as entradas da tabela de respostas pela proximidade com a pergunta | Escolher a resposta | Pergunta com dado pessoal mascarado; só a base daquela empresa | No máximo 8 candidatos; a resposta só vale se o extrator escolher um deles e o código confirmar | Reserva da busca (10.1); "nenhuma" → não tenho e transfere |
 | **Transcrição e leitura de imagem** (Entrada, 6) | Convertem áudio e imagem em texto | Dar instrução ao chatbot | Mídia do tipo aceito, dentro do tamanho | O texto vira mensagem do cliente e passa pelos mesmos verificadores; nunca é tratado como instrução | Resposta padrão de mídia (O14) |
 
-**O que o extrator devolve: atos, não julgamentos.** Cada rótulo é um ato que o cliente fez na mensagem, com as palavras dele: informou um dado, escolheu uma opção, disse do que se trata (assunto do catálogo), fez uma ou mais perguntas ou pedidos (cada um com a sua entrada entre os candidatos da sua pergunta, "nenhuma" ou "fora do negócio", e o assunto a que corresponde), pediu uma pessoa (pelo nome, se citou), **reclamou do atendimento**, despediu-se, recusou dar um dado, disse que não sabe. "Reclamou" é ato com trecho ("que absurdo", "ninguém responde"); "cliente irritado" seria julgamento e não existe no schema. O que fazer com cada ato (transferir, perguntar o assunto, pedir de novo, encerrar) é da máquina, pela tabela de transições e pelas regras da seção 9.
+**O que o extrator devolve: trechos com ato, não julgamentos nem assuntos** (revisto em 28/12/2026). Cada trecho é uma parte literal da mensagem com o ato que o cliente fez nela e as menções como ele escreveu (o nome da pessoa, o número do pedido, "a segunda"). "Reclama" é ato com trecho ("que absurdo", "ninguém responde"); "cliente irritado" seria julgamento e não existe no schema. Até a 2.12 o extrator dizia também o assunto e a entrada da base de cada pergunta; a partir da 2.13, **ligar o trecho ao assunto é do código** (seção 8.3), e **escolher a resposta da base é do Investigar** (seção 8.4). O que fazer com cada trecho ligado (responder, coletar, transferir, encerrar) é da máquina, pelas guardas (8.6) e pelas regras da seção 9.
+
+**As fronteiras de verificação do turno** (numeração do framework de IA; o porte P usa estas):
+
+| Fronteira | Onde | O que confere |
+|---|---|---|
+| F3 | Carregar contexto | Estado, expectativa e lista fechada do turno montados pelo código; algo não fecha → o modelo não é chamado |
+| F4 | Saída do extrator | Trechos literais, sem sobreposição, cobrindo a mensagem; ato do catálogo; parser vence o modelo |
+| **F4b** | Saída da ligação | Cada ligação com a âncora (A1 a A5) ou, no A6, alvo da lista fechada e resposta admitida; o resto vira nenhum. Marca não conferida registrada |
+| F5 | Antes de gravar e de enviar | Versão do estado igual à lida no início do turno; senão não grava nem envia |
+| F8 | Saída do narrador | Verificador do narrador (abaixo) |
+| F9 | Antes de enviar | Mensagem nova do cliente, humano assumiu ou versão mudou → não envia |
 
 **Por que o extrator não recebe o histórico.** O que já foi dito vive no estado, em código (assunto, dados, posição, pergunta aberta). A última fala da IA e a pergunta aberta vão junto porque a resposta curta só tem sentido contra elas (O12). O resto do histórico fica de fora porque contamina a leitura: uma reclamação de dois turnos atrás faz o modelo ler um número de pedido como irritação.
 
@@ -242,15 +262,15 @@ Valores iniciais (limites e prazos) são propostos no plano e aprovados pelo res
 
 | Campo | Sinal independente | Na faixa ambígua |
 |---|---|---|
-| Resposta da base | Nota do reranker, códigos exatos e regras | "Não tenho essa informação" e transfere |
-| Assunto | Nome escrito na mensagem ou nota do reranker contra os assuntos | Pergunta o assunto |
+| Resposta da base | Escolhida pelo Investigar: nota do reranker, códigos exatos e o atributo pedido no trecho (seção 8.4) | Ponta `a_esclarecer` (pergunta qual das opções da base) ou lacuna de cobertura: "não tenho essa informação" e o assunto vai para a equipe |
+| Assunto | Âncora: termo do assunto (`termos:` em `### ASSUNTOS`) escrito no trecho (A1) | Marca não conferida (o apontador escolheu na lista fechada): a IA diz o que entendeu ou pergunta ("é sobre a segunda via do boleto?"); não transfere nem coleta até o cliente confirmar |
 | Fora do negócio | Notas contra a base e contra os assuntos | Trata como pergunta sem resposta |
 | Separação de pedidos | Código, pelos conectores da frase | Considera um pedido só |
 | Atos (pedir pessoa, reclamar, despedir, recusar dado) | Catálogo em código e embedding | Fluxo comum, sem a ação do ato |
 | Classificação de campo de ticket | Reranker contra as opções do campo | Campo vazio |
 | Pessoa pedida pelo nome | Nome escrito e lista de usuários da configuração | Conforme os dados disponíveis |
 
-O extrator continua traduzindo; ele entra como **um sinal entre outros**, nunca como quem decide. A confiança que o modelo declara não é sinal (seção 3.2). Os limiares das faixas ficam em `config/faixas.yaml`, versionados, nunca no prompt nem no código; mudar limiar é mudança de configuração com rodada de medição.
+**Os nomes das faixas no modelo por assuntos** (28/12/2026): a faixa clara a favor é a **âncora** (ligação conferida em código); a faixa do meio é a **marca não conferida** (o apontador escolheu na lista fechada, sem prova); a faixa clara contra é **fora da lista** (o alvo não existe ou a resposta não é admitida, e a ligação vira nenhum). O extrator continua traduzindo; ele entra como **um sinal entre outros**, nunca como quem decide. A confiança que o modelo declara não é sinal (seção 3.2). Os limiares das faixas ficam em `config/faixas.yaml`, versionados, nunca no prompt nem no código; mudar limiar é mudança de configuração com rodada de medição.
 
 **Três cuidados (medidos antes de construir):**
 1. **Onde o sinal é forte, ele decide sozinho.** Se a decisão só sai quando o extrator propõe e o sinal confirma, a oscilação da proposta passa adiante. Resposta da base, assunto e classificação decidem pela nota; o extrator só pesa nos atos, onde o sinal é fraco.
@@ -283,6 +303,37 @@ A mesma máquina atende nichos diferentes: uma escola com 5 assuntos sem dado ne
 - **Campo marcado pelo assunto** (`| marcar: <campo> = <opção>` em `### ASSUNTOS`, 03/12/2026): ao identificar o assunto, a máquina grava a opção, sem LLM. Campo de **contato** (contexto lido do banco) grava sem `ticketId`; a regra geral é campo de ticket.
 - **Um nó por campo** (03/12/2026): até 5 campos, de qualquer tipo; o nó do n8n é a posição em `### CAMPOS`, e o formato (JSON ou multipart) vem pronto da máquina.
 - O setor vem só da tabela assunto → setor; o extrator não escolhe setor. Com mais de um setor, `### ASSUNTOS` é obrigatório. Com um setor só, sem assuntos, a máquina pede todos os campos e transfere para ele.
+- **Termos do assunto** (`| termos: …` em `### ASSUNTOS`, 28/12/2026): as palavras com que o cliente fala daquele assunto. É por elas que o código liga a mensagem ao assunto com prova (seção 8.3, regra A1). Assunto sem termos só é reconhecido pelo apontador, como marca não conferida, e então o chatbot confirma com o cliente antes de pedir dado ou transferir. Como escrever: seção 4.1.1.
+
+#### 4.1.1 Termos do assunto: como o implantador escreve (decisão de 28/12/2026)
+
+**Para que servem.** O código não entende português; ele reconhece palavras que alguém escreveu antes. Quando o cliente manda "meu boleto venceu, preciso pagar", o código só sabe que é o assunto "Segunda via do boleto" se a linha do assunto disser que "boleto" é uma palavra dele. Com a palavra, a ligação é **conferida**: o chatbot pode pedir o CPF e transferir para o Financeiro. Sem a palavra, quem palpita o assunto é o modelo, e palpite sem prova não transfere nem fecha nada: o chatbot precisa perguntar "é sobre a segunda via do boleto?" e esperar o "sim" antes de seguir. Os termos são o que deixa o chatbot rápido e seguro ao mesmo tempo.
+
+**Formato.** Na linha do assunto, entre o setor e o `pedir:`:
+
+```txt
+### ASSUNTOS
+Segunda via do boleto → Financeiro | termos: boleto, segunda via, 2ª via, fatura, código de barras | pedir: CPF
+Cancelamento → Financeiro | termos: cancelar, cancelamento, encerrar contrato, desistir | abertura: reclamacao
+Máquina com defeito → Suporte | termos: parou, não liga, defeito, quebrou, travando, com erro | pedir: 64002101
+Orçamento → Comercial | termos: orçamento, cotação, preço, quanto custa, comprar, revender
+```
+
+**Como escolher os termos, passo a passo:**
+
+1. **Comece pelas conversas reais do cliente** (as mesmas da seção 11.2, anonimizadas). Para cada assunto, separe de 10 a 20 mensagens em que o cliente pediu aquilo e sublinhe as palavras que mostram o assunto. Essas palavras são os termos. Sem conversas reais, pergunte à equipe do cliente: "como o seu cliente pede isso no WhatsApp?"
+2. **Escreva como o cliente escreve, não como a empresa chama.** A empresa diz "emissão de segunda via de documento de cobrança"; o cliente diz "boleto", "2ª via", "fatura". Inclua abreviações e o jeito curto ("2 via", "orc"). Acento e maiúscula não importam: o código compara sem acento e em minúsculas.
+3. **De 3 a 10 termos por assunto.** Menos que 3 deixa passar muita mensagem; mais que 10 costuma trazer palavra genérica.
+4. **Nada de palavra genérica.** "ajuda", "dúvida", "problema", "informação", "atendimento", "oi" aparecem em qualquer assunto e ligariam a mensagem ao assunto errado. Se a palavra serve para dois assuntos, ela não é termo de nenhum.
+5. **O mesmo termo não pode estar em dois assuntos.** Se "cancelar" vale para "Cancelamento do plano" e para "Cancelar pedido", use a expressão inteira ("cancelar plano", "cancelar pedido") em cada um. O parser recusa a configuração (422) quando um termo se repete.
+6. **Expressões com mais de uma palavra valem inteiras.** "segunda via" só liga quando as duas palavras vêm juntas, nessa ordem.
+7. **Não use o que é dado.** CPF, número de pedido, nome de produto do catálogo e código não são termos: dado vem pelo parser (seção 8.2) e produto vem da busca (seção 10.1).
+8. **Confira no teste de mesa.** Para cada assunto, escreva 5 mensagens do jeito do público do cliente e veja, no registro do turno, se a ligação saiu com âncora (`A1`, com o termo) ou como marca não conferida. Marca não conferida em mensagem comum quer dizer que falta termo: acrescente. Ligação no assunto errado quer dizer termo genérico ou repetido: tire.
+9. **Depois do go-live, os termos crescem pelo registro.** Toda marca não conferida que o cliente confirmou no turno seguinte vai para a fila de revisão com o trecho; aprovada, a palavra entra nos termos do assunto (seção 11.2.5). A taxa de marcas não conferidas por turno é medida no Langfuse (score `marca_nao_conferida`): alta, os termos estão incompletos.
+
+**O que não se escreve por cliente.** As perguntas que o chatbot faz ("posso ajudar em algo mais?", "posso transferir você?", a confirmação dos dados) e as respostas curtas aceitas para cada uma ("sim", "pode", "só isso", "não") são do **catálogo de perguntas do framework**, iguais para todos (seção 8.5). O cliente só acrescenta formas próprias do público dele ("bora", "fechou"), no passo 0.5, e elas valem só para o tipo de pergunta em que foram vistas.
+
+**Erros comuns.** Termo genérico ("preciso de ajuda" ligando a Suporte); termo do nome interno ("2ª via de título") que nenhum cliente escreve; o mesmo termo em dois assuntos; produto do catálogo como termo; assunto sem nenhum termo (funciona, mas confirma tudo com o cliente e fica lento).
 
 Formato no campo de prompt: `docs/contratos/campo-prompt.md` (`### ASSUNTOS`, `### FORA DO HORARIO`, "Dados e máscara").
 
@@ -336,7 +387,7 @@ A máquina e o fluxo são um só. O que muda de um cliente para outro são **dec
 | **Setor regulado** (O2) | Segmento da empresa | Regulado: pediu pessoa, transfere na hora, sem perguntar o assunto |
 | **Guarda dos dados** (O10) | Exigência do cliente | Prazo de retenção do registro e do estado |
 
-O que **não** muda por cliente: as peças do fluxo, as regras da máquina (posições e tabela de transições, seção 8.1) e os obrigatórios O1 a O17. O O1 vale sempre: todo chatbot diz que é assistente virtual. Se o cliente precisar de algo que nenhuma opção cobre, ou vira opção nova do framework (vale para todos) ou o cliente vai para IA.
+O que **não** muda por cliente: as peças do fluxo, as regras da máquina (posições e tabela de transições, seção 8.1) e os obrigatórios O1 a O18. O O1 vale sempre: todo chatbot diz que é assistente virtual. Se o cliente precisar de algo que nenhuma opção cobre, ou vira opção nova do framework (vale para todos) ou o cliente vai para IA.
 
 
 ### 4.4 Medir antes de escolher (etapa obrigatória, decisão de 01/12/2026)
@@ -386,7 +437,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
    | 2 | "sim" | "Sim" não é CNPJ: não grava nada, fica no mesmo ponto e pede o CNPJ de novo, dizendo por quê |
    | 3 | "12.345.678/0001-90" | Grava o CNPJ e passa ao próximo dado |
 
-2. **De onde vem cada caso:** de um obrigatório (cada O1 a O17 tem um caso que o prova), de um erro encontrado ("todo erro vira caso": reproduz, corrige até passar, fica para sempre) ou de uma decisão nova.
+2. **De onde vem cada caso:** de um obrigatório (cada O1 a O18 tem um caso que o prova), de um erro encontrado ("todo erro vira caso": reproduz, corrige até passar, fica para sempre) ou de uma decisão nova.
 3. **Duas formas de rodar os mesmos casos.** Sem IA (`pytest`): o caso traz a leitura gravada no lugar do modelo e prova a lógica da máquina, de graça, a cada mudança de código. Com os modelos reais (`rodar_casos.py`): a fala vai de verdade ao extrator e ao narrador, pela mesma rota da produção, e o histórico acumula as respostas reais; prova o modelo, a cada troca de modelo ou de instrução. Diferença de leitura entre o real e o gravado é olhada antes de aceitar a rodada: a leitura gravada à mão não pode virar validação circular.
 4. **O que o script mede e imprime, por turno e no total:** movimento certo (meta 100%); JSON válido de primeira (meta 100%); turnos resolvidos pelo código, sem modelo; resposta de reserva (meta 0); falas recusadas pelo verificador (meta 0); tom pela régua automática (gíria, emoji, "alguém vai te responder", pedido sem "por favor", secura, termo interno); cópia de frase dos exemplos; custo e tempo por chamada de cada modelo (média, p95 e por mil turnos). Cada rodada grava `logs/rodada-AAAAMMDD-HHMMSS.jsonl`, sempre com dado pessoal mascarado.
 5. **Estabilidade (seção 3.3):** cinco passagens completas da regressão; mesmo desfecho em pelo menos 99% das mensagens; divergência só aceita perto do limiar e explicada.
@@ -405,7 +456,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
    ```
 
    Proporção de partida: paráfrase como no WhatsApp (abreviação, erro de digitação, sem acento, com "oi, boa tarde" antes) cerca de 45%; literal 10%; número ou código 30%; sem resposta na base 10% (o certo é "não tenho" e transferir); fora do negócio 5% (o certo é a recusa curta). Antes de medir, `scripts/rag_proto.py validar` confere cada base: toda resposta certa existe, nenhuma pergunta repetida, toda entrada tem ao menos uma pergunta, tamanho dentro do limite.
-3. **O que acontece com cada pergunta,** no mesmo Postgres com pgvector da produção, com busca exata: o embedding da pergunta; as três buscas (significado, 20; palavra sem acento e sem plural, 20; número ou código exato); a junção (RRF); o reranker dá nota às 20 e ficam as 8 melhores; na etapa 2, o extrator real escolhe uma das 8, "nenhuma" ou "fora do negócio", e o que não estiver entre as 8 vira "nenhuma".
+3. **O que acontece com cada pergunta,** no mesmo Postgres com pgvector da produção, com busca exata: o embedding da pergunta; as três buscas (significado, 20; palavra sem acento e sem plural, 20; número ou código exato); a junção (RRF); o reranker dá nota às 20 e ficam as 8 melhores; na etapa 2, em 01/12 o extrator real escolhia uma das 8, "nenhuma" ou "fora do negócio", e o que não estivesse entre as 8 virava "nenhuma"; desde 28/12 quem escolhe é o Investigar, em código (seção 8.4), e a etapa 2 mede a escolha dele com o limiar de `config/faixas.yaml`.
 4. **O que se mede.** Etapa 1 (só a busca): a certa está entre as 20? entre as 8? em que posição? quanto acharia só com a busca por significado? Etapa 2 (com o extrator, o que o cliente veria): acerto; **erro perigoso** (entrada errada, ou responder quando era "não tenho"; meta de no máximo 1%); transferência por segurança; tempo de cada etapa e custo por mil turnos. Os vetores ficam em cache (não se paga duas vezes o mesmo texto) e cada rodada grava `logs/rag-*.jsonl`, de onde a tabela se remonta (`--resumir=<log>`).
 5. **Tempo, medido à parte:** uma pergunta por vez, como no atendimento real, sem o cache do embedding (`--latencia --paralelo=1`), com o tempo de cada etapa. Medido do lugar onde o serviço roda, porque a distância até o provedor pesa.
 6. **Resultado e decisão de 01/12** (969 perguntas por combinação):
@@ -419,6 +470,22 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 
    A busca no banco leva cerca de 0,02 s: o tempo é das chamadas pela internet. Dobrar as dimensões do embedding (1.536 → 3.072) não acertou mais.
 7. **Limites:** as perguntas foram escritas por IA, seguindo regras, e podem soar mais arrumadas que um cliente real (por isso a Etapa 0 traz perguntas reais do cliente); cada pergunta é solta, sem a conversa anterior; as bases ficaram de 8,5 a 10,7 mil tokens (contagem real do modelo, cerca de 2,2 caracteres por token em português; a regra antiga de 3 ou 4 caracteres subestima de 30% a 45%), e uma base perto de 15 mil precisa de medição própria; com cerca de mil perguntas, diferença de 1 ponto está perto do acaso, e o empate se decide por custo, tempo e erro perigoso; alguns "erros perigosos" são discutíveis e a contagem é conservadora.
+
+**D. Medição da tradução e replay (decisão de 28/12/2026).** Duas medidas a mais para o modelo por assuntos. O framework entrega a estrutura e o formato de partida; cada cliente tem o seu gold set, o seu tamanho e os seus campos. Antes de o chatbot estar no desenho novo, com registro do turno e Langfuse, os scripts rodam só em modo de prova.
+
+1. **Medição da tradução** (`scripts/medir_traducao.py`): roda o extrator N vezes (padrão 5) sobre cada item do gold set e compara trecho a trecho com o que a pessoa marcou. Mede acerto exato (todos os trechos e atos iguais), acerto por trecho, cobertura da mensagem e estabilidade entre as passagens. Quem chama o modelo é uma função do projeto; o resultado vai para `clientes/<slug>/medicoes/<data>/` e para o experimento do Langfuse (seção 8.7). Serve para escolher o modelo do extrator e para provar mudança no prompt dele.
+2. **Medição da ligação:** sobre o mesmo gold set, quantas ligações saem com âncora, quantas como marca não conferida e quantas no assunto errado. Marca não conferida demais → faltam termos (4.1.1); assunto errado → termo genérico ou repetido. Meta de partida: assunto errado com âncora em no máximo 1% das mensagens.
+3. **Replay das conversas registradas** (`scripts/replay.py`): passa conversas já registradas (a tradução e os apontamentos guardados no registro do turno) de novo pelo núcleo, fora do ar e sem modelo, e lista onde o movimento, a guarda ou a ligação mudou. **Vem antes de qualquer mudança em produção:** cada divergência é explicada e vira caso na suíte antes de a mudança subir.
+4. **Formato de partida do gold set**, um item por turno:
+
+   ```json
+   {"mensagem": "preciso da 2a via do boleto e quero cancelar", "ultima_fala": "Olá! Sou a Bia, assistente virtual…",
+    "traducao": [{"trecho": "preciso da 2a via do boleto", "ato": "pedido"}, {"trecho": "quero cancelar", "ato": "pedido"}],
+    "apontamentos": [],
+    "ligacoes": [{"trecho": 0, "alvo": "Segunda via do boleto", "ancora": "A1:2a via"}, {"trecho": 1, "alvo": "Cancelamento", "ancora": "A1:cancelar"}]}
+   ```
+
+   Desenvolvimento, regressão e holdout separados por conversa; o que foi exemplo de prompt não mede.
 
 **C. Comandos.** Quem roda com os modelos reais é o responsável, com as chaves carregadas do cofre de segredos; o agente nunca roda comando com segredo.
 
@@ -440,13 +507,13 @@ Antes de toda rodada paga, o custo estimado é dito ao responsável; acima do li
 | Etapa | Onde roda | O que faz |
 |---|---|---|
 | **1 Entrada** | n8n | webhook → mensagem de erro? → token do cliente (banco do helpdesk) → header Authorization → mídia (converte sozinho, com fallback) → buffer |
-| **2 Interpretar** | serviço | **Regras sem LLM** primeiro (seção 8.2): resposta curta, opção e dado do catálogo. Se não resolveram, a **busca** (seção 10.1) traz, para cada pergunta da mensagem, as 8 entradas da tabela de respostas mais próximas, e o **extrator** (LLM, JSON estrito no schema da posição atual) lê só a mensagem atual, a última fala da IA, a pergunta aberta e esses candidatos e devolve atos do catálogo, cada um com o trecho literal: assunto, dados, cada pergunta ou pedido da mensagem (solicitação) com a sua entrada (um dos candidatos da sua pergunta, "nenhuma" ou "fora do negócio"), pediu pessoa (pelo nome, se citou), reclamou, despediu-se. Não julga nem decide (seção 3.2). **Verificador em código**, que lê também a mensagem inteira por conta própria (código + embedding): trecho, catálogo de dados, opções, entrada só entre os candidatos, transição permitida; 1 reparo, depois `clarify` |
-| **3 Investigar** | serviço | Lookup determinístico: qual o assunto, quais dados ele exige e quais faltam, qual setor atende, se está no horário e quando volta. Sem LLM |
-| **4 Resolver** | serviço | **Máquina de estados**: aceita ou recusa o evento pela tabela de transições (seção 8.1), escolhe o movimento pela ordem fixa da seção 9 e monta o payload; cada solicitação recebe o seu desfecho, e a resposta de dúvida sai da tabela de respostas (seção 10); tudo fica no estado |
+| **2 Interpretar** | serviço | Dois passos (seção 8.3). **Traduzir:** regras sem LLM primeiro (seção 8.2: resposta curta pela forma conferida da expectativa, opção, dado do catálogo); se não resolveram, o **extrator** (LLM, JSON estrito no schema único) lê só a mensagem atual e a última fala da IA, sem o estado, e devolve trechos literais com ato e menções; o verificador confere (F4). **Ligar:** o código liga cada trecho à expectativa aberta, a um assunto aberto ou a um assunto do pacote, pelas regras A1 a A5 (termo, opção, forma conferida, pedido de pessoa, "segue" o anterior); o que sobrou o **apontador** aponta na lista fechada do turno (terceira chamada, só quando sobra), e vira marca não conferida (F4b) |
+| **3 Investigar** | serviço | **Árvore por assunto** (seção 8.4), em código: é do escopo? tenho o que fazer? que informação tenho? qual responde ao que foi perguntado (a **busca**, seção 10.1, traz os candidatos e o Investigar escolhe a entrada pela nota, pelo código exato e pelo atributo pedido)? já respondi? o que falta? Qual setor atende, se está no horário e quando volta. Sem tipo ou sem dado: lacuna de cobertura. Sem LLM |
+| **4 Resolver** | serviço | **Decisão com guarda** (seção 8.6): aplica o efeito da expectativa com ligação conferida, um assunto ativo por vez, guardas T0 a T8; a posição do assunto ativo segue a tabela de transições (8.1); a ordem fixa da seção 9 escolhe o movimento; monta a orientação; toda pergunta sai do catálogo (8.5) e é gravada como expectativa antes do envio; tudo fica no estado e no registro do turno |
 | **5 Esclarecer** | serviço | **Narrador** (LLM) redige a mensagem a partir de movimento + payload (com só as entradas escolhidas, uma por solicitação respondida) + nome da IA + prompt do cliente; a fala passa pelo verificador de saída antes de sair (seção 3.2) |
 | **6 Transferir e fechar** | n8n | Guarda de envio (mensagem nova ou humano assumiu → não envia); envia a resposta, transfere para o setor (ID), grava a nota interna e os campos personalizados (por ID de campo e de opção), nessa ordem (a mensagem sai antes da transferência), e libera o lock. Nunca finaliza o ticket |
 
-No máximo duas chamadas de LLM por turno: extrator e narrador. A busca soma duas chamadas de modelos que não redigem texto (embedding e reranker), dentro do orçamento de tempo (O6). Tudo o mais é código, e nem a busca nem o extrator rodam quando o código resolve sozinho (seção 5.1).
+No máximo três chamadas de LLM por turno (revisto em 28/12/2026): extrator e narrador sempre que o código não resolve, e o **apontador** só quando sobra trecho sem âncora depois da ligação. A busca soma duas chamadas de modelos que não redigem texto (embedding e reranker), dentro do orçamento de tempo (O6). Tudo o mais é código, e nem a busca nem o extrator rodam quando o código resolve sozinho (seção 5.1). A taxa de turnos com apontador é medida (score `marca_nao_conferida`): alta, faltam termos nos assuntos (4.1.1).
 
 ### 5.1 Controle do turno (decisão de 30/11/2026)
 
@@ -456,21 +523,21 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 |---|---|---|
 | 1 Carregar contexto | código | Lê o estado, e o **verificador do contexto** confere identidade, configuração, estado, histórico e candidatos antes de qualquer modelo (seção 3.2): em que ponto a conversa está e qual **pergunta está aberta** (dado X, confirmação sim/não, assunto, opções numeradas, "posso ajudar em algo mais?"). Monta o **schema deste estado**: só o que faz sentido como resposta à pergunta aberta, mais as saídas que valem sempre (pedir uma pessoa, fazer uma dúvida, mudar de assunto, encerrar). Separa o que vai ao extrator: a mensagem atual inteira, a última fala da IA e a pergunta aberta; o histórico fica no estado |
 | 2 Caminho por regra | código, sem LLM | "sim", "não", "ok" contra pergunta sim/não aberta; "2", "a segunda" contra opções numeradas; CPF, CNPJ, telefone, e-mail, CEP e data pelo parser do catálogo de dados. **Resolveu → o extrator não roda** |
-| 2b Busca | código + embedding + reranker | Roda só quando a regra não resolveu, **uma vez por pergunta** da mensagem (as orações com "?"; sem "?", a mensagem inteira). Busca por palavra, por significado e por número ou código nas entradas da tabela de respostas, junta e reordena: as **8 mais próximas** de cada pergunta viram os candidatos dela (seção 10.1) |
-| 3 Extrator | LLM, só traduz | Roda só quando a regra não resolveu. Devolve **eventos** presos ao schema do estado, cada um com o **trecho literal** da fala que o sustenta. Para **cada** pergunta ou pedido da mensagem (solicitação), aponta **qual dos candidatos** dela responde, "nenhuma" ou "fora do negócio", e o assunto configurado a que corresponde; nenhuma é descartada. Não tem campo de próximo passo, de resposta, de setor, de transferência nem de julgamento (estado de espírito, intenção não escrita) |
-| 4 Verificador de saída do extrator | código | Lê a **mensagem inteira** por conta própria (normalização, catálogo de atos com negação e embedding), sem depender do trecho nem do julgamento do extrator, e só aceita o que essa leitura confirma; mensagem que é só dado não carrega ato. Trecho que não aparece na mensagem → evento descartado. Entrada que não está entre os candidatos mostrados para aquela pergunta → vale "nenhuma". Cada solicitação descartada fica registrada. Evento vira transição proposta ("informou o CPF", "confirmou", "pediu pessoa") e só é aceito se for **permitido a partir da posição atual**. Recusado → esclarecer ou reparo; **a posição não muda** |
-| 5 Decisão | código | A máquina recebe só a leitura verificada e confere de novo as próprias pré-condições. A posição nova vem da **tabela de transições**, nunca do texto do modelo. A resposta vem da **tabela de respostas**: as informações do negócio (seção 10) viram entradas com ID, uma por bloco e uma por pergunta e resposta. **Por solicitação:** tem entrada → responde com ela; não tem → "não tenho essa informação". Só uma solicitação, sem resposta → transfere no mesmo turno; mais de uma, e alguma sem resposta → responde as que sabe, avisa as outras e pergunta "posso transferir você?" (seção 9, regra 3). Cada desfecho fica no estado (O3) |
+| 3 Extrator (traduzir) | LLM, só traduz | Roda só quando a regra não resolveu. Recebe a mensagem atual e a última fala, **sem o estado**; devolve **trechos literais** com ato e menções (seção 8.3). Não tem campo de assunto, de resposta, de próximo passo, de setor, de transferência nem de julgamento |
+| 4 Verificador do extrator e ligação | código (+ apontador, só quando sobra) | O verificador lê a **mensagem inteira** por conta própria (normalização, catálogo de atos com negação e embedding) e confere os trechos (F4): literal, sem sobreposição, cobrindo a mensagem; ato que o catálogo vê e o extrator esqueceu é acrescentado. Depois, **ligar** (seção 8.3): A1 termo do assunto, A2 opção ou valor do parser contra a expectativa, A3 forma conferida para o tipo de pergunta, A4 pedido de pessoa com termo, A5 segue o trecho anterior; sobrou → o apontador escolhe na lista fechada (A6), e a ligação é **marca não conferida** (F4b). Cada ligação fica no registro do turno, com a âncora ou a marca |
+| 4b Busca e árvore | código + embedding + reranker | Para cada trecho de pergunta ou pedido ligado a um assunto que responde pela base, a **busca** (seção 10.1) traz as 8 entradas mais próximas, e o **Investigar escolhe** a que responde, pela nota do reranker, pelo código exato e pelo atributo pedido no trecho (seção 8.4). Sem candidato claro: ponta `a_esclarecer` (pergunta qual das opções) ou lacuna de cobertura |
+| 5 Decisão | código | A máquina recebe só a leitura verificada e as ligações, e confere de novo as próprias pré-condições. Aplica primeiro o efeito da expectativa, **só com ligação conferida**; depois as **guardas T0 a T8** (seção 8.6), com um assunto ativo por vez. A posição do assunto ativo vem da **tabela de transições**, nunca do texto do modelo. **Por assunto:** tem entrada → responde com ela; não tem → lacuna de cobertura e "não tenho essa informação". Anuncia a equipe só quando nenhum assunto da IA está aberto e transfere só com o aceite conferido ou o pedido explícito de pessoa (seção 9, regra 3). Cada desfecho fica no estado e no registro do turno (O3) |
 | 6 Saída | código | A máquina monta a **orientação** do narrador (seção 7.1): passos e campos, nunca frase pronta. O narrador recebe **só as entradas escolhidas** (uma por solicitação respondida), o desfecho de cada solicitação e o movimento; nunca a base inteira. A fala passa pelo verificador de saída do narrador (seção 3.2): bastidor, variável sem resolver, mais de uma pergunta, número, valor ou prazo que não está na orientação → nova tentativa e, depois, a resposta montada pela máquina. **Antes de enviar**, o fluxo confere se chegou mensagem nova do cliente durante o turno ou se um humano assumiu o ticket: se sim, não envia, e a mensagem nova entra no turno seguinte |
 
 **Casos obrigatórios da suíte** (mesma numeração do framework de IA):
 
 | Id | Caso | Esperado |
 |---|---|---|
-| TUR-001 | Evento fora da tabela de transições (ex.: extrator lê "novo assunto" enquanto aguarda confirmação) | Recusado; posição não muda; `clarify` |
-| TUR-002 | "Sim" com pergunta `sim_nao` aberta | Resolvido por regra, sem chamar o extrator |
-| TUR-003 | Dúvida sem entrada na tabela de respostas | "Não tenho essa informação"; não responde assunto vizinho; transfere com o assunto na nota |
-| TUR-004 | Extrator devolve "nenhuma" entrada | Igual a TUR-003; nada inventado |
-| TUR-005 | Dúvida no meio da coleta ou da confirmação | Responde a dúvida; posição e pergunta aberta continuam |
+| TUR-001 | Apontamento fora da lista fechada, resposta não admitida pela expectativa, ou evento fora da tabela de transições | Ligação vira nenhum (F4b); o estado não muda; o chatbot pergunta |
+| TUR-002 | Resposta curta a uma expectativa aberta, com forma conferida ("sim" a "posso transferir você?"); opção por número ou ordinal | Ligação conferida por âncora (A2, A3); efeito da expectativa aplicado, sem extrator nem apontador |
+| TUR-003 | Assunto sem dado na base ("vocês fazem entrega em Gramado?" quando a base não fala de Gramado) | Lacuna de cobertura; não responde com o dado vizinho; "não tenho essa informação"; o assunto vai para a equipe, com o trecho na nota e linha na tabela de alertas |
+| TUR-004 | Trecho sem assunto no pacote e sem apontamento | Lacuna de cobertura na tabela de alertas; anúncio da transferência; nada inventado |
+| TUR-005 | Pergunta no meio de um anúncio de transferência ("antes, qual o horário?") ou no meio da coleta | Responde a pergunta; o assunto da equipe continua `para_equipe` e a coleta continua; o anúncio ou a pergunta do dado volta depois |
 | TUR-006 | Fala com fato que não está na entrada escolhida | Vale a resposta montada pela máquina |
 | TUR-007 | Mensagem nova do cliente durante o turno | Não envia; a mensagem entra no turno seguinte |
 | TUR-008 | Humano assumiu o ticket | Nada é enviado |
@@ -489,6 +556,13 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | CB-006 | Uma pergunta só, sem entrada | "Não tenho essa informação" e transfere no mesmo turno, com a pergunta na orientação do narrador e na nota |
 | CB-007 | Pede uma pessoa que está em `### USUARIOS` | Pergunta o motivo; com o motivo → setor dela, com o usuário |
 | CB-008 | Pede uma pessoa que não está na lista | Pergunta o motivo; depois → setor do assunto do motivo (sem assunto, o geral), com o nome na nota |
+| CB-010 | Dois pedidos numa mensagem, cada um com termo ("preciso da 2ª via do boleto e quero cancelar") | Dois assuntos abertos na ordem do cliente; um ativo, o outro anunciado; nenhum perdido |
+| CB-011 | Dúvida no meio do assunto ativo ("qual o prazo?" durante a coleta do CPF) | A dúvida vira ponta no assunto ativo; responde e volta à coleta; os outros assuntos não mudam |
+| CB-012 | "ok" depois do "posso ajudar em algo mais?" | Forma conferida de `check_de_fechamento` → fecha o assunto (e transfere se ele é da equipe) |
+| CB-013 | "ok" depois do "posso transferir você?" | Forma conferida de `confirmacao_transferencia` → transfere; o efeito vem da expectativa, não da palavra |
+| CB-014 | Assunto ligado só pelo apontador (sem termo na mensagem) | Marca não conferida: a IA diz o que entendeu ou pergunta; nada é coletado, fechado nem transferido até o cliente confirmar |
+| CB-015 | Assunto do negócio que não está no pacote | Lacuna de cobertura: alerta, aviso honesto ao cliente e assunto para a equipe |
+| CB-016 | Configuração com o mesmo termo em dois assuntos | Recusada no parser (422), dizendo o termo e os assuntos |
 
 Somam-se a eles: ato que o verificador não confirma na mensagem (descartado), mensagem que é só dado lida como irritação (caso real de 02/12/2026: descartado), escolha fora da lista (conta como tentativa), dado pelo parser sem extrator e resposta curta contra cada tipo de pergunta aberta. Mudança neste controle é medida com `rodar_casos.py` antes e depois.
 
@@ -553,6 +627,8 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 | `conteudo_minimo` (boas-vindas, transferência, fora do horário, encerramento) | O que a mensagem precisa carregar: nome da assistente, "assistente virtual" (O1), setor, retomada, "você não precisará repetir" | Constrói a frase; **as variáveis já chegam resolvidas pela máquina** (`{cliente}`, `{setor}`, `{retomada}` nunca vão ao modelo) |
 | `setor`, `retomada`, `fora_do_horario`, `assuntos` | Dados de apoio dos passos | Usa onde o passo pede |
 
+**Toda pergunta da orientação sai do catálogo** (28/12/2026, seção 8.5): quando os passos pedem uma pergunta (`pedir_dado`, `oferecer_ajuda`, `pedir_confirmacao_transferencia`, `perguntar_assunto`, escolher uma opção), a orientação leva o **tipo de pergunta do catálogo**, e a máquina grava a expectativa com as respostas admitidas antes de enviar. O narrador redige a pergunta com as próprias palavras, mas não pode mudar o que ela pergunta nem acrescentar outra; o verificador do narrador confere que a única pergunta da fala é a do catálogo.
+
 **Consequências na configuração.** `### BOAS-VINDAS`, `### TRANSFERENCIA`, `### FORA DO HORARIO` e `### ENCERRAMENTO` deixam de ser o texto a enviar e passam a ser o **conteúdo mínimo** daquela mensagem; a máquina resolve as variáveis e manda o sentido. A persona (`### PROMPT`) é quem dá a forma.
 
 **Consequências no prompt do narrador.** O prompt **ensina a compor a partir de cada campo**: o que fazer com `motivo`, como dizer por que precisa do dado, como apresentar opções, como responder só com a `resposta_da_base`. Os exemplos mostram **dados variados e respostas variadas**, para ensinar o caminho, não a frase, e são marcados como ilustrativos. Frase pronta no prompt é copiada; por isso a medição (seção 4.4) conta cópia de frase e o validador recusa fala que mostra bastidor.
@@ -561,9 +637,29 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 
 **Prova.** Na rodada da seção 4.4: cópia de frase perto de zero, tom na régua, movimento 100%; e, no teste de mesa da Etapa 0, a mesma orientação com dois `### PROMPT` diferentes produz falas diferentes no tom e iguais no conteúdo (regra 3 da seção 11).
 
-## 8. Estado por conversa
+## 8. Estado da conversa, por assunto (revisto em 28/12/2026)
 
-Uma linha por ticket, em Postgres (`chatbot_estado`):
+**A partir da 2.13 a conversa é gerenciada por assuntos.** A conversa guarda o **assunto ativo**, a **última fala enviada** e a **expectativa aberta**; cada assunto guarda a **situação**, as **pontas** e os **fatos já ditos**. As posições abaixo continuam, mas são a posição do **assunto ativo**, e a pergunta aberta passa a ser a **expectativa** (seção 8.5). O modelo do estado, a ligação, a árvore, o catálogo, as guardas e o registro estão nas seções 8.3 a 8.8. A tabela de colunas abaixo é a da 2.12; quem migra um projeto aberto segue a ordem da seção 8.8, com replay antes.
+
+```json
+{
+  "versao": 7, "assunto_ativo": "A1",
+  "assuntos": [
+    {"id": "A1", "tipo": "Segunda via do boleto", "situacao": "ativo", "posicao": "coletando_dado",
+     "pontas": [{"id": "P1", "campo": "CPF", "situacao": "aberta"}], "fatos_ditos": []},
+    {"id": "A2", "tipo": "Cancelamento", "situacao": "aberto", "ligacao": "ancora"},
+    {"id": "A3", "tipo": null, "situacao": "para_equipe", "lacuna": "sem_tipo", "trecho": "vocês fazem festa infantil?"}
+  ],
+  "ultima_fala": "<texto enviado>",
+  "expectativa": {"id": "E4", "tipo": "coleta", "campo": "CPF", "assunto": "A1", "expira_em_turnos": 2}
+}
+```
+
+Situações do assunto: `aberto` → `ativo` → `resolvido`; desvios `aguardando_cliente` (há expectativa aberta nele) e `para_equipe` (assunto de transferência, lacuna de cobertura, limite de esclarecimento ou pedido de pessoa). Situações da ponta: `aberta` → `respondida`; desvios `a_esclarecer` (pedido amplo) e `sem_dado` (lacuna). Expectativa: `aberta` → `cumprida`; desvios `substituida` (o cliente trouxe outra coisa) e `expirada`.
+
+De-para da 2.12: `posicao` → posição do assunto ativo; `pergunta_aberta` → `expectativa`; `solicitacoes` → assuntos e pontas (cada solicitação é uma ponta do assunto a que foi ligada); `ultima_resposta` → `fatos_ditos` do assunto; `assunto` → assuntos com `tipo`.
+
+Colunas da 2.12, uma linha por ticket, em Postgres (`chatbot_estado`):
 
 | coluna | uso |
 |---|---|
@@ -641,20 +737,141 @@ A ordem fixa da seção 9 (e as 15 regras de `docs/maquina.md`) continua valendo
 
 **Na implementação (T4, 30/11/2026):** a tabela é dado no código (`app/transicoes.py`), testada linha a linha sem modelo. Cada turno diz qual evento levou à posição nova, e a máquina confere a transição contra a tabela: o `diagnostico` mostra o `evento`, o `evento_recusado` e `fora_da_tabela`, e a suíte garante que nenhum caso sai da tabela. As linhas de dado junto com o assunto, de resposta curta, de pular opcional em lista e de `encerrada` → `abertura` entraram em 30/11/2026, aprovadas uma a uma.
 
-### 8.2 Schema por posição e regras sem LLM
+### 8.2 Schema do extrator e regras sem LLM
 
-O **schema por posição** diz o que o extrator pode devolver em cada posição: só os eventos da posição atual, mais os que valem sempre (dúvida, pedir pessoa, mudar de assunto, encerrar). Em `aguardando_confirmacao`, por exemplo, ele pode devolver confirmar, negar, corrigir, dúvida, pedir pessoa; não pode devolver "iniciar outro assunto".
+**Desde a 2.13 o schema do extrator é um só, em toda posição** (28/12/2026): trechos com ato e menções (seção 8.3). O que muda com a posição não é o que o extrator pode devolver, e sim a **lista fechada** que a ligação monta e as **respostas admitidas pela expectativa** (8.5). Até a 2.12 havia um schema por posição; em `aguardando_confirmacao`, por exemplo, "iniciar outro assunto" não era aceito. Agora o trecho é sempre traduzido, e é a guarda (8.6) que decide o que ele pode mudar.
 
 As **regras sem LLM** rodam antes do extrator:
 
 | Pergunta aberta | Regra |
 |---|---|
-| `sim_nao` | Lista fechada de formas: "sim", "não", "ok", "pode ser", "isso", "fechado", "pode", "tudo bem", mais as formas próprias do cliente (passo 0.5). Vale para a confirmação dos dados e para "posso transferir você?" |
+| `confirmacao_transferencia`, `confirmacao_dados`, `check_de_fechamento` | As formas conferidas **daquele tipo de pergunta** no catálogo (seção 8.5), mais as formas próprias do cliente (passo 0.5); nunca uma lista global de "sim" e "não", porque o efeito está gravado na expectativa |
 | `opcoes` | "2", "a segunda", o texto exato da opção (sem acento e sem maiúscula), ou abreviação e erro de digitação que combinem com uma só opção (sem negação e sem palavras a mais), casado com `pergunta_aberta.opcoes`. A IA mostra as opções numeradas na ordem da configuração. Ambíguo ou nenhuma: o extrator lê no contexto e o código confere |
 | `dado` | Parser do catálogo de dados (CPF, CNPJ, telefone, e-mail, CEP, data), com validação, só quando a mensagem é apenas o dado (aceita "meu CPF é …"); dado junto com outra coisa: o extrator lê a sentença inteira |
 | Botão ou lista do WhatsApp | O id do botão é o evento |
 
 Se a regra resolveu, o extrator não roda e o registro do turno anota isso.
+
+### 8.3 Ligar: do trecho ao assunto (decisão de 28/12/2026)
+
+A ligação é o segundo passo do Interpretar e é código. Recebe os trechos conferidos (F4), o estado e o pacote do cliente, e devolve, para cada trecho, um alvo e uma prova. As regras rodam em ordem; a primeira que casa decide:
+
+| # | Regra | Âncora (prova) | Resultado |
+|---|---|---|---|
+| A1 | Termo de um assunto (`termos:` em `### ASSUNTOS`, seção 4.1.1) escrito no trecho | O termo | Assunto aberto do mesmo tipo, se houver; senão, assunto novo |
+| A2 | A expectativa é de escolha e o trecho traz a opção (texto, número ou ordinal); ou é de coleta e o parser lê o campo esperado | A opção ou o valor do parser | Resposta à expectativa |
+| A3 | O trecho é uma forma conferida para aquele tipo de pergunta (catálogo, seção 8.5) | A forma | Resposta à expectativa |
+| A4 | Ato `pede_humano`, com o nome de uma pessoa de `### USUARIOS` ou um termo de pedido de pessoa ("atendente", "falar com alguém") | O nome ou o termo | Pedido de pessoa; sem nome nem termo, fica para o A6 |
+| A5 | Informação ou correção sem termo | "Segue" o trecho anterior da mesma mensagem, ou o parser com o assunto da expectativa | Complemento do assunto (valor de campo, detalhe) |
+| A6 | Sobrou | Nenhuma | O **apontador** escolhe um id da lista fechada do turno (expectativa com a resposta, assunto aberto ou assunto do pacote) ou nenhum. **Marca não conferida** |
+
+**Lista fechada.** Montada pelo código no Carregar contexto (F3): a expectativa aberta com as respostas que admite, os assuntos abertos e os assuntos de `### ASSUNTOS`, cada um com um rótulo. Quanto menor a lista, menos o apontador erra.
+
+**Contrato do apontamento** (saída do apontador, só para os trechos que sobraram):
+
+```json
+{"apontamentos": [{"trecho": "t2", "alvo": "Segunda via do boleto"},
+                  {"trecho": "t3", "alvo": "E4", "resposta": "aceitou"},
+                  {"trecho": "t4", "alvo": null}]}
+```
+
+**F4b.** O código confere: alvo na lista, resposta admitida pela expectativa; fora disso, nenhum.
+
+**O que a marca não conferida pode e não pode** (regra de corte): pode abrir ponta e responder, com a fala dizendo o que foi entendido ("sobre a segunda via do boleto, …"), para o cliente corrigir; **nunca fecha assunto, nunca transfere, nunca coleta dado de assunto não confirmado, nunca executa**. Trecho de pedido ou pergunta que ficou em nenhum é lacuna de cobertura (8.4). Marca que o cliente confirmou no turno seguinte vai para a fila de revisão; aprovada, a palavra entra nos termos do assunto.
+
+### 8.4 A árvore por assunto (Investigar, decisão de 28/12/2026)
+
+O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os fatos ditos. É código e trabalha como uma árvore: um nó por assunto, uma ponta por coisa a resolver dentro dele. Para cada assunto, nesta ordem:
+
+| Pergunta | Contra o que confere | Se não |
+|---|---|---|
+| É do meu escopo? | O assunto está em `### ASSUNTOS`, ou o trecho é pergunta sobre o negócio | Pergunta de fora do negócio: recusa curta (O3) |
+| Tenho o que fazer com ele? | A linha do assunto: responder pela base, coletar (`pedir:`) e transferir ao setor | **Lacuna de cobertura**: alerta e assunto `para_equipe` |
+| Que informação eu tenho? | A **busca** (seção 10.1) nas informações do negócio, com o trecho da pergunta | Sem candidato: lacuna de cobertura (`sem_dado`) |
+| Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). Uma entrada clara → ela; duas parecidas → ponta `a_esclarecer`, com as duas opções | Nenhuma clara: lacuna de cobertura |
+| Já respondi isso? | `fatos_ditos` do assunto | Não repete; sobra outra entrada, usa; não sobra, a ponta fecha |
+| O que falta neste assunto? | Pontas abertas (dados do `pedir:` ainda vazios, dúvidas) | O assunto continua ativo |
+
+Regras:
+- **Só um assunto fica ativo**; os outros ficam abertos, na ordem do cliente, e são anunciados ("depois vejo o cancelamento com você"). Dúvida no meio do assunto ativo vira ponta nele.
+- A resposta à expectativa é aplicada antes da árvore, **só com ligação conferida**: preencher o campo, fechar o assunto, aceitar a transferência.
+- Cada dado do `pedir:` é uma ponta; o valor só entra pelo parser, e um valor corrigido substitui o anterior.
+- **Lacuna de cobertura** (assunto sem linha, sem ação ou sem dado): o trecho, o assunto mais próximo e o turno vão para a tabela de alertas; o cliente recebe aviso honesto ("não tenho essa informação aqui; a equipe vai ver isso com você"); o assunto vai para a equipe. Lacuna repetida (o mesmo assunto três vezes em 7 dias) abre revisão: entrada nova nas informações do negócio, termo novo ou destino. Não se confunde com o dado que falta pedir ao cliente.
+- **Nada do que a árvore marca vem do modelo:** ponta só muda por entrada da base ou valor do parser. O extrator não escolhe a entrada da base (decisão de 28/12/2026); embedding e reranker ordenam, e o código escolhe.
+
+### 8.5 Catálogo de perguntas, expectativa e formas conferidas (decisão de 28/12/2026)
+
+Toda pergunta que sai para o cliente, de qualquer autor (narrador, atendente pelo chatbot, mensagem automática), vem deste catálogo e é gravada como **expectativa** antes do envio, com as respostas que admite e o efeito de cada uma. O catálogo é do framework, igual para todos os clientes:
+
+| Tipo | Quando | Respostas admitidas → efeito | Formas conferidas (todas, sem acento e em minúsculas) |
+|---|---|---|---|
+| `coleta` | Pedir um dado do `pedir:` | valor do parser → preenche a ponta; "não sei", "não tenho" → opcional pula, obrigatório explica por que precisa | o parser do dado; "nao sei", "nao tenho", "agora nao" |
+| `escolha` | Opções numeradas (campo de opção, assunto, ponta `a_esclarecer`) | opção → abre ou preenche | número, ordinal ("a segunda"), texto exato, abreviação única |
+| `check_de_fechamento` | "Posso ajudar em algo mais?" ao fim de um assunto | `nada_mais` → fecha o assunto (e anuncia a equipe, se ele é dela); `faltou_algo` → pergunta o que faltou | `nada_mais`: "nao", "so isso", "era isso", "obrigado", "ok", "pode passar"; `faltou_algo`: "faltou", "tem mais", "e tambem" |
+| `confirmacao_transferencia` | "Posso transferir você?" | `aceitou` → transfere; `recusou` → mantém e volta ao check | `aceitou`: "sim", "pode", "ok", "tudo bem", "pode sim", "claro"; `recusou`: "nao", "ainda nao", "espera" |
+| `confirmacao_dados` | Confirmar os dados antes de transferir, quando o assunto pede | `aceitou` → segue; `corrigiu` → refaz a ponta | `aceitou`: "sim", "isso", "correto"; `corrigiu`: valor novo pelo parser |
+| `motivo` | Pedido de pessoa ou reclamação sem motivo | trecho com termo de assunto → abre o assunto; insistiu → transfere para o setor geral | — (ligação pelo A1 ou pelo A4) |
+
+Regras:
+- **Pergunta de duplo sentido não entra.** Se duas respostas opostas levam à mesma saída, ou a mesma palavra é resposta de dois efeitos opostos na mesma pergunta, a pergunta é reescrita. "Quer que eu transfira ou prefere continuar?" não entra: "sim" responderia às duas coisas.
+- **A mesma palavra tem efeitos diferentes em perguntas diferentes**, porque o efeito está gravado na expectativa, não na palavra: "ok" depois do check fecha o assunto; "ok" depois de "posso transferir você?" transfere (CB-012, CB-013). Nunca há lista global de "sim" e "não".
+- **Sem expectativa aberta, resposta curta não dispara ação** (O12): fica gravada como fala do cliente.
+- **Formas do cliente:** o passo 0.5 pode acrescentar formas do público ("bora", "fechou") a um tipo de pergunta. Forma nova que o cliente confirmou no turno seguinte entra na fila de revisão e, aprovada, no catálogo daquele tipo.
+- **Botão ou lista do WhatsApp**, quando a conexão permite: o id volta pronto e é âncora (A2).
+- A expectativa expira em 2 turnos, ou quando o cliente traz outra coisa (`substituida`); a pendência do assunto continua.
+
+### 8.6 Transições com guarda T0 a T8 (decisão de 28/12/2026)
+
+A guarda é conferida **no estado**, nunca na leitura. As guardas do porte P são numeradas T0 a T8 (os portões G1 a G5 são os de hospitalidade, seção 11.3):
+
+| Guarda | Transição | Condição conferida |
+|---|---|---|
+| T0 | Cortesia sem expectativa ("obrigado" solto) | Gravada; sem efeito no estado |
+| T1 | Ponta `aberta` → `respondida` | Entrada da base escolhida pelo Investigar, gravada em `fatos_ditos` antes do envio |
+| T2 | Pedido amplo → ponta `a_esclarecer` | Duas ou mais entradas claras; a pergunta de escolha sai do catálogo com as opções da base |
+| T3 | Assunto `ativo` → `resolvido` | Nenhuma ponta aberta **e** `check_de_fechamento` respondido `nada_mais` por ligação conferida; pergunta ou pedido no mesmo turno vence o fecho |
+| T4 | Coleta do assunto | Um dado do `pedir:` por vez; valor só pelo parser; dado corrigido substitui o anterior |
+| T5 | Anúncio da transferência ("posso transferir você?", "vou passar para o Financeiro") | Nenhum assunto da IA aberto e há assunto `para_equipe` |
+| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados |
+| T7 | Encerramento | Nenhum assunto aberto e nenhum para a equipe |
+| T8 | Limite de esclarecimentos | Três esclarecimentos seguidos sem avanço, ou o 3º dado inválido → para de perguntar e transfere |
+
+Regras: um assunto ativo por vez; assunto `aberto` → `ativo` só sem outro ativo, na ordem do cliente; **marca não conferida nunca satisfaz T3, T6 nem T4**; os limites do O9 (mensagem longa, turnos) e a expiração do O11 continuam antes de tudo; a tabela de transições (8.1) segue valendo para a posição do assunto ativo, e cada linha dela passa a citar a guarda que a autoriza.
+
+### 8.7 Registro do turno e Langfuse Cloud (decisão de 28/12/2026; O18)
+
+**Registro do turno, só de acréscimo.** Cada turno grava uma linha, nunca reescrita: a mensagem, a tradução bruta e a verificação F4, as ligações (trecho, alvo, âncora ou marca), o efeito da expectativa, a árvore por assunto (o que a busca trouxe e o que o Investigar escolheu), a guarda que decidiu, a agenda antes e depois, a orientação, a fala enviada e a expectativa gravada. O turno é uma função: estado anterior mais mensagem (com a tradução e os apontamentos gravados) dá o estado novo; por isso o **replay** refaz a decisão sem chamar modelo. Cada evento leva a versão esperada do estado; versão diferente da lida no início do turno não grava nem envia (F5). Os mesmos `conversa_id` (o ticket) e `turno_id` estão no banco, no Langfuse e na tabela de alertas.
+
+**Langfuse Cloud, obrigatório** (não self-hosted; um projeto por cliente; plano conforme o volume):
+
+| Chatbot | Langfuse | Como |
+|---|---|---|
+| Conversa (ticket) | Sessão | `session_id` = `conversa_id` |
+| Turno | Trace `turno` | id = `turno_id`; `user_id` = contato pseudonimizado; tags: `agente_id` (o slug do cliente), canal, versão do serviço |
+| Etapa | Observação | `carregar_contexto`, `traduzir` (generation), `ligar` (com o `apontar` como generation, quando roda), `investigar` (com a busca), `decidir`, `redigir` (generation), `verificar_redacao`, `enviar` |
+| Registro do turno | `metadata` | A tradução na `traduzir`, as ligações na `ligar`, a árvore e as lacunas na `investigar`, a guarda na `decidir`, a agenda antes e depois no trace; dado pessoal mascarado |
+
+**Os oito scores, gravados pelo código** (com `ScoreConfig` criado no projeto antes do primeiro cliente): `traducao_reprovada` (F4), `marca_nao_conferida` (quantas no turno, F4b), `lacuna_cobertura` (`sem_tipo`, `sem_dado`, `nenhuma`), `redacao_reprovada` (F8), `guarda` (T0 a T8), `resolvida_sem_humano` (sessão), `feedback_cliente` (sessão, se o canal der o sinal) e `leitura_correta` (revisão humana pela fila de anotação). Nenhum vem de juiz LLM.
+
+**Prompts com rótulo.** Os prompts do extrator, do apontador e do narrador vivem no Langfuse e são buscados pelo rótulo `production`; `production` e `staging` são rótulos protegidos; promover ou voltar uma versão é mover o rótulo; o prompt de reserva no repositório é a última versão aprovada, igual à do Langfuse; o trace registra a versão usada.
+
+**Datasets e juiz.** O gold set do cliente vive como dataset (um item por turno, com a tradução e a ligação esperadas); cada versão de prompt ou de modelo roda como experimento contra ele (anexo 4.4.1). Juiz LLM só na redação (tom, piso de hospitalidade, fidelidade à orientação), em amostra, calibrado contra rótulo humano. Trace com score negativo vai para o dataset e para a fila de anotação.
+
+**Alertas** (além dos de sempre): lacuna de cobertura repetida (o mesmo assunto três vezes em 7 dias → revisão); taxa de marca não conferida acima do normal da semana (→ termos); **volume para aprendizado** por `agente_id` (2 mil turnos com `leitura_correta` anotada, ou 90 dias de produção → abrir a decisão de fine-tuning com o dataset do cliente).
+
+**A partir do n8n:** não há integração nativa de tracing; as chamadas de modelo chegam pela OpenRouter com Broadcast, e o serviço grava o trace do turno, as observações e os scores pela API pública, com os ids do registro.
+
+Fontes (consultadas em 28/12/2026): [Langfuse — Data model](https://langfuse.com/docs/observability/data-model.md), [Scores data model](https://langfuse.com/docs/evaluation/scores/data-model.md), [Prompt version control](https://langfuse.com/docs/prompt-management/features/prompt-version-control.md), [Caching](https://langfuse.com/docs/prompt-management/features/caching.md), [LLM-as-a-Judge](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge.md), [n8n integration](https://langfuse.com/integrations/no-code/n8n.md).
+
+### 8.8 Migração de um chatbot aberto para o modelo por assuntos
+
+Nada vai ao cliente em produção antes de testado e auditado. A ordem:
+1. **Registro e Langfuse primeiro** (O18): o turno passa a gravar a tradução, a leitura e a decisão no formato da seção 8.7, ainda com a máquina antiga.
+2. **Termos e catálogo:** `termos:` em cada linha de `### ASSUNTOS` (seção 4.1.1); o parser aceita e confere (CB-016).
+3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-016 verdes na suíte, com a tradução dada.
+4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir.
+5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
+6. **Base de teste, piloto e go-live**, como na Etapa 0.
 
 ## 9. Regras de transferência (ordem fixa; vale a primeira)
 
@@ -667,7 +884,7 @@ A tabela completa, com as 15 regras do Resolver e o que cada nó faz, está em `
 3. Solicitação sem entrada na tabela de respostas (seção 10), ou com a mesma entrada já respondida no turno anterior (decisão de 03/12/2026, solicitação por solicitação). **Uma solicitação só** → `transfer` (motivo `duvida_sem_resposta`): a IA avisa que não tem essa informação, nomeando o assunto, e passa para quem pode ajudar. **Mais de uma, e alguma sem resposta** → a IA responde as que sabe, avisa as outras e pergunta "posso transferir você?" (`aguardando_confirmacao`); sim → `transfer` para o setor do assunto em andamento ou o geral, com todas as solicitações na nota; não → "posso ajudar em algo mais?". O extrator só aponta a entrada de cada pergunta (ou "nenhuma"); quem confere, decide e transfere é a máquina, e o estado guarda o desfecho de cada solicitação.
 4. Mesmo dado inválido 3 vezes → `transfer` (motivo `campo_invalido`).
 
-A posição de cada passo vem da tabela de transições (seção 8.1).
+A posição de cada passo vem da tabela de transições (seção 8.1), e cada transferência passa pela guarda T6 (seção 8.6): **aceite conferido** do "posso transferir você?", pedido explícito de pessoa ou assunto de reclamação com os dados coletados. Assunto ligado só por marca não conferida não transfere: a IA confirma o assunto antes.
 5. `sem_progresso` ≥ 3 → `transfer`. Responder uma dúvida conta como avanço.
 6. Assunto identificado e todos os dados dele coletados (ou, sem assuntos configurados, todos os campos) → a IA pergunta se pode ajudar em algo mais antes de passar (`oferecendo_ajuda`); "não" → `transfer` para o setor do assunto (fim do pré-atendimento). Assunto marcado `| abertura: reclamacao` transfere direto, sem a pergunta.
 7. Pedido que não bate com nenhum assunto configurado → `transfer` para o setor geral, com o pedido na nota.
@@ -742,9 +959,9 @@ Regras da tabela:
 - **Mesma entrada já respondida no turno anterior:** não repete o texto; transfere.
 - **Número, valor ou prazo que não está na entrada:** vale a resposta montada pela máquina (seção 5.1).
 
-O extrator não recebe a tabela inteira: a busca (seção 10.1) entrega a ele as 8 entradas mais próximas de cada pergunta, e ele escolhe uma por pergunta ou diz "nenhuma". Só as entradas escolhidas vão para o narrador.
+Ninguém recebe a tabela inteira: a busca (seção 10.1) traz as 8 entradas mais próximas de cada pergunta, e **o Investigar escolhe**, em código, a que responde (seção 8.4; decisão de 28/12/2026, no lugar do extrator escolher). Só as entradas escolhidas vão para o narrador. A tabela de respostas é parte do **pacote do cliente**, junto com os assuntos e os termos (4.1.1), o catálogo de perguntas (8.5) e a persona.
 
-**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco pode ter a linha `Dono: … | Atualizado: dd/mm/aaaa`; sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: só descreve os assuntos para o extrator. O extrator devolve o id, `nenhuma` ou `fora_do_negocio`; id que não existe, ou que não estava entre os candidatos mostrados, vale como `nenhuma`.
+**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco pode ter a linha `Dono: … | Atualizado: dd/mm/aaaa`; sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: descreve os assuntos para o apontador (lista fechada) e para o implantador escolher os termos. O Investigar escolhe o id entre os candidatos ou diz `nenhuma` (lacuna de cobertura); pergunta fora do negócio é recusa curta.
 
 ### 10.1 Busca híbrida nas informações (RAG) — decisão de 01/12/2026
 
@@ -755,8 +972,8 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | Indexar | código + embedding | Quando as informações mudam (o código compara a "impressão digital" do texto a cada turno), cada entrada é gravada com o texto, as palavras em português sem acento, os números e códigos que ela traz e o vetor de significado. Só as entradas novas pagam embedding |
 | Buscar | código + embedding | Só nos turnos que vão ao extrator, uma vez por pergunta da mensagem (03/12/2026). Cada pergunta, com o dado pessoal mascarado, é buscada de três jeitos, na base daquela empresa: por significado (20 mais próximas), por palavra (20) e por número ou código (exata). As três listas são juntadas (RRF) |
 | Reordenar | reranker | As 20 recebem uma nota de relevância; as **8 melhores** são os candidatos |
-| Escolher | extrator | Para cada pergunta, escolhe um dos candidatos dela, "nenhuma" ou "fora do negócio". Os candidatos vão na mensagem do turno, não nas instruções fixas, para o cache continuar valendo |
-| Decidir | código | Só vale entrada que estava entre os candidatos; o resto é "nenhuma" e transfere (O3). Embedding e reranker só ordenam; nunca decidem (seção 3.2) |
+| Escolher | código (Investigar) | Para cada pergunta, escolhe um dos candidatos pela nota do reranker, pelo código ou número exato e pelo atributo pedido no trecho; duas entradas parecidas → ponta `a_esclarecer`; nenhuma clara → lacuna de cobertura (seção 8.4; 28/12/2026, no lugar do extrator) |
+| Decidir | código | Só vale entrada que estava entre os candidatos; o resto é lacuna de cobertura (O3). Embedding e reranker só ordenam; o limiar da escolha fica em `config/faixas.yaml` e é calibrado com as perguntas-ouro (seção 3.3) |
 
 **Reservas** (O5, O6, O13), sempre marcadas no diagnóstico: embedding fora do ar ou acima de 2 s → busca por palavra e código; reranker fora do ar ou acima de 2 s → os 8 primeiros da lista juntada; banco da busca fora do ar → a tabela inteira (cabe pelo limite de tamanho). O cliente nunca fica sem resposta.
 
@@ -771,7 +988,7 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | Gemini embedding 1.536, sem reranker | 95,9% | 0,5% | +0,78 s | US$ 0 |
 | text-embedding-3-small + rerank-3-lite | 95,9% | 0,5% | +0,94 s | +US$ 0,031 |
 
-O que a medição ensinou: a busca híbrida acha a entrada certa entre as 8 em quase 100% das perguntas com qualquer embedding; o ganho vem de pôr a certa em primeiro e de o extrator escolher só entre poucos candidatos; dobrar as dimensões do embedding (1.536 → 3.072) não mudou nada; perguntas com número e código precisam da busca exata, porque o embedding sozinho erra com números. Toda troca de embedding, reranker, formato das informações ou instruções do extrator refaz a medição (`scripts/medir_rag.py`, bases em `tests/rag/`).
+O que a medição ensinou: a busca híbrida acha a entrada certa entre as 8 em quase 100% das perguntas com qualquer embedding; o ganho vem de pôr a certa em primeiro e de escolher só entre poucos candidatos (em 01/12 quem escolhia era o extrator; desde 28/12 é o Investigar, e a medição se refaz com o limiar da escolha); dobrar as dimensões do embedding (1.536 → 3.072) não mudou nada; perguntas com número e código precisam da busca exata, porque o embedding sozinho erra com números. Toda troca de embedding, reranker, formato das informações ou instruções do extrator refaz a medição (`scripts/medir_rag.py`, bases em `tests/rag/`).
 
 ## 11. Core e persona no chatbot
 
@@ -863,7 +1080,8 @@ E4 é a única com opinião humana, e por isso é cega: quem avalia não sabe qu
 1. **Toda transferência e toda dúvida sem resposta** da primeira semana (piloto) é lida: vira entrada nova na tabela de respostas, pergunta-ouro nova ou caso novo.
 2. **Toda fala reclamada** pelo cliente ou pela equipe vira caso de tom: a fala, o que estava errado, a orientação que a máquina mandou. Corrige-se o prompt ou a orientação, nunca a frase; roda-se E3 de novo.
 3. **Revisão mensal** com os indicadores da Etapa 0 (O15): contenção, transferências por motivo, tempo até o humano, E1 a E3 da última rodada. O que mudar passa pela seção 4.4.
-4. As conversas de referência são renovadas a cada seis meses, ou quando o negócio muda: entram conversas novas, saem as velhas, e o ciclo de 11.2.2 a 11.2.4 roda de novo.
+4. **Fila de revisão do modelo por assuntos** (28/12/2026), lida pelo Langfuse (seção 8.7): toda lacuna de cobertura vira entrada nova nas informações do negócio, assunto novo ou destino para a equipe; toda marca não conferida que o cliente confirmou vira termo novo do assunto (4.1.1), com aprovação; toda forma curta nova que o cliente confirmou vira forma do catálogo daquele tipo de pergunta (8.5). Cada inclusão leva um caso na suíte e o replay das conversas registradas antes de subir.
+5. As conversas de referência são renovadas a cada seis meses, ou quando o negócio muda: entram conversas novas, saem as velhas, e o ciclo de 11.2.2 a 11.2.4 roda de novo.
 
 **O que fica no repositório do cliente** (`clientes/<slug>/`): `referencia/conversas.md` (anonimizadas), `referencia/padrao-de-tom.md` (as falas marcadas e o que cada uma faz, as regras de estilo, o vocabulário), `perguntas-ouro.jsonl`, `medicoes/` (uma pasta por rodada, com data, critério, comando e resultado) e os exemplos do narrador quando forem próprios do cliente.
 
@@ -996,10 +1214,10 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 | 0.2 Pasta e quadro | Conferir a identidade do Git (autor e co-autor dos commits são o dono do repositório, seção 15.4; nenhuma co-autoria do agente); criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
 | 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas | + conversas de referência (seção 11.2)
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
-| 0.5 Conteúdo | Assuntos → setor → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono e data; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
+| 0.5 Conteúdo | Assuntos → setor → **termos** (seção 4.1.1, tirados das conversas reais) → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono e data; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
 | 0.6 Arquitetura no quadro | Com as informações do cliente, tomar as **decisões do cliente** (seção 4.3) no quadro: conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget (seção 4.2); mais assuntos, setores, dados e responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
 | 0.6b Medição | Medir antes de escolher (seção 4.4): extrator e narrador no teste de conversa com os casos do cliente; a busca com as perguntas-ouro do cliente; critério escrito antes; teste de generalização do tom (seção 11.2.4). Entre a arquitetura e o fluxo | Agente roda; arquiteto decide | `clientes/<slug>/medicoes/<data>/` com critério, comando e resultado |
-| 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e que a **máquina padrão** (seções 8 e 8.1) atende o cliente; preencher os parâmetros de cada bloco. Posição ou transição nova só com desenho, aprovação e casos, e vale para todos os clientes | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
+| 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e que a **máquina padrão** (seções 8 a 8.6: estado por assunto, ligação, árvore, catálogo de perguntas e guardas) atende o cliente; o **pacote do cliente** (assuntos com termos, setores, dados, informações do negócio, formas próprias do catálogo, persona) conferido; preencher os parâmetros de cada bloco. Posição ou transição nova só com desenho, aprovação e casos, e vale para todos os clientes | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
 | 0.8 Teste de mesa | No mínimo oito conversas (12.6), escritas com o cliente no piso de hospitalidade (seção 11.3), rodadas na suíte com os portões G1 a G5 | Implantador escreve com o cliente; agente transforma em casos | `tests/casos/<slug>/` verde; diálogos aprovados pelo cliente |
 | 0.9 Gate | Checklist (12.7) | Implantador | `gate-0.md` assinado, com data |
 
@@ -1165,9 +1383,9 @@ As conversas 2 (resposta curta) e 6 (dúvida com e sem entrada) exercitam a máq
 
 **Perguntas-ouro do cliente (busca, seção 10.1).** Além das oito conversas, cada entrada das informações do cliente ganha de 2 a 5 perguntas escritas do jeito que o público dele escreve (de preferência tiradas de conversas reais, anonimizadas), mais perguntas que não têm resposta nas informações e perguntas fora do negócio. A medição da busca roda com elas antes do gate.
 
-Os obrigatórios O1 a O17 não dependem do cliente: são provados uma vez na suíte do serviço. O teste de mesa confere que eles aparecem nas conversas do cliente (o aviso de assistente virtual na primeira fala, por exemplo).
+Os obrigatórios O1 a O18 não dependem do cliente: são provados uma vez na suíte do serviço. O teste de mesa confere que eles aparecem nas conversas do cliente (o aviso de assistente virtual na primeira fala, por exemplo).
 
-Para cada turno: a posição e a pergunta aberta antes do turno; o que o cliente diz; se a regra sem LLM resolveu; o que o extrator deve ler; o evento proposto e se a tabela de transições o aceitou; a posição depois; a entrada da tabela de respostas usada (ou "sem entrada"); o movimento e a fala. Faltou dado, regra ou ligação → volta para 0.5 ou 0.6. As conversas viram casos em `tests/casos/<slug>/` e são aprovadas pelo cliente como diálogos de amostra.
+Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o cliente diz; se a regra sem LLM resolveu; os trechos que o extrator deve devolver; a ligação de cada trecho (âncora A1 a A5, com a palavra, ou marca não conferida); o efeito da expectativa; a guarda que disparou (T0 a T8); a entrada que o Investigar escolheu (ou lacuna de cobertura); a agenda depois; o movimento e a fala. Em pelo menos uma conversa, dois pedidos na mesma mensagem (CB-010). Mensagem comum que liga só por marca não conferida volta para 0.5: falta termo. Faltou dado, regra ou ligação → volta para 0.5 ou 0.6. As conversas viram casos em `tests/casos/<slug>/` e são aprovadas pelo cliente como diálogos de amostra.
 
 ### 12.7 Gate da Etapa 0
 
@@ -1187,10 +1405,12 @@ Para cada turno: a posição e a pergunta aberta antes do turno; o que o cliente
 - [ ] Conversas de referência anonimizadas e `padrao-de-tom.md` preenchido; evals E1 a E4 aprovadas, inclusive a leitura humana cega e o teste de generalização do tom (seção 11.2)
 - [ ] Piso de hospitalidade (seção 11.3): portões G1 a G5 verdes e regras de forma conferidas em código nas falas do teste de mesa; rubrica de doze critérios na média do alvo; boas-vindas sem "como posso ajudar?" fixo, encerramento com a porta aberta; os pontos em aberto do porte P decididos e registrados no projeto do cliente
 - [ ] Nenhuma frase pronta no payload nem nos exemplos: orientação da máquina conferida (seção 7.1), variáveis resolvidas antes do narrador
-- [ ] Teste de mesa anotado com posição antes e depois e evento aceito ou recusado em cada turno; nenhum turno fora da tabela de transições
-- [ ] Casos TUR-001 a TUR-010 e CB-001 a CB-008 verdes na versão do serviço (seção 5.1)
+- [ ] Teste de mesa anotado com a agenda antes e depois, a ligação de cada trecho (âncora ou marca) e a guarda de cada turno; nenhum turno fora da tabela de transições
+- [ ] Pacote do cliente: todo assunto com termos (seção 4.1.1), nenhum termo genérico nem repetido; nas mensagens do teste de mesa, a ligação do assunto sai com âncora; toda pergunta da fala vem do catálogo (8.5)
+- [ ] Langfuse Cloud do cliente (O18): sessão, trace, observações por etapa, `agente_id` e os oito scores vistos num turno do teste fumaça; prompts por rótulo `production` com reserva no repositório
+- [ ] Casos TUR-001 a TUR-010 e CB-001 a CB-016 verdes na versão do serviço (seção 5.1)
 - [ ] Verificador de entrada e de saída de cada LLM conferido com os casos do cliente; nenhum campo de julgamento ou decisão no schema do extrator (seção 3.2, O17)
-- [ ] Obrigatórios O1 a O17 verdes na versão do serviço que vai atender o cliente (seção 3.1)
+- [ ] Obrigatórios O1 a O18 verdes na versão do serviço que vai atender o cliente (seção 3.1)
 - [ ] Decisões de julgamento por sinais em três faixas, com limiares calibrados nos conjuntos-ouro e o caminho seguro de cada campo; estabilidade de pelo menos 99% em cinco passagens (seção 3.3)
 - [ ] Execução com CLAUDE.md curto, plano ativo e travas T1 a T5 instaladas e provadas; o passo de go-live no estado `autorizado` (seção 15)
 - [ ] Decisões do cliente tomadas no quadro e registradas (seção 4.3): conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados
