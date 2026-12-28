@@ -73,8 +73,8 @@ Decidido por Matheus Pereira Ribeiro. Origem: MP-AI, commit `771eeca`.
   responsável, nada se edita nem se comita no passo. "Ok" na conversa não libera.
 - **Terminal:** o comando que escreve passa pela mesma regra da edição. Antes, dava para escrever pelo terminal no
   `AGENTS.md`, em `docs/plans/`, em `.git/hooks` e em qualquer arquivo fora do passo.
-- **Registro livre:** decisões, histórico, pendências e handoff não dependem do `autorizo`, para a decisão ser escrita
-  antes do passo. No MP-AI o `autorizo` vale também para eles. Foi a recomendação do diagnóstico; o "autorizo" do
-  Matheus veio sem ressalva a ela.
+- **Registro também depende do `autorizo`** (decisão do Matheus, 28/12/2026, 18h32: "tudo depende da minha
+  permissão", igual ao MP-AI). Decisões, histórico, pendências e handoff dispensam estar na lista de arquivos do
+  passo, mas não a palavra. A versão das 18h29 (`01f7f0c`) os deixava livres e foi corrigida no mesmo dia.
 - **Diferença de implementação:** o `trava.py` separa o comando como o shell, em vez de procurar `>` e nomes no texto.
   O hook do MP-AI, testado antes, bloqueia o próprio commit com `Co-Authored-By: Nome <e-mail>` e bloqueia `2>/dev/null`.

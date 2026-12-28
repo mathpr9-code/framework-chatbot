@@ -188,20 +188,20 @@ def sessao() -> None:
 
 
 def conferir_escrita(r: Path, plano: dict, rel: str, pasta: bool = False) -> None:
-    """A mesma regra para a edição e para o comando que escreve: protegido, registro livre, autorizo, escopo do passo."""
+    """A mesma regra para a edição e para o comando que escreve: protegido, autorizo, registro, escopo do passo."""
     if casa(rel, PROTEGIDOS) and not casa(rel, LIVRES):
         bloquear(f"{rel} é protegido: o plano, os planos aprovados, o AGENTS.md, o CLAUDE.md e as travas só o "
                  "responsável muda. Proponha a mudança na conversa.")
-    if casa(rel, plano.get("sempre_editaveis", [])):
-        return  # registro de decisão, histórico, pendências e handoff: a qualquer momento, sem autorizo
     p = passo_ativo(plano)
+    if p is not None and not autorizado(p):
+        bloquear(f"passo {p['id']} sem o 'autorizo' do responsável no campo autorizacao; nada se edita antes disso, nem "
+                 "registro. Ok na conversa não libera: apresente a proposta e espere")
+    if p is not None and casa(rel, plano.get("sempre_editaveis", [])):
+        return  # decisões, histórico, pendências e handoff: em qualquer passo autorizado, sem estar na lista dele
     if p is None or p["estado"] != "planejado":
         bloquear("não há passo ativo em andamento (passo_ativo com estado 'planejado'); nada se edita fora de "
                  "um passo aprovado. Passo implementado, validado ou autorizado só volta a ser editado se o "
                  "responsável o devolver a 'planejado'")
-    if not autorizado(p):
-        bloquear(f"passo {p['id']} sem o 'autorizo' do responsável no campo autorizacao; nada se edita antes disso. "
-                 "Ok na conversa não libera: apresente a proposta e espere")
     permitidos = p["arquivos_permitidos"]
     if pasta and any(pad.startswith(rel + "/") for pad in permitidos):
         return  # criar a pasta de um arquivo permitido
@@ -465,9 +465,8 @@ def conferir_proposta(ativo: dict) -> list[str]:
     return []
 
 
-def conferir_autorizacao(plano: dict, ativo: dict, staged: list[str]) -> list[str]:
-    livres = plano.get("sempre_editaveis", []) + PROTEGIDOS  # registro do agente e o que só o responsável edita
-    if autorizado(ativo) or (staged and all(casa(a, livres) for a in staged)):
+def conferir_autorizacao(ativo: dict) -> list[str]:
+    if autorizado(ativo):
         return []
     return [f"passo {ativo['id']}: sem o 'autorizo' do responsável no campo autorizacao"]
 
@@ -518,7 +517,7 @@ def conferir_passo() -> None:
     if ativo is None:
         print("TRAVA (regra 16): sem passo ativo", file=sys.stderr)
         sys.exit(2)
-    problemas = conferir_proposta(ativo) + conferir_autorizacao(plano, ativo, staged) + conferir_causa(ativo, staged) + conferir_remendo(r)
+    problemas = conferir_proposta(ativo) + conferir_autorizacao(ativo) + conferir_causa(ativo, staged) + conferir_remendo(r)
     if problemas:
         print("\n".join(f"TRAVA (regra 16): {p}" for p in problemas), file=sys.stderr)
         sys.exit(2)

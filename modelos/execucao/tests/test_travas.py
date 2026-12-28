@@ -161,7 +161,9 @@ def test_sem_autorizo_nada_se_escreve(projeto, texto):
     assert "autorizo" in editar(projeto, "app/servico.py").stderr
     assert "autorizo" in comando(projeto, "echo x > app/servico.py").stderr
     assert comando(projeto, "git status").returncode == 0  # ler continua livre
-    assert editar(projeto, "docs/decisoes/2026-12-28-algo.md").returncode == 0  # registrar também
+    for registro in ["docs/decisoes/2026-12-28-algo.md", "docs/historico.md", "docs/pendencias.md", "docs/plans/handoff.md"]:
+        assert "autorizo" in editar(projeto, registro).stderr, registro  # nem registro: tudo depende do responsável
+        assert "autorizo" in comando(projeto, f"echo x >> {registro}").stderr, registro
     contexto = json.loads(rodar(projeto, "sessao", {}).stdout)["hookSpecificOutput"]["additionalContext"]
     assert "SEM AUTORIZO" in contexto
 
@@ -341,9 +343,9 @@ def test_passo_sem_proposta_recusa_o_commit(repo):
     assert commit(repo, "app/servico.py", MSG) != 0
 
 
-def test_sem_autorizo_recusa_o_commit_do_passo_e_aceita_o_registro(repo):
+def test_sem_autorizo_recusa_todo_commit_inclusive_de_registro(repo):
     passo_ativo_do(repo, autorizacao={"texto": "ok", "por": "", "em": ""})
-    assert commit(repo, "docs/decisoes/2026-12-28-algo.md", MSG) == 0
+    assert commit(repo, "docs/decisoes/2026-12-28-algo.md", MSG) != 0
     assert commit(repo, "app/servico.py", MSG) != 0
 
 

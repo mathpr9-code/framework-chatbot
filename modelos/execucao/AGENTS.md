@@ -15,7 +15,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 - Tudo que não está escrito no passo ativo (recomendação, refatoração, dependência, arquivo novo, mudança de abordagem,
   passo ou plano novo) é proposta com contexto, no campo `proposta` do passo e na conversa: o quê, por quê, o que
   verificou, o que testou, o que muda. Só executa com o sim (regra 16). O sim é a palavra `autorizo`, escrita pelo
-  responsável no campo `autorizacao` do passo: ok na conversa não libera nada. O terminal passa pela mesma trava.
+  responsável no campo `autorizacao` do passo: ok na conversa não libera nada, e sem ela nem registro (decisão,
+  histórico, pendência, handoff) se escreve. O terminal passa pela mesma trava.
 - Toda decisão do responsável é registrada em `docs/decisoes/` antes de qualquer execução que dependa dela.
 - Ao fim da sessão: `docs/plans/handoff.md`, `docs/historico.md` e `docs/pendencias.md` atualizados.
 - Terminou o passo: mostre a evidência pedida e pare. Quem muda o estado (implementado → validado → autorizado) é o

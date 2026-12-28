@@ -1488,7 +1488,7 @@ nas de ontem, e ele fugiu do plano mais de uma vez. O erro é de arquitetura das
   quê, por quê, o que foi verificado, o que foi testado, o que muda) e, se é correção, com `causa`. O agente escreve a
   proposta na conversa; o responsável aprova e grava no plano. Sem proposta, a T3 recusa o commit do passo. O passo nasce com `autorizacao` vazia; quem escreve `autorizo` é o responsável.
 - **Proteções:** o AGENTS.md, o CLAUDE.md, os planos aprovados e o `plano-ativo.json` só o responsável muda (a T2
-  bloqueia); decisões, histórico, pendências e handoff o agente registra a qualquer momento (campo `sempre_editaveis` do
+  bloqueia); decisões, histórico, pendências e handoff o agente registra em qualquer passo que tenha o `autorizo`, sem estar na lista de arquivos dele (campo `sempre_editaveis` do
   plano).
 - **Os mesmos nomes do framework de IA** (`docs/plans/`, `handoff.md`, `docs/architecture/decisions/`,
   `config/faixas.yaml`, regras uma por etapa): quem trabalha num chatbot e numa IA encontra cada coisa no mesmo lugar.
@@ -1532,7 +1532,7 @@ Os estados são os mesmos do framework de IA (unificados em 09/12/2026). Só o r
 |---|---|---|
 | **T1** Plano ativo | `docs/plano-ativo.json` | É a fonte de cada trava: sem passo ativo no estado `planejado`, nada se edita; plano ilegível, tudo para |
 | **T2** Hooks do Claude Code | `.claude/settings.json` e `.claude/hooks/trava.py` | Edição sem o `autorizo` no passo ou fora dos arquivos dele; qualquer edição no plano, no AGENTS.md, no CLAUDE.md, nas próprias travas e em `.git/`; o mesmo pelo terminal: comando que escreve passa pela mesma regra da edição; comandos que contornam trava (`--no-verify`, `git commit -n`, `core.hooksPath`, `disableAllHooks`, push forçado, `reset --hard`); qualquer comando com `.env.keys`; publicação sem o passo `autorizado` |
-| **T3** Hooks do Git | `.githooks/` (`git config core.hooksPath .githooks`) | Commit com a verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>` na mensagem, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; nenhuma do agente, sem link de sessão nem assinatura de ferramenta). Pela regra 16: `ruff check` sujo (regras no `pyproject.toml`); e, pelo `trava.py conferir-passo --staged`, passo ativo sem `proposta` completa ou sem o `autorizo` (commit só de registro passa), passo `correcao` sem `causa` ou sem caso novo ou alterado em `tests/casos/` ou `tests/`, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, workaround, gambiarra) ou `except …: pass` em `app/` ou `src/` |
+| **T3** Hooks do Git | `.githooks/` (`git config core.hooksPath .githooks`) | Commit com a verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>` na mensagem, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; nenhuma do agente, sem link de sessão nem assinatura de ferramenta). Pela regra 16: `ruff check` sujo (regras no `pyproject.toml`); e, pelo `trava.py conferir-passo --staged`, passo ativo sem `proposta` completa ou sem o `autorizo`, passo `correcao` sem `causa` ou sem caso novo ou alterado em `tests/casos/` ou `tests/`, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, workaround, gambiarra) ou `except …: pass` em `app/` ou `src/` |
 | **T4** Testes das travas | `tests/test_travas.py` | Prova, com a entrada real que o Claude Code manda ao hook, que cada trava bloqueia o que deve e deixa passar o resto; confere o plano e o tamanho do CLAUDE.md. Testes de arquitetura do projeto (por exemplo, nenhum campo de julgamento no schema do extrator) entram aqui também |
 | **T5** CI no GitHub | `.github/workflows/travas.yml` | Repete a conferência, a regra 16 (com os arquivos do último commit), o `ruff` e os testes a cada push, fora do alcance do agente; com proteção de branch (quando o plano da conta permite), nada entra na principal com a T5 vermelha |
 
@@ -1551,7 +1551,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 - **Comando que escreve é edição.** A trava lê o comando como o shell lê e tira dele os arquivos que seriam escritos: redirecionamento, `sed -i`, `tee`, `cp`, `mv`, `rm`, `touch`, `mkdir`, `truncate`, `chmod`, `find -delete`, `git rm` e `git checkout --`, heredoc, `bash -c`, `python -c`, `node -e`. Cada arquivo passa pela regra da edição.
 - **Texto entre aspas não é escrita.** `git commit -m "a -> b"`, a linha `Co-Authored-By: Nome <e-mail>` e `2>/dev/null` passam.
 - **Alvo que não dá para ler é bloqueado** (`rm "$ALVO"`, `xargs rm`): o agente escreve o caminho por extenso.
-- **Registro continua livre.** Decisões, histórico, pendências e handoff (`sempre_editaveis`) não dependem do `autorizo`: a decisão precisa ser escrita antes de o passo que depende dela ser autorizado.
+- **Registro também depende do `autorizo`.** Decisões, histórico, pendências e handoff (`sempre_editaveis`) dispensam estar na lista de arquivos do passo, mas não dispensam a palavra do responsável. Sem ela, o agente mostra o texto da decisão na conversa; com ela, a decisão é a primeira coisa que ele escreve, antes da execução que depende dela.
 - **O limite.** A trava confere o comando, não o que um programa faz por dentro: `python scripts/x.py` pode escrever em qualquer lugar. Quem pega isso é a T3, que recusa no commit todo arquivo fora do passo, e a revisão do responsável.
 
 **Provas da regra 16** (em `tests/test_travas.py` e `tests/test_arquitetura.py`):
@@ -1559,7 +1559,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 | Caso | Resultado |
 |---|---|
 | Passo ativo com proposta incompleta | Commit recusado |
-| Passo sem `autorizo` (vazio, "ok", "sim") | Edição e comando que escreve bloqueados; leitura e registro passam; commit do passo recusado, commit só de registro aceito; a sessão abre com o aviso |
+| Passo sem `autorizo` (vazio, "ok", "sim") | Edição e comando que escreve bloqueados, inclusive em registro; leitura passa; todo commit recusado; a sessão abre com o aviso |
 | Terminal escrevendo em arquivo protegido (12 formas) ou fora do passo (15 formas) | Comando bloqueado |
 | Terminal no escopo do passo, leitura e commit com `<e-mail>` (12 formas) | Comando passa |
 | Passo `correcao` sem causa e sem caso | Commit recusado, com as duas faltas |

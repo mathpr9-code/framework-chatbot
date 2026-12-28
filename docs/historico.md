@@ -16,3 +16,4 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 - **28/12/2026, complemento da regra 16: o sim é `autorizo`, e o terminal passa pela trava.**
   - Decisão: complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
   - Prova: 109 provas (antes, 65); `ruff`, Bandit, `trava.py conferir .` e `trava.py conferir-passo .` limpos.
+  - Corrigido no mesmo dia por decisão do Matheus: os registros também dependem do `autorizo`.
