@@ -38,11 +38,11 @@ def test_estrutura_padrao_do_repositorio():
 
 
 def test_requirements_com_pytest_bandit_e_versoes_fixas():
-    linhas = [l.split("#")[0].strip() for l in (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines()]
-    linhas = [l for l in linhas if l and not l.startswith("-")]
+    linhas = [linha.split("#")[0].strip() for linha in (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines()]
+    linhas = [linha for linha in linhas if linha and not linha.startswith("-")]
     for pacote in ("pytest", "bandit"):
-        assert any(l.startswith(pacote + "==") for l in linhas), f"{pacote} precisa estar no requirements.txt"
-    soltas = [l for l in linhas if "==" not in l]
+        assert any(linha.startswith(pacote + "==") for linha in linhas), f"{pacote} precisa estar no requirements.txt"
+    soltas = [linha for linha in linhas if "==" not in linha]
     assert not soltas, "Dependência sem versão fixa (use ==): " + ", ".join(soltas)
 
 

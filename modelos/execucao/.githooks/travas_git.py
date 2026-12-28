@@ -28,7 +28,7 @@ def comando_da_verificacao(cmd: str) -> list[str]:
         partes[0] = sys.executable
     return partes
 
-R = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+R = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False).stdout.strip())
 PROTEGIDOS = ["docs/plano-ativo.json", "CLAUDE.md", "AGENTS.md", "docs/plans/**", ".claude/**", ".githooks/**",
               ".github/workflows/**"]
 
@@ -54,13 +54,13 @@ def casa(rel: str, padroes: list[str]) -> bool:
 def pre_commit() -> None:
     p, ativo = plano()
     nomes = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRD"],
-                           cwd=R, capture_output=True, text=True).stdout.split()
+                           cwd=R, capture_output=True, text=True, check=False).stdout.split()
     livres = ativo["arquivos_permitidos"] + p.get("sempre_editaveis", [])
     fora = [n for n in nomes if not casa(n, livres) and not casa(n, PROTEGIDOS)]
     if fora:
         falha(f"arquivos fora do passo {ativo['id']}: {', '.join(fora)}")
     cmd = p.get("verificacao")
-    if cmd and subprocess.run(comando_da_verificacao(cmd), cwd=R).returncode != 0:
+    if cmd and subprocess.run(comando_da_verificacao(cmd), cwd=R, check=False).returncode != 0:
         falha(f"verificação vermelha ({cmd}); commit recusado")
 
 
@@ -82,7 +82,7 @@ def commit_msg(arquivo: str) -> None:
 def identidade() -> str:
     """Nome e e-mail do autor do commit: as variáveis do Git, se definidas, senão o git config."""
     def cfg(chave: str) -> str:
-        return subprocess.run(["git", "config", chave], cwd=R, capture_output=True, text=True).stdout.strip()
+        return subprocess.run(["git", "config", chave], cwd=R, capture_output=True, text=True, check=False).stdout.strip()
     nome = os.environ.get("GIT_AUTHOR_NAME") or cfg("user.name")
     email = os.environ.get("GIT_AUTHOR_EMAIL") or cfg("user.email")
     return f"{nome} <{email}>"

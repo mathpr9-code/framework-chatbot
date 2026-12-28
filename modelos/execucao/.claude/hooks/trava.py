@@ -82,7 +82,7 @@ def validar_plano(plano: dict) -> list[str]:
                 erros.append(f"passo {p.get('id')}: falta '{campo}'")
         if p.get("estado") not in ESTADOS:
             erros.append(f"passo {p.get('id')}: estado '{p.get('estado')}' fora de {ESTADOS}")
-    if plano.get("passo_ativo") not in ids + [None]:
+    if plano.get("passo_ativo") not in [*ids, None]:
         erros.append("passo_ativo não existe na lista")
     return erros
 
@@ -116,7 +116,7 @@ def sincronia(r: Path) -> str:
     """R0 automático: compara o local com o GitHub no início da sessão. Só avisa; nunca bloqueia nem altera nada.
     Duas sessões (notebook e nuvem) no mesmo projeto, uma sem ver a outra, foi a causa de regras velhas em uso."""
     def git(*args: str, limite: int = 5) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", *args], cwd=r, capture_output=True, text=True, timeout=limite)
+        return subprocess.run(["git", *args], cwd=r, capture_output=True, text=True, timeout=limite, check=False)
     try:
         if git("rev-parse", "--abbrev-ref", "@{upstream}").returncode != 0:
             return "SINCRONIA: o ramo local não tem ramo remoto configurado; não dá para conferir se está atualizado."
@@ -231,10 +231,10 @@ def parar() -> None:
     except Exception:
         sys.exit(0)  # sem plano legível a edição já está bloqueada
     cmd = plano.get("verificacao")
-    mudou = subprocess.run(["git", "status", "--porcelain"], cwd=r, capture_output=True, text=True).stdout.strip()
+    mudou = subprocess.run(["git", "status", "--porcelain"], cwd=r, capture_output=True, text=True, check=False).stdout.strip()
     if not cmd or not mudou:
         sys.exit(0)
-    res = subprocess.run(comando_da_verificacao(cmd), cwd=r, capture_output=True, text=True, timeout=600)
+    res = subprocess.run(comando_da_verificacao(cmd), cwd=r, capture_output=True, text=True, timeout=600, check=False)
     if res.returncode != 0:
         fim = (res.stdout + res.stderr)[-1500:]
         print(json.dumps({"decision": "block",

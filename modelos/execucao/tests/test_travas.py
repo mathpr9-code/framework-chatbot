@@ -29,7 +29,7 @@ def projeto(tmp_path: Path) -> Path:
 def rodar(projeto: Path, uso: str, entrada: dict) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(projeto / TRAVA), uso], input=json.dumps(entrada),
                           capture_output=True, text=True, cwd=projeto,
-                          env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": ""})
+                          env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": ""}, check=False)
 
 
 def editar(projeto: Path, caminho: str) -> subprocess.CompletedProcess:
@@ -87,7 +87,7 @@ def test_falha_fechada_com_plano_ilegivel(projeto):
 
 def test_falha_fechada_com_entrada_ilegivel(projeto):
     r = subprocess.run([sys.executable, str(projeto / TRAVA), "editar"], input="não é json",
-                       capture_output=True, text=True, env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": ""})
+                       capture_output=True, text=True, env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": ""}, check=False)
     assert r.returncode == 2
 
 
@@ -141,26 +141,26 @@ def test_parar_nao_entra_em_laco(projeto):
 
 
 def test_parar_com_verificacao_vermelha_devolve_ao_agente(projeto):
-    subprocess.run(["git", "init", "-q"], cwd=projeto)
+    subprocess.run(["git", "init", "-q"], cwd=projeto, check=False)
     (projeto / "novo.txt").write_text("mudou", encoding="utf-8")
     p = plano(projeto)
     p["verificacao"] = f'"{sys.executable}" -c "import sys; sys.exit(1)"'
     gravar_plano(projeto, p)
     r = subprocess.run([sys.executable, str(projeto / TRAVA), "parar"], input="{}", capture_output=True, text=True,
-                       env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": shutil.os.environ.get("PATH", "")})
+                       env={"CLAUDE_PROJECT_DIR": str(projeto), "PATH": shutil.os.environ.get("PATH", "")}, check=False)
     assert json.loads(r.stdout)["decision"] == "block"
 
 
 # ---- conferência (T4/T5)
 
 def test_conferir_aceita_o_modelo(projeto):
-    r = subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)], capture_output=True, text=True, check=False)
     assert r.returncode == 0, r.stderr
 
 
 def conferir(projeto: Path) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(projeto / TRAVA), "conferir", str(projeto)],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, check=False)
 
 
 def test_conferir_recusa_claude_md_longo(projeto):
@@ -239,7 +239,7 @@ def commit(repo: Path, arquivo: str, msg: str) -> int:
     alvo.write_text("x", encoding="utf-8")
     subprocess.run(["git", "add", arquivo], cwd=repo, check=True)
     env = {k: v for k, v in shutil.os.environ.items() if not k.startswith("GIT_")}
-    return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True, env=env).returncode
+    return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True, env=env, check=False).returncode
 
 
 COAUTOR = "Co-Authored-By: t <t@t>"  # o próprio autor do repositório de teste
@@ -283,7 +283,7 @@ def _git(cwd: Path, *args: str) -> None:
 def _sessao_com_git(projeto: Path) -> str:
     r = subprocess.run([sys.executable, str(projeto / TRAVA), "sessao"], input="{}", capture_output=True, text=True,
                        cwd=projeto, env={"CLAUDE_PROJECT_DIR": str(projeto), "HOME": str(projeto),
-                                         "PATH": shutil.os.environ.get("PATH", "")})
+                                         "PATH": shutil.os.environ.get("PATH", "")}, check=False)
     assert r.returncode == 0
     return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
 
