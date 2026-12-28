@@ -150,7 +150,7 @@ def sincronia(r: Path) -> str:
                       "plano e decisões do GitHub podem ser mais novos que os daqui.")
     if frente:
         avisos.append(f"SINCRONIA: o local tem {frente} commit(s) que não estão no GitHub; a outra sessão não os vê. "
-                      "Proponha ao responsável enviar (git push), com o ok dele.")
+                      "Avise o responsável: o git push é dele, ou seu só com o passo no estado 'autorizado'.")
     return "\n".join(avisos)
 
 

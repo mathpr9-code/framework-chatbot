@@ -20,3 +20,6 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 - **28/12/2026, a trava lê o comando, em Bash e em PowerShell.**
   - Decisão: segundo complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
   - Prova: 45 casos novos vermelhos na trava anterior; 223 provas verdes na nova (antes, 109); `ruff`, Bandit, `trava.py conferir .` e `trava.py conferir-passo .` limpos.
+- **28/12/2026, todo `git push` é publicação, e o hook do commit vale no Windows.**
+  - Decisão: terceiro complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
+  - Prova: casos novos vermelhos antes da correção; 228 provas verdes (antes, 223).

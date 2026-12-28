@@ -206,7 +206,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 | Trava | O que bloqueia |
 |---|---|
 | T1 Plano ativo | Sem passo em execução, nada se edita; plano ilegível, tudo para. No início da sessão, avisa se o local está atrás do GitHub ou tem commits não enviados |
-| T2 Hooks do Claude Code | Edição sem o `autorizo` ou fora do passo, também pelo terminal, em Bash e em PowerShell (redirecionamento, `sed -i`, `cp`, `rm`, heredoc, `Set-Content`); ferramenta externa fora do passo (MCP que muda, banco, envio por HTTP); leitura das chaves; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar sem o passo `autorizado` |
+| T2 Hooks do Claude Code | Edição sem o `autorizo` ou fora do passo, também pelo terminal, em Bash e em PowerShell (redirecionamento, `sed -i`, `cp`, `rm`, heredoc, `Set-Content`); ferramenta externa fora do passo (MCP que muda, banco, envio por HTTP); leitura das chaves; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar (todo `git push`, deploy) sem o passo `autorizado` |
 | T3 Hooks do Git | Commit com testes vermelhos, com arquivo fora do passo, sem `Passo: <id>` na mensagem ou com co-autoria que não seja a do autor; e, pela regra 16, com `ruff` sujo, passo sem proposta ou sem o `autorizo`, correção sem causa ou sem caso novo na suíte, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, gambiarra, `except …: pass`) no código |
 | T4 Testes das travas | Prova que cada trava bloqueia de verdade, com a entrada real do hook |
 | T5 CI no GitHub | Repete tudo fora do alcance do agente |
@@ -215,7 +215,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (223 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (228 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 

@@ -1,0 +1,2 @@
+# No Windows o Git trocaria o fim de linha, e o shell não rodaria os hooks do commit (T3).
+.githooks/* text eol=lf

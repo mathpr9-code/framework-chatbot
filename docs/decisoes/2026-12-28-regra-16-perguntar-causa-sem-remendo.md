@@ -93,3 +93,12 @@ Autorizado por Matheus Pereira Ribeiro. Origem: MP-AI, commit `cd01356`.
   `autorizado`. A conferência de publicação passa a olhar o programa que roda, não a mensagem nem a leitura.
 - **O que ficou mais rígido:** código embutido que escreve (`python -c`, heredoc de Python) e curinga em escrita são
   bloqueados mesmo dentro do passo; o código vai para um arquivo do passo.
+
+## Complemento (28/12/2026, 18h52): todo `git push` é publicação, e o hook do commit vale no Windows
+
+Autorizado por Matheus Pereira Ribeiro.
+
+- **`git push`:** a regra só reconhecia a publicação quando o comando citava `main`; `git push` sozinho, estando na
+  `main`, passava. Todo `git push`, em qualquer ramo, exige agora o passo no estado `autorizado`.
+- **Fim de linha:** com `core.autocrlf=true`, padrão do Git no Windows, os hooks de `.githooks/` chegavam com CRLF e o
+  shell não os rodava. O `.gitattributes` do modelo mantém LF, como no MP-AI.

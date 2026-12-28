@@ -5,7 +5,7 @@
   "aprovado_em": "2026-12-04",
   "verificacao": "python -m pytest -q",
   "exigem_autorizacao": [
-    "\\bgit\\s+push\\b.*\\bmain\\b",
+    "\\bgit\\s+push\\b",
     "\\bdeploy\\b",
     "docker\\s+compose\\b.*\\bup\\b"
   ],

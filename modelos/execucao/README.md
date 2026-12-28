@@ -23,6 +23,7 @@ e as travas bloqueiam o que foge dele.
 | `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit` e `ruff` sempre |
 | `pyproject.toml` | T3 | Regras do `ruff`, as mesmas da referência do framework de IA |
 | `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
+| `.gitattributes` | T3 | Mantém o fim de linha dos hooks do commit no Windows; sem ele, o shell não os roda |
 | `.vscode/` | — | `pytest` no painel Testes, extensões recomendadas (Python, Python Debugger e Bandit) e configurações de depuração |
 
 ## Instalar

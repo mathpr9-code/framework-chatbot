@@ -297,6 +297,19 @@ def commit(repo: Path, arquivo: str, msg: str, conteudo: str = "VALOR = 1\n", ou
     return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True, env=env, check=False).returncode
 
 
+def test_hook_do_git_chega_com_fim_de_linha_lf_no_windows(tmp_path):
+    """Com core.autocrlf=true (padrão do Git no Windows) o shell não roda hook com CRLF, e o commit fica sem trava."""
+    origem, clone = tmp_path / "origem", tmp_path / "clone"
+    shutil.copytree(RAIZ / ".githooks", origem / ".githooks", ignore=shutil.ignore_patterns("__pycache__"))
+    if (RAIZ / ".gitattributes").is_file():
+        shutil.copy(RAIZ / ".gitattributes", origem)
+    for c in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *c], cwd=origem, check=True)
+    subprocess.run(["git", "clone", "-q", "-c", "core.autocrlf=true", str(origem), str(clone)], check=True)
+    for hook in ("pre-commit", "commit-msg"):
+        assert b"\r" not in (clone / ".githooks" / hook).read_bytes(), hook
+
+
 COAUTOR = "Co-Authored-By: t <t@t>"  # o próprio autor do repositório de teste
 
 
