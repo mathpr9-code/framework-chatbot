@@ -200,14 +200,14 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 - **instruções em três camadas** (seção 15.1): o `AGENTS.md` traz as regras de toda sessão, para qualquer agente, e um mapa de onde está cada coisa; o `CLAUDE.md` começa com `@AGENTS.md` e só acrescenta o que é do Claude Code (os dois juntos: até 200 linhas, padrão da Anthropic); regras de uma parte do código ficam em `.claude/rules/` e carregam só quando o agente mexe nela; planos aprovados, decisões, histórico e pendências ficam em `docs/` e são abertos quando o assunto aparece;
 - **plano ativo em arquivo** (`docs/plano-ativo.json`): passo, tipo (`construcao`, `correcao`, `medicao`), proposta com contexto (o quê, por quê, o que verificou, o que testou, o que muda), causa na correção, arquivos permitidos, critério escrito antes, evidência e estado (`planejado` → `implementado` → `validado` → `autorizado`), que só o responsável muda;
-- **regra 16, perguntar com contexto, corrigir na causa, sem remendo**: nada fora do passo ativo sem proposta e sem o sim; toda correção segue o rastro do turno até a etapa onde o erro nasceu e começa por um caso da suíte; nenhum `if` para um caso, `except` que engole erro, valor fixo para passar teste ou ajuste de prompt para tapar erro de código. É trava, não lembrete;
+- **regra 16, perguntar com contexto, corrigir na causa, sem remendo**: nada fora do passo ativo sem proposta e sem o sim, que é a palavra `autorizo` escrita pelo responsável no plano; toda correção segue o rastro do turno até a etapa onde o erro nasceu e começa por um caso da suíte; nenhum `if` para um caso, `except` que engole erro, valor fixo para passar teste ou ajuste de prompt para tapar erro de código. É trava, não lembrete;
 - **cinco travas**:
 
 | Trava | O que bloqueia |
 |---|---|
 | T1 Plano ativo | Sem passo em execução, nada se edita; plano ilegível, tudo para. No início da sessão, avisa se o local está atrás do GitHub ou tem commits não enviados |
-| T2 Hooks do Claude Code | Edição fora do passo; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar sem o passo `autorizado` |
-| T3 Hooks do Git | Commit com testes vermelhos, com arquivo fora do passo, sem `Passo: <id>` na mensagem ou com co-autoria que não seja a do autor; e, pela regra 16, com `ruff` sujo, passo sem proposta, correção sem causa ou sem caso novo na suíte, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, gambiarra, `except …: pass`) no código |
+| T2 Hooks do Claude Code | Edição sem o `autorizo` ou fora do passo, também pelo terminal (redirecionamento, `sed -i`, `cp`, `rm`, heredoc, `python -c`); mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar sem o passo `autorizado` |
+| T3 Hooks do Git | Commit com testes vermelhos, com arquivo fora do passo, sem `Passo: <id>` na mensagem ou com co-autoria que não seja a do autor; e, pela regra 16, com `ruff` sujo, passo sem proposta ou sem o `autorizo`, correção sem causa ou sem caso novo na suíte, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, gambiarra, `except …: pass`) no código |
 | T4 Testes das travas | Prova que cada trava bloqueia de verdade, com a entrada real do hook |
 | T5 CI no GitHub | Repete tudo fora do alcance do agente |
 
@@ -215,7 +215,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (65 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (109 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 

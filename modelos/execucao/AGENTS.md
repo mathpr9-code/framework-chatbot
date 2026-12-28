@@ -14,7 +14,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 - O plano, este arquivo, o CLAUDE.md, os planos aprovados e as travas só o responsável muda.
 - Tudo que não está escrito no passo ativo (recomendação, refatoração, dependência, arquivo novo, mudança de abordagem,
   passo ou plano novo) é proposta com contexto, no campo `proposta` do passo e na conversa: o quê, por quê, o que
-  verificou, o que testou, o que muda. Só executa com o sim (regra 16).
+  verificou, o que testou, o que muda. Só executa com o sim (regra 16). O sim é a palavra `autorizo`, escrita pelo
+  responsável no campo `autorizacao` do passo: ok na conversa não libera nada. O terminal passa pela mesma trava.
 - Toda decisão do responsável é registrada em `docs/decisoes/` antes de qualquer execução que dependa dela.
 - Ao fim da sessão: `docs/plans/handoff.md`, `docs/historico.md` e `docs/pendencias.md` atualizados.
 - Terminou o passo: mostre a evidência pedida e pare. Quem muda o estado (implementado → validado → autorizado) é o
@@ -53,7 +54,7 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, `ruff`, depuração no VS Code (seções 15.7 e 15.8).
 15. Instruções em três camadas, até 200 linhas no que carrega sempre (seção 15.1).
 16. Perguntar com contexto, corrigir na causa, sem remendo: nada fora do passo ativo sem proposta (o quê, por quê,
-    verificado, testado, impacto) e sem o sim; toda correção segue o rastro do turno (registro e trace no Langfuse)
+    verificado, testado, impacto) e sem o `autorizo` no passo; toda correção segue o rastro do turno (registro e trace no Langfuse)
     até a etapa onde o erro nasceu, o caso é escrito nela, a correção é feita nela e a suíte inteira roda depois;
     nenhum if para um caso, except que engole erro, valor fixo para passar teste ou ajuste de prompt para tapar erro
     de código. A trava do commit confere (trava.py conferir-passo, ruff; seção 15.3).

@@ -5,6 +5,7 @@
       "Read(./.env.*)",
       "Read(./**/.env.keys)",
       "Edit(./docs/plano-ativo.json)",
+      "Edit(./AGENTS.md)",
       "Edit(./CLAUDE.md)",
       "Edit(./.claude/**)",
       "Edit(./.githooks/**)",

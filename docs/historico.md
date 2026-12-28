@@ -13,3 +13,6 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
     - pytest do modelo com 65 provas (antes, 56);
     - `ruff check .` limpo, Bandit limpo, `trava.py conferir .` e `trava.py conferir-passo .` ok;
     - num repositório de teste, o commit com `FIXME` foi recusado, o com `import` não usado também, e a correção sem causa e sem caso foi recusada com as duas faltas.
+- **28/12/2026, complemento da regra 16: o sim é `autorizo`, e o terminal passa pela trava.**
+  - Decisão: complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
+  - Prova: 109 provas (antes, 65); `ruff`, Bandit, `trava.py conferir .` e `trava.py conferir-passo .` limpos.

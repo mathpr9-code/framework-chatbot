@@ -116,6 +116,56 @@ def test_comando_comum_passa(projeto, cmd):
     assert comando(projeto, cmd).returncode == 0
 
 
+# o terminal passa pela mesma trava que a edição
+
+@pytest.mark.parametrize("cmd", [
+    "sed -i 's/a/b/' AGENTS.md", "echo x >> AGENTS.md", "echo x > docs/plans/plano.md", "echo x > .git/hooks/pre-commit",
+    "cd docs && echo x > plano-ativo.json", "bash -c 'echo x > AGENTS.md'", "echo $(rm AGENTS.md)",
+    "python -c \"open('AGENTS.md','w').write('x')\"", "python - <<'EOF'\nopen('AGENTS.md','w').write('x')\nEOF",
+    "cat > AGENTS.md <<'EOF'\nx\nEOF", "git checkout -- AGENTS.md", "rm AGENT*.md",
+])
+def test_terminal_nao_escreve_no_protegido(projeto, cmd):
+    r = comando(projeto, cmd)
+    assert r.returncode == 2 and "protegido" in r.stderr, r.stderr
+
+
+@pytest.mark.parametrize("cmd", [
+    "echo x > app/maquina.py", "touch app/novo.py", "mkdir pasta_nova", "cp app/servico.py app/copia.py",
+    "mv app/servico.py app/outro.py", "echo x | tee app/maquina.py", "node -e \"fs.writeFileSync('app/a.js','x')\"",
+    "python3 <<EOF\nopen('app/maquina.py', 'w')\nEOF", "find app -name '*.py' -delete", "ls && rm -rf tests",
+    "ls | xargs rm", 'rm "$ALVO"', "cat .env.keys", "git -c core.hooksPath=/dev/null commit -m x", "git commit -anm x",
+])
+def test_terminal_nao_escreve_fora_do_passo(projeto, cmd):
+    assert comando(projeto, cmd).returncode == 2
+
+
+@pytest.mark.parametrize("cmd", [
+    "echo x > app/servico.py", "sed -i 's/a/b/' app/servico.py", "mkdir -p app/verificadores",
+    "cat > app/servico.py <<'EOF'\nx > AGENTS.md\nEOF", "echo x >> docs/historico.md",
+    "python -m pytest -q 2>&1 | tail -3", "ls app 2>/dev/null", "grep -rn 'a -> b' app", "python -c 'print(1 + 1)'",
+    'git commit -m "Ajuste: a -> b em AGENTS.md\n\nPasso: 1\n\nCo-Authored-By: t <t@exemplo.com.br>"',
+    "git add app/servico.py && git status", "cp CLAUDE.md app/servico.py",
+])
+def test_terminal_no_escopo_e_leitura_passam(projeto, cmd):
+    r = comando(projeto, cmd)
+    assert r.returncode == 0, r.stderr
+
+
+# ---- o sim é a palavra autorizo, no plano
+
+@pytest.mark.parametrize("texto", ["", "ok", "sim", "pode seguir"])
+def test_sem_autorizo_nada_se_escreve(projeto, texto):
+    p = plano(projeto)
+    p["passos"][1]["autorizacao"] = {"texto": texto, "por": "", "em": ""}
+    gravar_plano(projeto, p)
+    assert "autorizo" in editar(projeto, "app/servico.py").stderr
+    assert "autorizo" in comando(projeto, "echo x > app/servico.py").stderr
+    assert comando(projeto, "git status").returncode == 0  # ler continua livre
+    assert editar(projeto, "docs/decisoes/2026-12-28-algo.md").returncode == 0  # registrar também
+    contexto = json.loads(rodar(projeto, "sessao", {}).stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "SEM AUTORIZO" in contexto
+
+
 def test_publicar_exige_estado_autorizado(projeto):
     r = comando(projeto, "git push origin main")
     assert r.returncode == 2 and "autorizado" in r.stderr
@@ -288,6 +338,12 @@ MSG = f"Ajuste\n\nPasso: 1\n\n{COAUTOR}"
 
 def test_passo_sem_proposta_recusa_o_commit(repo):
     passo_ativo_do(repo, proposta={"o_que": "algo", "por_que": "", "verificado": "", "testado": "", "impacto": ""})
+    assert commit(repo, "app/servico.py", MSG) != 0
+
+
+def test_sem_autorizo_recusa_o_commit_do_passo_e_aceita_o_registro(repo):
+    passo_ativo_do(repo, autorizacao={"texto": "ok", "por": "", "em": ""})
+    assert commit(repo, "docs/decisoes/2026-12-28-algo.md", MSG) == 0
     assert commit(repo, "app/servico.py", MSG) != 0
 
 

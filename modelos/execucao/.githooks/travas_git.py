@@ -73,7 +73,7 @@ def pre_commit() -> None:
     regra16 = subprocess.run([sys.executable, str(R / ".claude/hooks/trava.py"), "conferir-passo", str(R),
                               "--staged", " ".join(nomes)], cwd=R, check=False)
     if regra16.returncode != 0:
-        falha("passo sem proposta, correção sem causa ou sem caso, ou remendo no código (regra 16)")
+        falha("passo sem proposta ou sem autorizo, correção sem causa ou sem caso, ou remendo no código (regra 16)")
 
 
 def commit_msg(arquivo: str) -> None:

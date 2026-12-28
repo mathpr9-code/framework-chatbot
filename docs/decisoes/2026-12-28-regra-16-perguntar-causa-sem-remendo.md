@@ -64,3 +64,17 @@ registrada, a causa fica mapeada e o remendo é recusado antes do commit.
 Os chatbots já abertos, como o `mp-chatbot-service`, recebem a regra pelo prompt da página de reorganizar, como passo
 próprio no plano ativo, depois do que já está em execução. Nenhum chatbot em produção muda antes de testado e
 auditado.
+
+## Complemento (28/12/2026, 18h29): o sim é a palavra `autorizo`, e o terminal não é furo
+
+Decidido por Matheus Pereira Ribeiro. Origem: MP-AI, commit `771eeca`.
+
+- **`autorizo`:** o passo ganha o campo `autorizacao` (`texto`, `por`, `em`). Sem a palavra `autorizo`, escrita pelo
+  responsável, nada se edita nem se comita no passo. "Ok" na conversa não libera.
+- **Terminal:** o comando que escreve passa pela mesma regra da edição. Antes, dava para escrever pelo terminal no
+  `AGENTS.md`, em `docs/plans/`, em `.git/hooks` e em qualquer arquivo fora do passo.
+- **Registro livre:** decisões, histórico, pendências e handoff não dependem do `autorizo`, para a decisão ser escrita
+  antes do passo. No MP-AI o `autorizo` vale também para eles. Foi a recomendação do diagnóstico; o "autorizo" do
+  Matheus veio sem ressalva a ela.
+- **Diferença de implementação:** o `trava.py` separa o comando como o shell, em vez de procurar `>` e nomes no texto.
+  O hook do MP-AI, testado antes, bloqueia o próprio commit com `Co-Authored-By: Nome <e-mail>` e bloqueia `2>/dev/null`.
