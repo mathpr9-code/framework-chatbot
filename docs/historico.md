@@ -1,0 +1,15 @@
+# Histórico
+
+Passos concluídos no repositório do Framework Chatbot, com data e prova.
+
+- **28/12/2026, Framework 2.13: conversa gerenciada por assuntos e Langfuse Cloud obrigatório.**
+  - Decisão: `docs/decisoes/2026-12-28-gerenciamento-da-conversa.md`; plano: `docs/plans/2026-12-28-gerenciamento-da-conversa.md`.
+  - Commits: `5796469` aqui e `55ffcf8` no serviço.
+- **28/12/2026, regra 16 como trava: perguntar com contexto, corrigir na causa, sem remendo.**
+  - Decisão: `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
+  - Lint mecânico do modelo em commit separado (`fcdd8cc`): 15 PLW1510, 4 E741 e 1 RUF005.
+  - Novos no modelo: `trava.py conferir-passo`, `ruff` no pre-commit e no CI, `pyproject.toml`, e os campos `tipo`, `proposta` e `causa` no `plano-ativo.json`.
+  - Prova:
+    - pytest do modelo com 65 provas (antes, 56);
+    - `ruff check .` limpo, Bandit limpo, `trava.py conferir .` e `trava.py conferir-passo .` ok;
+    - num repositório de teste, o commit com `FIXME` foi recusado, o com `import` não usado também, e a correção sem causa e sem caso foi recusada com as duas faltas.

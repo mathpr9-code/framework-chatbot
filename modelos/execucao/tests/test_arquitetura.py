@@ -40,7 +40,7 @@ def test_estrutura_padrao_do_repositorio():
 def test_requirements_com_pytest_bandit_e_versoes_fixas():
     linhas = [linha.split("#")[0].strip() for linha in (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines()]
     linhas = [linha for linha in linhas if linha and not linha.startswith("-")]
-    for pacote in ("pytest", "bandit"):
+    for pacote in ("pytest", "bandit", "ruff"):
         assert any(linha.startswith(pacote + "==") for linha in linhas), f"{pacote} precisa estar no requirements.txt"
     soltas = [linha for linha in linhas if "==" not in linha]
     assert not soltas, "Dependência sem versão fixa (use ==): " + ", ".join(soltas)
@@ -50,3 +50,15 @@ def test_segredos_e_configuracao_pessoal_fora_do_git():
     regras = (RAIZ / ".gitignore").read_text(encoding="utf-8").splitlines()
     for regra in [".env*", "!.env.example", ".claude/settings.local.json"]:
         assert regra in regras, f"Falta no .gitignore: {regra}"
+
+
+def test_modelo_limpo_pela_regra_16():
+    """O próprio modelo passa na regra 16 e no ruff: o passo ativo tem proposta e nada no código é remendo."""
+    import subprocess
+    import sys
+    passo = subprocess.run([sys.executable, str(RAIZ / ".claude/hooks/trava.py"), "conferir-passo", str(RAIZ)],
+                           capture_output=True, text=True, check=False)
+    assert passo.returncode == 0, passo.stderr
+    lint = subprocess.run([sys.executable, "-m", "ruff", "check", "--quiet", "."], cwd=RAIZ,
+                          capture_output=True, text=True, check=False)
+    assert lint.returncode == 0, lint.stdout

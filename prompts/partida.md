@@ -55,4 +55,7 @@ Regras de trabalho:
     das conversas reais; toda pergunta da fala sai do catálogo (8.5) e vira expectativa antes do envio.
 18. Langfuse Cloud desde o primeiro turno de teste (O18, seção 8.7): sessão, trace, observações por
     etapa, agente_id e os oito scores; prompts por rótulo production com reserva no repositório.
+19. Regra 16 (seção 15.3): o que não está no passo ativo é proposta com contexto (o quê, por quê,
+    o que verificou, o que testou, o que muda) e só se faz com o meu sim; correção segue o rastro
+    até a etapa onde o erro nasceu, com causa no passo e caso novo antes; nada de remendo.
 ```

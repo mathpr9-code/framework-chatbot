@@ -14,13 +14,14 @@ e as travas bloqueiam o que foge dele.
 | `config/faixas.yaml` | — | Limiares das três faixas por campo (seção 3.3) |
 | `docs/decisoes/` | — | Uma decisão do responsável por arquivo, com data, motivo e o que muda |
 | `docs/historico.md`, `docs/pendencias.md` | — | Passos concluídos com prova; o que está em aberto |
-| `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo. No início da sessão, a trava também compara o local com o GitHub e avisa se está atrás ou com commits não enviados |
+| `docs/plano-ativo.json` | T1 | Passo ativo, arquivos permitidos, critério, evidência e estado de cada passo, com `tipo`, `proposta` (o quê, por quê, verificado, testado, impacto) e, na correção, `causa` (etapa, fronteira, rastro), pela regra 16. No início da sessão, a trava também compara o local com o GitHub e avisa se está atrás ou com commits não enviados |
 | `.claude/settings.json` + `.claude/hooks/trava.py` | T2 | Bloqueia edição fora do passo, mudança no plano e nas travas, e comandos que contornam a trava |
-| `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>`, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; sem link de sessão nem assinatura de ferramenta) |
+| `.githooks/` | T3 | Recusa commit com verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>`, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; sem link de sessão nem assinatura de ferramenta); com `ruff` sujo; e, pelo `trava.py conferir-passo` (regra 16), passo sem proposta, correção sem causa ou sem caso novo em `tests/casos/` ou `tests/`, ou remendo em `app/` e `src/` |
 | `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
 | `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
 | `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
-| `requirements.txt` | — | Dependências com versão fixa; `pytest` e `bandit` sempre |
+| `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit` e `ruff` sempre |
+| `pyproject.toml` | T3 | Regras do `ruff`, as mesmas da referência do framework de IA |
 | `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
 | `.vscode/` | — | `pytest` no painel Testes, extensões recomendadas (Python, Python Debugger e Bandit) e configurações de depuração |
 

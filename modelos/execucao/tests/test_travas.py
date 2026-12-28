@@ -19,7 +19,7 @@ TRAVA = ".claude/hooks/trava.py"
 
 @pytest.fixture()
 def projeto(tmp_path: Path) -> Path:
-    for item in [".claude", ".githooks", "docs", "config", "CLAUDE.md", "AGENTS.md"]:
+    for item in [".claude", ".githooks", "docs", "config", "CLAUDE.md", "AGENTS.md", "pyproject.toml"]:
         origem = RAIZ / item
         destino = tmp_path / item
         shutil.copytree(origem, destino) if origem.is_dir() else shutil.copy(origem, destino)
@@ -233,11 +233,12 @@ def repo(projeto: Path) -> Path:
     return projeto
 
 
-def commit(repo: Path, arquivo: str, msg: str) -> int:
-    alvo = repo / arquivo
-    alvo.parent.mkdir(parents=True, exist_ok=True)
-    alvo.write_text("x", encoding="utf-8")
-    subprocess.run(["git", "add", arquivo], cwd=repo, check=True)
+def commit(repo: Path, arquivo: str, msg: str, conteudo: str = "VALOR = 1\n", outros: tuple[str, ...] = ()) -> int:
+    for nome in (arquivo, *outros):
+        alvo = repo / nome
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_text(conteudo if nome == arquivo else "{}\n", encoding="utf-8")
+        subprocess.run(["git", "add", nome], cwd=repo, check=True)
     env = {k: v for k, v in shutil.os.environ.items() if not k.startswith("GIT_")}
     return subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, capture_output=True, env=env, check=False).returncode
 
@@ -270,6 +271,55 @@ def test_registro_de_decisao_entra_no_commit_de_qualquer_passo(repo):
 def test_co_autoria_e_so_do_autor(repo, msg):
     assert commit(repo, "app/servico.py", msg) != 0
 
+
+
+# ---- regra 16 no commit: proposta com contexto, causa na correção, sem remendo, ruff limpo
+
+def passo_ativo_do(repo: Path, **campos) -> None:
+    p = plano(repo)
+    ativo = next(x for x in p["passos"] if x["id"] == p["passo_ativo"])
+    ativo.update(campos)
+    gravar_plano(repo, p)
+
+
+CAUSA = {"etapa": "1 Carregar contexto", "fronteira": "F3", "rastro": "trace 0f3a"}
+MSG = f"Ajuste\n\nPasso: 1\n\n{COAUTOR}"
+
+
+def test_passo_sem_proposta_recusa_o_commit(repo):
+    passo_ativo_do(repo, proposta={"o_que": "algo", "por_que": "", "verificado": "", "testado": "", "impacto": ""})
+    assert commit(repo, "app/servico.py", MSG) != 0
+
+
+def test_correcao_sem_causa_e_sem_caso_recusa_o_commit(repo):
+    passo_ativo_do(repo, tipo="correcao")
+    assert commit(repo, "app/servico.py", MSG) != 0
+
+
+def test_correcao_com_causa_mas_sem_caso_recusa_o_commit(repo):
+    passo_ativo_do(repo, tipo="correcao", causa=CAUSA)
+    assert commit(repo, "app/servico.py", MSG) != 0
+
+
+def test_correcao_com_causa_e_caso_passa(repo):
+    p = plano(repo)
+    ativo = next(x for x in p["passos"] if x["id"] == p["passo_ativo"])
+    ativo.update(tipo="correcao", causa=CAUSA, arquivos_permitidos=[*ativo["arquivos_permitidos"], "tests/casos/**"])
+    gravar_plano(repo, p)
+    assert commit(repo, "app/servico.py", MSG, outros=("tests/casos/60_erro_novo.json",)) == 0
+
+
+@pytest.mark.parametrize("conteudo", [
+    "VALOR = 1  # FIXME: depois\n",
+    "VALOR = 1  # gambiarra para o caso do cliente\n",
+    "try:\n    VALOR = int('1')\nexcept ValueError:\n    pass\n",
+])
+def test_remendo_no_codigo_recusa_o_commit(repo, conteudo):
+    assert commit(repo, "app/servico.py", MSG, conteudo=conteudo) != 0
+
+
+def test_ruff_sujo_recusa_o_commit(repo):
+    assert commit(repo, "app/servico.py", MSG, conteudo="import os\nVALOR = 1\n") != 0
 
 # ---- sincronia no início da sessão (R0 automático)
 

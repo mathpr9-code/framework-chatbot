@@ -2,7 +2,8 @@
 """T3: travas do Git (framework, seção 15). Ativar uma vez por clone: git config core.hooksPath .githooks
 
     pre-commit : a verificação do plano verde e só arquivos do passo ativo (mais os protegidos, que só o
-                 responsável edita) no commit
+                 responsável edita) no commit; ruff limpo; regra 16 conferida (trava.py conferir-passo: proposta
+                 do passo, causa e caso na correção, nenhum remendo no código)
     commit-msg : a mensagem cita o passo ativo ("Passo: <id>") e a co-autoria é do próprio autor: uma linha
                  "Co-Authored-By: <autor> <email do autor>", nenhuma outra, sem link de sessão nem assinatura de
                  ferramenta (regra de commits do framework, 09/12/2026)
@@ -62,6 +63,17 @@ def pre_commit() -> None:
     cmd = p.get("verificacao")
     if cmd and subprocess.run(comando_da_verificacao(cmd), cwd=R, check=False).returncode != 0:
         falha(f"verificação vermelha ({cmd}); commit recusado")
+    pastas = [d for d in ("app", "src", "scripts", "tests", ".claude/hooks", ".githooks") if (R / d).is_dir()]
+    try:
+        lint = subprocess.run([sys.executable, "-m", "ruff", "check", "--quiet", *pastas], cwd=R, check=False)
+    except OSError as erro:
+        falha(f"ruff não rodou ({erro}); instale o requirements.txt")
+    if lint.returncode != 0:
+        falha("ruff encontrou problema; código limpo é regra (16). Rode: python -m ruff check")
+    regra16 = subprocess.run([sys.executable, str(R / ".claude/hooks/trava.py"), "conferir-passo", str(R),
+                              "--staged", " ".join(nomes)], cwd=R, check=False)
+    if regra16.returncode != 0:
+        falha("passo sem proposta, correção sem causa ou sem caso, ou remendo no código (regra 16)")
 
 
 def commit_msg(arquivo: str) -> None:

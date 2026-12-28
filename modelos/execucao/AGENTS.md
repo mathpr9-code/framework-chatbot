@@ -11,15 +11,18 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 - Fale sempre em português com o responsável.
 - O plano em execução é `docs/plano-ativo.json`. Execute só o passo ativo, nos arquivos que ele permite. Fora disso a
   trava bloqueia: não tente contornar; explique na conversa o que precisa e por quê.
-- O plano, este arquivo, o CLAUDE.md, os planos aprovados e as travas só o responsável muda. Mudança de escopo, passo
-  novo ou plano novo: proponha na conversa e espere a aprovação.
+- O plano, este arquivo, o CLAUDE.md, os planos aprovados e as travas só o responsável muda.
+- Tudo que não está escrito no passo ativo (recomendação, refatoração, dependência, arquivo novo, mudança de abordagem,
+  passo ou plano novo) é proposta com contexto, no campo `proposta` do passo e na conversa: o quê, por quê, o que
+  verificou, o que testou, o que muda. Só executa com o sim (regra 16).
 - Toda decisão do responsável é registrada em `docs/decisoes/` antes de qualquer execução que dependa dela.
 - Ao fim da sessão: `docs/plans/handoff.md`, `docs/historico.md` e `docs/pendencias.md` atualizados.
 - Terminou o passo: mostre a evidência pedida e pare. Quem muda o estado (implementado → validado → autorizado) é o
   responsável. Testes verdes não autorizam publicar.
 - Dúvida real: pergunte. O que já foi decidido (aqui, em `docs/decisoes/` ou no plano) não se pergunta de novo.
 - Erro de modelo se corrige na arquitetura (tirar atribuição do LLM, pôr verificação em código), nunca com remendo de
-  prompt. Todo erro vira caso da suíte antes da correção.
+  prompt. Todo erro vira caso da suíte antes da correção, escrito na etapa onde o erro nasceu, achada pelo rastro do
+  turno (registro e trace no Langfuse); o passo `correcao` leva a `causa` (regra 16).
 
 ## Regras do framework — uma por etapa
 
@@ -47,14 +50,20 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
 13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
     verdes; publicação só no estado `autorizado` (seção 15).
-14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, depuração no VS Code (seções 15.7 e 15.8).
+14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, `ruff`, depuração no VS Code (seções 15.7 e 15.8).
 15. Instruções em três camadas, até 200 linhas no que carrega sempre (seção 15.1).
+16. Perguntar com contexto, corrigir na causa, sem remendo: nada fora do passo ativo sem proposta (o quê, por quê,
+    verificado, testado, impacto) e sem o sim; toda correção segue o rastro do turno (registro e trace no Langfuse)
+    até a etapa onde o erro nasceu, o caso é escrito nela, a correção é feita nela e a suíte inteira roda depois;
+    nenhum if para um caso, except que engole erro, valor fixo para passar teste ou ajuste de prompt para tapar erro
+    de código. A trava do commit confere (trava.py conferir-passo, ruff; seção 15.3).
 
 O como de cada regra, para a parte do código em que ela vale, está em `.claude/rules/`.
 
 ## Stack (framework, seção 15.8)
 
-- Python, `pytest` como suíte, Bandit na segurança do código e `requirements.txt` com versão fixa (`==`).
+- Python, `pytest` como suíte, Bandit na segurança do código, `ruff` no código limpo (regras no `pyproject.toml`) e
+  `requirements.txt` com versão fixa (`==`).
   Dependência nova entra no `requirements.txt` no mesmo commit em que entra no código.
 
 ## Comandos
@@ -62,7 +71,9 @@ O como de cada regra, para a parte do código em que ela vale, está em `.claude
 ```
 python -m pip install -r requirements.txt          # dependências
 python -m bandit -q -ll -r . -x ./tests,./.venv    # segurança do código
+python -m ruff check .                             # código limpo (regra 16)
 python -m pytest -q                                # verificação (precisa estar verde)
+python .claude/hooks/trava.py conferir-passo .     # proposta, causa e remendo (regra 16)
 python .claude/hooks/trava.py conferir .           # plano, instruções e referências
 git config core.hooksPath .githooks                # uma vez por clone: liga a trava do Git
 ```

@@ -9,11 +9,24 @@
     "\\bdeploy\\b",
     "docker\\s+compose\\b.*\\bup\\b"
   ],
+  "campos_do_passo": {
+    "tipo": "construcao | correcao | medicao",
+    "proposta": "obrigatória em todo passo: o_que, por_que, verificado, testado, impacto (regra 16; a T3 recusa commit sem ela)",
+    "causa": "obrigatória em passo correcao: etapa (onde o erro nasceu: etapa 1 a 6 do turno ou passo 1 a 8 da máquina), fronteira (F3, F4, F4b, F5, F8, F9), rastro (id do trace no Langfuse ou do registro do turno); a T3 exige caso novo ou alterado em tests/casos/ ou tests/"
+  },
   "passo_ativo": "1",
   "passos": [
     {
       "id": "0",
       "titulo": "Registro do plano e das travas",
+      "tipo": "construcao",
+      "proposta": {
+        "o_que": "registrar o plano e ligar as travas T1 a T5",
+        "por_que": "sem trava a regra escrita não segura o agente",
+        "verificado": "plano-ativo.json válido; CLAUDE.md e AGENTS.md abaixo de 200 linhas",
+        "testado": "python -m pytest -q tests/test_travas.py",
+        "impacto": "o agente só edita o passo ativo; commit só com a verificação verde"
+      },
       "arquivos_permitidos": [
         "docs/**"
       ],
@@ -25,6 +38,14 @@
     {
       "id": "1",
       "titulo": "Verificador do contexto",
+      "tipo": "construcao",
+      "proposta": {
+        "o_que": "verificador do contexto antes de qualquer modelo (F3)",
+        "por_que": "estado, histórico e configuração lidos do banco precisam ser conferidos antes de virar entrada de LLM",
+        "verificado": "todo estado produzido pelos casos da suíte",
+        "testado": "tests/test_verificador_contexto.py com um caso por campo do estado",
+        "impacto": "app/verificadores/contexto.py e app/servico.py; nenhuma mudança de prompt"
+      },
       "arquivos_permitidos": [
         "app/verificadores/contexto.py",
         "app/servico.py",
@@ -38,6 +59,19 @@
     {
       "id": "2",
       "titulo": "Decisor por sinais em três faixas",
+      "tipo": "correcao",
+      "proposta": {
+        "o_que": "a definir pelo responsável antes de ativar o passo",
+        "por_que": "a definir",
+        "verificado": "a definir",
+        "testado": "a definir",
+        "impacto": "a definir"
+      },
+      "causa": {
+        "etapa": "a definir (etapa 1 a 6 do turno ou passo 1 a 8 da máquina)",
+        "fronteira": "a definir",
+        "rastro": "a definir (id do trace no Langfuse ou do registro do turno)"
+      },
       "arquivos_permitidos": [],
       "criterio": "a definir pelo responsável antes de ativar o passo",
       "evidencia": "a definir",

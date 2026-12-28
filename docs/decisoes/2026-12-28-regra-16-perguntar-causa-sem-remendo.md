@@ -1,0 +1,66 @@
+# Regra 16: perguntar com contexto, corrigir na causa, sem remendo — e tudo isso como trava
+
+- **Data:** 28/12/2026
+- **Quem decidiu:** Matheus Pereira Ribeiro
+- **Origem:** framework de IA (MP-AI), commit `ad74bb6`, decisão `2026-12-28-regra-18-perguntar-causa-sem-remendo.md`.
+  No porte P a regra é a **16**; a 15 continua sendo a das três camadas.
+
+## Decisão
+
+Entra no bloco "Regras do framework — uma por etapa" do `modelos/execucao/AGENTS.md` a regra 16. Ela é uma trava,
+não um lembrete:
+
+1. **Perguntar com contexto.** O que o agente de código for fazer fora do passo ativo é proposta antes de ser ação,
+   e só se executa com o sim. Entram aqui: recomendação, refatoração, dependência, arquivo novo, mudança de abordagem,
+   passo ou plano novo. A proposta traz o contexto inteiro:
+   - o que pretende fazer;
+   - por que esse caminho;
+   - o que já verificou;
+   - o que já testou;
+   - o que muda.
+
+   O campo `proposta` do passo (`o_que`, `por_que`, `verificado`, `testado`, `impacto`) registra isso no plano, além
+   da conversa.
+2. **Corrigir na causa, nunca o sintoma.** Toda correção segue o rastro do turno (registro do turno e trace no
+   Langfuse) até a etapa onde o erro nasceu: uma das etapas 1 a 6 do turno, ou um dos passos 1 a 8 da máquina. No
+   chatbot, um erro do narrador costuma nascer no Carregar contexto ou na orientação montada pela máquina. O caso é
+   escrito nessa etapa, a correção é feita nela e a suíte inteira roda depois. Um passo `correcao` leva `causa`
+   (`etapa`, `fronteira`, `rastro`) e exige caso novo ou alterado em `tests/casos/` ou em `tests/`.
+3. **Código limpo, sem remendo.** São recusados:
+   - `if` para um caso só;
+   - `except` que engole erro;
+   - valor fixo para passar teste;
+   - ajuste de prompt para tapar erro de código.
+
+   A máquina pega parte disso: o `ruff`, com as regras do `pyproject.toml`, e o teste de remendo (`TODO`, `FIXME`,
+   `HACK`, `XXX`, workaround, gambiarra, `except …: pass` em `app/` e `src/`). O resto fica para a revisão do Matheus,
+   e a proposta deixa isso visível.
+
+**Como trava:** o `trava.py conferir-passo` roda no pre-commit (T3) e no CI (T5) e recusa o commit nos três casos, e
+o pre-commit também roda o `ruff check`. Os bloqueios têm prova em `tests/test_travas.py`.
+
+**Escolhas do porte P,** aprovadas pelo Matheus em 28/12/2026, no diagnóstico:
+- o remendo é procurado em `app/` e em `src/`, nas que existirem;
+- o caso da correção pode estar em `tests/casos/` ou em `tests/`;
+- o quadro continua na v1.9, só com a menção à regra 16 na faixa de controle;
+- a contagem desatualizada da seção 15.6 ("52 provas") e a ordem dos itens 6 e 7 da seção 0 são corrigidas junto.
+
+## Por quê
+
+A trava existe para o agente fazer o que foi planejado, não o que ele quer. Escrito só no texto ("proponha e espere a
+aprovação", "corrigido na causa"), isso não segura: o agente recomenda e já executa, trata o sintoma onde o erro
+apareceu, e o projeto acumula remendo até precisar ser regenerado. Com a regra em código, a permissão fica
+registrada, a causa fica mapeada e o remendo é recusado antes do commit.
+
+## O que muda
+
+- **Texto do framework:** seção 0 ("Como usar") e seções 15.1, 15.2, 15.3 e 15.6.
+- **Modelo de execução:** `AGENTS.md` (regra 16, "Como trabalhar", stack com ruff), `docs/plano-ativo.json`,
+  `.claude/hooks/trava.py`, `.githooks/travas_git.py`, `.github/workflows/travas.yml`, `requirements.txt`,
+  `pyproject.toml` e as provas.
+- **Quadro da arquitetura:** a faixa de controle.
+- **Fora daqui:** README, Notion e a página "Reorganizar as instruções de um projeto de chatbot".
+
+Os chatbots já abertos, como o `mp-chatbot-service`, recebem a regra pelo prompt da página de reorganizar, como passo
+próprio no plano ativo, depois do que já está em execução. Nenhum chatbot em produção muda antes de testado e
+auditado.

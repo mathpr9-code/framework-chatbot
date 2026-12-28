@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Travas do agente de código (framework, seção 15). Um script, cinco usos:
+"""Travas do agente de código (framework, seção 15). Um script, seis usos:
 
     python .claude/hooks/trava.py sessao     # SessionStart: mostra ao agente o passo ativo
     python .claude/hooks/trava.py editar     # PreToolUse em Edit|Write|MultiEdit|NotebookEdit (T2)
     python .claude/hooks/trava.py comando    # PreToolUse em Bash (T2)
     python .claude/hooks/trava.py parar      # Stop: não deixa encerrar com a verificação vermelha
     python .claude/hooks/trava.py conferir   # CI e pytest: confere o plano e o CLAUDE.md (T4/T5)
+    python .claude/hooks/trava.py conferir-passo [raiz] [--staged "a.py b.py"]
+                                             # pre-commit e CI (T3/T5, regra 16): proposta do passo, causa e caso
+                                             # na correção, nenhum remendo no código
 
 Regras de construção (seção 15.4, "a trava que falha sem ninguém ver"):
 - bloquear = código de saída 2 com o motivo no stderr; o código 1 NÃO bloqueia;
@@ -314,8 +317,84 @@ def conferir() -> None:
     sys.exit(0)
 
 
+# ---- regra 16: perguntar com contexto, corrigir na causa, sem remendo (T3 e T5)
+
+CHAVES_PROPOSTA = ("o_que", "por_que", "verificado", "testado", "impacto")
+CHAVES_CAUSA = ("etapa", "fronteira", "rastro")
+TIPOS = ("construcao", "correcao", "medicao")
+PASTAS_DE_CODIGO = ("app", "src")  # onde o código do chatbot mora; só as que existirem
+PASTAS_DE_CASO = ("tests/casos/", "tests/")  # caso novo ou alterado na suíte, onde o erro nasceu
+MARCADORES = re.compile(r"\b(TODO|FIXME|HACK|XXX|[Ww]orkaround|[Gg]ambiarra)\b")  # maiúsculas: "todo assunto" não conta
+EXCEPT_PASS = re.compile(r"except[^\n:]*:\s*(#[^\n]*)?\n\s*pass\b")
+
+
+def conferir_proposta(ativo: dict) -> list[str]:
+    proposta = ativo.get("proposta") or {}
+    vazias = [c for c in CHAVES_PROPOSTA if not str(proposta.get(c, "")).strip()]
+    if vazias:
+        return [f"passo {ativo['id']}: proposta sem {', '.join(vazias)} (o agente propõe com contexto e espera o sim)"]
+    if ativo.get("tipo", "construcao") not in TIPOS:
+        return [f"passo {ativo['id']}: tipo '{ativo.get('tipo')}' fora de {TIPOS}"]
+    return []
+
+
+def conferir_causa(ativo: dict, staged: list[str]) -> list[str]:
+    if ativo.get("tipo") != "correcao":
+        return []
+    problemas = []
+    causa = ativo.get("causa") or {}
+    vazias = [c for c in CHAVES_CAUSA if not str(causa.get(c, "")).strip()]
+    if vazias:
+        problemas.append(f"passo {ativo['id']}: correção sem causa ({', '.join(vazias)}); siga o rastro do turno até a "
+                         "etapa onde o erro nasceu")
+    if not any(a.replace("\\", "/").startswith(PASTAS_DE_CASO) for a in staged):
+        problemas.append(f"passo {ativo['id']}: correção sem caso novo ou alterado em tests/casos/ ou tests/ "
+                         "(erro vira caso antes da correção)")
+    return problemas
+
+
+def conferir_remendo(r: Path) -> list[str]:
+    problemas = []
+    for pasta in PASTAS_DE_CODIGO:
+        for arq in sorted((r / pasta).rglob("*.py")) if (r / pasta).is_dir() else []:
+            texto = arq.read_text(encoding="utf-8")
+            for n, linha in enumerate(texto.splitlines(), 1):
+                achado = MARCADORES.search(linha)
+                if achado:
+                    problemas.append(f"{arq.relative_to(r).as_posix()}:{n}: marcador de remendo ({achado.group(1)})")
+            if EXCEPT_PASS.search(texto):
+                problemas.append(f"{arq.relative_to(r).as_posix()}: except que engole erro (except ...: pass)")
+    return problemas
+
+
+def conferir_passo() -> None:
+    args = sys.argv[2:]
+    staged: list[str] = []
+    if "--staged" in args:
+        i = args.index("--staged")
+        staged = args[i + 1].split() if i + 1 < len(args) else []
+        args = args[:i] + args[i + 2:]
+    r = Path(args[0] if args else os.getcwd()).resolve()
+    try:
+        plano = ler_plano(r)
+    except (OSError, ValueError) as erro:
+        print(f"TRAVA (regra 16): plano ilegível: {erro}", file=sys.stderr)
+        sys.exit(2)
+    ativo = passo_ativo(plano)
+    if ativo is None:
+        print("TRAVA (regra 16): sem passo ativo", file=sys.stderr)
+        sys.exit(2)
+    problemas = conferir_proposta(ativo) + conferir_causa(ativo, staged) + conferir_remendo(r)
+    if problemas:
+        print("\n".join(f"TRAVA (regra 16): {p}" for p in problemas), file=sys.stderr)
+        sys.exit(2)
+    print("passo conferido: ok")
+    sys.exit(0)
+
+
 if __name__ == "__main__":
-    usos = {"sessao": sessao, "editar": editar, "comando": comando, "parar": parar, "conferir": conferir}
+    usos = {"sessao": sessao, "editar": editar, "comando": comando, "parar": parar, "conferir": conferir,
+            "conferir-passo": conferir_passo}
     if len(sys.argv) < 2 or sys.argv[1] not in usos:
         bloquear(f"uso: trava.py {'|'.join(usos)}")
     usos[sys.argv[1]]()
