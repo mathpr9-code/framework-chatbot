@@ -20,6 +20,15 @@ e cada passo leva um commit nos dois repositórios no mesmo dia.
 4. **Nome das guardas.** G1 a G5 já são os portões de hospitalidade (11.3). As guardas de transição passam a se
    chamar T0 a T8 no porte P, ou os portões é que mudam de nome.
 
+### Respostas do Matheus (28/12/2026)
+
+1. A resposta da base é escolhida pelo Investigar, em código (reranker e atributo pedido). Sem candidato claro, a
+   ponta fica `a_esclarecer` ou vira lacuna de cobertura.
+2. O A6 entra como terceira chamada condicional, só quando sobra trecho sem âncora. O extrator continua sem ver o
+   estado.
+3. Em aberto: onde ficam os termos de cada assunto.
+4. As guardas de transição se chamam T0 a T8 no porte P. G1 a G5 continuam sendo os portões de hospitalidade.
+
 ## Passos
 
 | Passo | O quê | Onde |
