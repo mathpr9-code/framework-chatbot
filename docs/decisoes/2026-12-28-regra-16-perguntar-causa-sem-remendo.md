@@ -78,3 +78,18 @@ Decidido por Matheus Pereira Ribeiro. Origem: MP-AI, commit `771eeca`.
   passo, mas não a palavra. A versão das 18h29 (`01f7f0c`) os deixava livres e foi corrigida no mesmo dia.
 - **Diferença de implementação:** o `trava.py` separa o comando como o shell, em vez de procurar `>` e nomes no texto.
   O hook do MP-AI, testado antes, bloqueia o próprio commit com `Co-Authored-By: Nome <e-mail>` e bloqueia `2>/dev/null`.
+
+## Complemento (28/12/2026, 18h47): a trava lê o comando, em Bash e em PowerShell
+
+Autorizado por Matheus Pereira Ribeiro. Origem: MP-AI, commit `cd01356`.
+
+- **Causa:** o hook do modelo só era chamado em `Bash` e nas ferramentas de edição, e parte da conferência ainda
+  procurava texto. Dos 104 casos da prova do MP-AI, 38 passavam sem bloqueio (PowerShell inteiro, MCP, banco, HTTP,
+  busca nas chaves) e 4 eram barrados à toa, entre eles o commit cuja mensagem cita `--no-verify`.
+- **O que muda:** `.claude/hooks/leitor.py`, o mesmo leitor do MP-AI, separado da regra, que segue na `trava.py`;
+  hooks em PowerShell, Monitor, MCP, Read, Grep e Glob; `ferramentas_permitidas` no passo; `comandos_proibidos` e
+  `protegidos_do_projeto` no plano; `onFailure: "block"` em cada hook.
+- **Regras próprias do porte P mantidas:** estados do passo, padrões de caminho e publicação só com o passo
+  `autorizado`. A conferência de publicação passa a olhar o programa que roda, não a mensagem nem a leitura.
+- **O que ficou mais rígido:** código embutido que escreve (`python -c`, heredoc de Python) e curinga em escrita são
+  bloqueados mesmo dentro do passo; o código vai para um arquivo do passo.

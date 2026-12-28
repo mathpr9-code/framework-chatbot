@@ -17,6 +17,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
   verificou, o que testou, o que muda. Só executa com o sim (regra 16). O sim é a palavra `autorizo`, escrita pelo
   responsável no campo `autorizacao` do passo: ok na conversa não libera nada, e sem ela nem registro (decisão,
   histórico, pendência, handoff) se escreve. O terminal passa pela mesma trava.
+- Ferramenta que age fora do repositório (MCP que muda, banco, n8n, envio por HTTP) só se estiver em
+  `ferramentas_permitidas` do passo. Bloqueou por engano: mostre o comando e pare; o caso entra em `tests/test_comandos.py`.
 - Toda decisão do responsável é registrada em `docs/decisoes/` antes de qualquer execução que dependa dela.
 - Ao fim da sessão: `docs/plans/handoff.md`, `docs/historico.md` e `docs/pendencias.md` atualizados.
 - Terminou o passo: mostre a evidência pedida e pare. Quem muda o estado (implementado → validado → autorizado) é o

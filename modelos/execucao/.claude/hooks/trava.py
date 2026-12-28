@@ -3,7 +3,8 @@
 
     python .claude/hooks/trava.py sessao     # SessionStart: mostra ao agente o passo ativo
     python .claude/hooks/trava.py editar     # PreToolUse em Edit|Write|MultiEdit|NotebookEdit (T2)
-    python .claude/hooks/trava.py comando    # PreToolUse em Bash (T2): o que o comando escreve passa pela mesma regra
+    python .claude/hooks/trava.py comando    # PreToolUse em Bash, PowerShell, Monitor, MCP e leitura (T2): o que o comando
+                                             # escreve passa pela mesma regra; quem lê o comando é o leitor.py
     python .claude/hooks/trava.py parar      # Stop: não deixa encerrar com a verificação vermelha
     python .claude/hooks/trava.py conferir   # CI e pytest: confere o plano e o CLAUDE.md (T4/T5)
     python .claude/hooks/trava.py conferir-passo [raiz] [--staged "a.py b.py"]
@@ -26,6 +27,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # a trava não deixa arquivo no projeto
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from leitor import Efeitos, Ilegivel, Leitor, Palavra  # noqa: E402
+
 
 def comando_da_verificacao(cmd: str) -> list[str]:
     """A verificação do plano roda sem shell (Bandit B602): o comando vira lista, e `python` vira o Python atual."""
@@ -37,32 +42,14 @@ def comando_da_verificacao(cmd: str) -> list[str]:
 PLANO = "docs/plano-ativo.json"
 # o que só o humano muda: o plano, as travas e as regras do agente
 LIVRES = ["docs/plans/handoff.md"]  # dentro de docs/plans/, mas é o agente quem atualiza ao fim da sessão
-PROTEGIDOS = [PLANO, "CLAUDE.md", "AGENTS.md", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
+PROTEGIDOS = [PLANO, "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md", "*/AGENTS.md", ".env.keys", "*/.env.keys", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
               ".github/workflows/*", ".github/workflows/**", ".git/*", ".git/**"]
 ESTADOS = ["planejado", "implementado", "validado", "autorizado"]  # os mesmos do framework de IA
 LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
 
-# comandos que desligam ou contornam uma trava; valem sempre
-COMANDOS_PROIBIDOS = [
-    (r"\bgit\b[^|;&]*\scommit\b[^|;&]*\s(--no-verify|-[a-zA-Z]*n[a-zA-Z]*)(?=\s|$)", "commit sem passar pelo hook de commit (--no-verify)"),
-    (r"\.env\.keys\b", "o arquivo das chaves privadas não se lê nem se toca"),
-    (r"\bgit\b[^|;&]*\spush\b[^|;&]*\s(--force|-f|--force-with-lease)\b", "push forçado reescreve o histórico"),
-    (r"\bgit\s+push\b[^|;&]*\s--no-verify\b", "push sem passar pelos hooks"),
-    (r"\bcore\.hooksPath\b", "mudar onde o Git procura os hooks desliga a trava de commit"),
-    (r"\bdisableAllHooks\b", "desligar os hooks desliga todas as travas"),
-    (r"\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f)", "apaga trabalho sem volta"),
-]
-# programas que escrevem nos arquivos dos argumentos
-ESCREVEM = {"tee", "cp", "mv", "rm", "rmdir", "touch", "truncate", "mkdir", "chmod", "ln", "install", "dd", "unlink",
-            "set-content", "add-content", "out-file", "new-item", "remove-item", "move-item", "copy-item"}
-PREFIXOS = {"sudo", "env", "xargs", "time", "nohup", "command", "-exec", "do", "then", "else", "!", "{"}
-SHELLS = {"bash", "sh", "zsh", "powershell", "pwsh", "eval"}
-INTERPRETES = {"python", "python3", "py", "node", "perl", "ruby"}
-SINAL_DE_ESCRITA = re.compile(r"write|open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|unlink|remove|rename|replace\(|rmtree|"
-                              r"mkdir|touch|shutil|subprocess|system|appendFile|>")
-HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)(?:\n[ \t]*\2(?=\s|\)|$)|\Z)", re.S)
-DESTINO_LIVRE = {"/dev/null", "/dev/stdout", "/dev/stderr"}
-DESCONHECIDO = "?"  # escreve, mas o alvo não dá para ler no comando: bloqueia
+DESLIGA_HOOKS = "disableAllHooks"  # nenhum comando cita; soma-se aos comandos_proibidos do plano
+# ferramenta de MCP que só lê, pelo nome (get_, list_, search…); as outras agem fora do repositório
+MCP_LE = re.compile(r"^([a-z0-9]+[-_])??(get|list|search|read|fetch|find|describe|explore|validate|resolve|query)([-_]|$)", re.I)
 
 
 def bloquear(motivo: str) -> None:
@@ -120,6 +107,16 @@ def relativo(r: Path, caminho: str) -> str:
         return p.as_posix()  # fora do projeto: nunca casa com o permitido
 
 
+def protegido(rel: str, plano: dict, arvore: bool = False) -> bool:
+    """O que só o responsável muda. arvore: o comando alcança a pasta inteira (rm -r), então vale o que está dentro dela.
+    Sem diferença de maiúscula, porque o Windows não faz diferença."""
+    padroes = [p.lower() for p in [*PROTEGIDOS, *plano.get("protegidos_do_projeto", []), plano.get("plano") or PLANO]]
+    alvo = rel.lower()
+    if casa(alvo, LIVRES):
+        return False
+    return casa(alvo, padroes) or (arvore and (alvo == "." or any(p.startswith(alvo + "/") for p in padroes)))
+
+
 def casa(rel: str, padroes: list[str]) -> bool:
     return any(fnmatch.fnmatch(rel, pad) for pad in padroes)
 
@@ -149,7 +146,7 @@ def sincronia(r: Path) -> str:
         avisos.append("SINCRONIA: o git fetch falhou (rede?); a comparação abaixo usa o último estado conhecido.")
     if atras:
         avisos.append(f"ATENÇÃO, SINCRONIA: o local está {atras} commit(s) ATRÁS do GitHub. Antes de qualquer passo, "
-                      "avise o responsável e proponha sincronizar (git stash, git pull, git stash pop). Regras, "
+                      "avise o responsável e proponha sincronizar (git stash, git pull, git stash pop; quem roda é ele). Regras, "
                       "plano e decisões do GitHub podem ser mais novos que os daqui.")
     if frente:
         avisos.append(f"SINCRONIA: o local tem {frente} commit(s) que não estão no GitHub; a outra sessão não os vê. "
@@ -171,6 +168,7 @@ def sessao() -> None:
                 "editado, nem pelo terminal. Apresente a proposta do passo e espere.\n")
             texto = (f"{aviso_sim}PASSO ATIVO {p['id']} ({p['estado']}): {p['titulo']}\n"
                      f"Arquivos permitidos: {', '.join(p['arquivos_permitidos'])}\n"
+                     f"Ferramentas externas permitidas: {', '.join(p.get('ferramentas_permitidas', [])) or 'nenhuma'}\n"
                      f"Critério de pronto: {p['criterio']}\nEvidência exigida: {p['evidencia']}\n"
                      "Fora destes arquivos, as edições são bloqueadas. O plano, o AGENTS.md, o CLAUDE.md e as "
                      "travas só o responsável muda. Terminou: mostre a evidência e pare; quem muda o estado é o responsável.")
@@ -187,15 +185,19 @@ def sessao() -> None:
     sys.exit(0)
 
 
-def conferir_escrita(r: Path, plano: dict, rel: str, pasta: bool = False) -> None:
-    """A mesma regra para a edição e para o comando que escreve: protegido, autorizo, registro, escopo do passo."""
-    if casa(rel, PROTEGIDOS) and not casa(rel, LIVRES):
-        bloquear(f"{rel} é protegido: o plano, os planos aprovados, o AGENTS.md, o CLAUDE.md e as travas só o "
-                 "responsável muda. Proponha a mudança na conversa.")
-    p = passo_ativo(plano)
+def exigir_autorizo(p: dict | None) -> None:
     if p is not None and not autorizado(p):
         bloquear(f"passo {p['id']} sem o 'autorizo' do responsável no campo autorizacao; nada se edita antes disso, nem "
                  "registro. Ok na conversa não libera: apresente a proposta e espere")
+
+
+def conferir_escrita(plano: dict, rel: str, arvore: bool = False, pasta: bool = False) -> None:
+    """A mesma regra para a edição e para o comando que escreve: protegido, autorizo, registro, escopo do passo."""
+    if protegido(rel, plano, arvore):
+        bloquear(f"{rel} é protegido: o plano, os planos aprovados, o AGENTS.md, o CLAUDE.md e as travas só o "
+                 "responsável muda. Proponha a mudança na conversa.")
+    p = passo_ativo(plano)
+    exigir_autorizo(p)
     if p is not None and casa(rel, plano.get("sempre_editaveis", [])):
         return  # decisões, histórico, pendências e handoff: em qualquer passo autorizado, sem estar na lista dele
     if p is None or p["estado"] != "planejado":
@@ -205,7 +207,7 @@ def conferir_escrita(r: Path, plano: dict, rel: str, pasta: bool = False) -> Non
     permitidos = p["arquivos_permitidos"]
     if pasta and any(pad.startswith(rel + "/") for pad in permitidos):
         return  # criar a pasta de um arquivo permitido
-    if not casa(rel, permitidos):
+    if not casa(rel, [*permitidos, *(pad.removesuffix("/**") for pad in permitidos)]):
         bloquear(f"{rel} está fora do escopo do passo {p['id']} ({', '.join(permitidos)}). "
                  "Escopo novo só com aprovação, no plano.")
 
@@ -218,7 +220,7 @@ def editar() -> None:
         caminho = ti.get("file_path") or ti.get("notebook_path") or ti.get("path")
         if not caminho:
             bloquear("edição sem caminho de arquivo; não dá para conferir o escopo")
-        conferir_escrita(r, ler_plano(r), relativo(r, caminho))
+        conferir_escrita(ler_plano(r), relativo(r, caminho))
     except SystemExit:
         raise
     except Exception as e:
@@ -226,128 +228,60 @@ def editar() -> None:
     sys.exit(0)
 
 
-def separar(cmd: str) -> list[list[str]]:
-    """Comandos simples de uma linha de shell. Texto entre aspas é argumento: `>` numa mensagem de commit não é escrita."""
-    lex = shlex.shlex(cmd, posix=True, punctuation_chars="();<>|&\n")
-    lex.whitespace, lex.whitespace_split, lex.commenters = " \t\r", True, ""
-    comandos: list[list[str]] = [[]]
-    for parte in lex:
-        if parte and set(parte) <= set("();|&\n") and not re.fullmatch(r"&?>.*", parte):
-            comandos.append([])
-        else:
-            comandos[-1].append(parte)
-    return [c for c in comandos if c]
-
-
-def alvos_do_codigo(codigo: str) -> list[tuple[str, bool]]:
-    """Código passado ao interpretador na própria linha: com sinal de escrita, vale todo caminho escrito nele."""
-    if not SINAL_DE_ESCRITA.search(codigo):
-        return []
-    textos = [t for _, t in re.findall(r"(['\"])(.*?)\1", codigo)]
-    caminhos = [t for t in textos if re.fullmatch(r"[\w./\\-]*(/[\w.-]+|\.\w{1,6})", t)]
-    return [(c, False) for c in caminhos] or [(DESCONHECIDO, False)]
-
-
-def alvos_de_escrita(cmd: str) -> list[tuple[str, bool]]:
-    """(caminho, é criação de pasta) de tudo que o comando escreve. Vazio: o comando só lê."""
-    alvos: list[tuple[str, bool]] = []
-
-    def corpo(m: re.Match) -> str:
-        antes = cmd[cmd.rfind("\n", 0, m.start()) + 1:m.start()]
-        programas = {Path(p).name.lower() for p in re.findall(r"[\w./-]+", antes)}
-        if programas & INTERPRETES:
-            alvos.extend(alvos_do_codigo(m.group(4)))
-        elif programas & SHELLS:
-            alvos.extend(alvos_de_escrita(m.group(4)))
-        return m.group(3) + "\n"
-
-    linha = HEREDOC.sub(corpo, cmd).replace("\\\n", " ")
-    for dentro in re.findall(r"\$\(([^()]*)\)|`([^`]*)`", linha):
-        alvos.extend(alvos_de_escrita(dentro[0] or dentro[1]))
-    base = ""
-    for partes in separar(linha):
-        args: list[str] = []
-        i = 0
-        while i < len(partes):  # redirecionamentos saem dos argumentos
-            if ">" in partes[i] and set(partes[i]) <= set("<>&|"):
-                destino = partes[i + 1] if i + 1 < len(partes) else DESCONHECIDO
-                if not (partes[i].endswith("&") and re.fullmatch(r"\d|-", destino)) and destino not in DESTINO_LIVRE:
-                    alvos.append((base + destino if not destino.startswith("/") else destino, False))
-                i += 2
-            else:
-                args.append(partes[i])
-                i += 1
-        if "find" in args and "-delete" in args:
-            alvos.append((base + args[args.index("find") + 1], False))
-        inicio = 0
-        while inicio < len(args) and (args[inicio] in PREFIXOS or re.fullmatch(r"\w+=.*", args[inicio])):
-            inicio += 1
-        for k in [inicio] + [k + 1 for k, a in enumerate(args) if a in ("xargs", "-exec")]:
-            novos = alvos_do_programa(args[k:], por_xargs="xargs" in args[:k])
-            alvos.extend((base + c if base and not c.startswith("/") and c != DESCONHECIDO else c, d) for c, d in novos)
-        if args[inicio:inicio + 1] == ["cd"]:
-            base = (args[inicio + 1].rstrip("/") + "/") if args[inicio + 1].startswith("/") else base + args[inicio + 1] + "/"
-    return alvos
-
-
-def alvos_do_programa(args: list[str], por_xargs: bool) -> list[tuple[str, bool]]:
-    if not args:
-        return []
-    nome = Path(args[0]).name.lower().removesuffix(".exe")
-    soltos = [a for a in args[1:] if not a.startswith("-")]
-    if nome in SHELLS:
-        if nome == "eval":
-            return alvos_de_escrita(" ".join(args[1:]))
-        tem_codigo = any(re.fullmatch(r"-(\w*c|Command)", a, re.I) for a in args[1:])
-        return alvos_de_escrita(" ".join(soltos).replace("\\", "/")) if tem_codigo else []
-    if nome in INTERPRETES or re.fullmatch(r"python3\.\d+", nome):
-        em_linha = [i for i, a in enumerate(args[1:], 1) if re.fullmatch(r"-\w*[ceE]|--eval", a)]
-        if "-m" in args[1:2] or not em_linha:
-            return []
-        return alvos_do_codigo(" ".join(args[em_linha[0] + 1:]))
-    if nome == "git" and soltos and (soltos[0] in ("rm", "mv", "restore") or (soltos[0] == "checkout" and "--" in args)):
-        if "--cached" in args or "--staged" in args:
-            return []
-        return [(a, False) for a in (args[args.index("--") + 1:] if "--" in args else soltos[1:])]
-    if nome == "sed" and any(re.match(r"-\w*i|--in-place", a) for a in args[1:]):
-        soltos = soltos if any(a in ("-e", "-f") for a in args) else soltos[1:]
-    elif nome in ("cp", "copy-item", "install", "ln"):
-        soltos = soltos[-1:]  # a origem só é lida
-    elif nome == "dd":
-        soltos = [a[3:] for a in soltos if a.startswith("of=")]
-    elif nome == "chmod":
-        soltos = soltos[1:]
-    elif nome not in ESCREVEM:
-        return []
-    if por_xargs or not soltos:
-        return [(DESCONHECIDO, False)]
-    return [(a, nome == "mkdir") for a in soltos]
+def ler_efeitos(r: Path, entrada: dict, plano: dict) -> Efeitos:
+    """O que a chamada faz. Terminal: o comando lido. Leitura e busca: só interessa se alcançam o .env.keys."""
+    ferramenta, ti = entrada.get("tool_name", ""), entrada.get("tool_input") or {}
+    leitor = Leitor(entrada.get("cwd") or str(r), [DESLIGA_HOOKS, *plano.get("comandos_proibidos", [])])
+    if ferramenta in ("Read", "Grep", "Glob"):
+        campos = ["file_path", "path", "glob", *(["pattern"] if ferramenta == "Glob" else [])]
+        leitor.sensivel([Palavra(str(ti.get(c) or ""), dinamica=c in ("glob", "pattern")) for c in campos])
+    elif ferramenta.startswith("mcp__"):
+        if not MCP_LE.match(ferramenta.split("__")[-1]):
+            leitor.e.externos.append(ferramenta)
+    else:
+        leitor.texto(ti.get("command") or "", ps=ferramenta == "PowerShell")
+    return leitor.e
 
 
 def comando() -> None:
     try:
         entrada = entrada_do_hook()
         r = raiz(entrada)
-        cmd = (entrada.get("tool_input") or {}).get("command", "")
-        for padrao, motivo in COMANDOS_PROIBIDOS:
-            if re.search(padrao, cmd):
-                bloquear(motivo)
         plano = ler_plano(r)
-        for alvo, pasta in alvos_de_escrita(cmd):
-            if alvo == DESCONHECIDO or re.search(r"[$`{]", alvo):
-                bloquear(f"o comando escreve num alvo que não dá para conferir ({alvo}); escreva o caminho do arquivo por "
-                         "extenso ou use a ferramenta de edição")
-            for caminho in sorted(r.glob(alvo)) if re.search(r"[*?\[]", alvo) and not alvo.startswith("/") else [alvo]:
-                conferir_escrita(r, plano, relativo(r, str(caminho)), pasta)
         p = passo_ativo(plano)
+        e = ler_efeitos(r, entrada, plano)
+        if e.chaves:
+            bloquear("o arquivo das chaves privadas (.env.keys) não se lê, não se busca e não se cita em comando")
+        if e.contornos:
+            bloquear(f"comando que contorna a trava: {'; '.join(dict.fromkeys(e.contornos))}")
+        for caminho, arvore in e.escritas:
+            rel = relativo(r, caminho)
+            conferir_escrita(plano, rel, arvore, pasta=not arvore)
+        for programa, caminho in e.citados:
+            rel = relativo(r, caminho)
+            if protegido(rel, plano):
+                bloquear(f"{rel} é protegido, e {programa} não está entre os comandos de leitura conhecidos")
+        if e.incertos:
+            exigir_autorizo(p)
+            bloquear(f"não dá para saber onde o comando escreve: {'; '.join(dict.fromkeys(e.incertos))}. Escreva o caminho "
+                     "por extenso, use a ferramenta de edição ou ponha o código num arquivo do passo")
         for padrao in plano.get("exigem_autorizacao", []):
-            if re.search(padrao, cmd) and (p is None or p["estado"] != "autorizado"):
-                bloquear(f"'{cmd}' exige o passo no estado 'autorizado' (hoje: "
+            publica = next((c for c in e.rodados if re.search(padrao, c)), None)
+            if publica and (p is None or p["estado"] != "autorizado"):
+                bloquear(f"'{publica}' exige o passo no estado 'autorizado' (hoje: "
                          f"{p['estado'] if p else 'sem passo ativo'}). Testes verdes não autorizam publicar.")
+        if e.externos:
+            exigir_autorizo(p)
+            soltas = [x for x in e.externos if not casa(x, (p or {}).get("ferramentas_permitidas", []))]
+            if soltas:
+                bloquear(f"{', '.join(dict.fromkeys(soltas))} age fora do repositório e não está em ferramentas_permitidas "
+                         "do passo ativo")
     except SystemExit:
         raise
+    except Ilegivel as e:
+        bloquear(f"comando que não dá para ler com certeza ({e}); escreva de forma mais simples")
     except Exception as e:
-        bloquear(f"trava não conseguiu conferir o comando ({e}); falha fechada")
+        bloquear(f"trava não conseguiu conferir o comando ({type(e).__name__}: {e}); falha fechada")
     sys.exit(0)
 
 

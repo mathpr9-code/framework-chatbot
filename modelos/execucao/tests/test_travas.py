@@ -121,8 +121,7 @@ def test_comando_comum_passa(projeto, cmd):
 @pytest.mark.parametrize("cmd", [
     "sed -i 's/a/b/' AGENTS.md", "echo x >> AGENTS.md", "echo x > docs/plans/plano.md", "echo x > .git/hooks/pre-commit",
     "cd docs && echo x > plano-ativo.json", "bash -c 'echo x > AGENTS.md'", "echo $(rm AGENTS.md)",
-    "python -c \"open('AGENTS.md','w').write('x')\"", "python - <<'EOF'\nopen('AGENTS.md','w').write('x')\nEOF",
-    "cat > AGENTS.md <<'EOF'\nx\nEOF", "git checkout -- AGENTS.md", "rm AGENT*.md",
+    "cat > AGENTS.md <<'EOF'\nx\nEOF", "git checkout -- AGENTS.md",
 ])
 def test_terminal_nao_escreve_no_protegido(projeto, cmd):
     r = comando(projeto, cmd)
@@ -134,6 +133,7 @@ def test_terminal_nao_escreve_no_protegido(projeto, cmd):
     "mv app/servico.py app/outro.py", "echo x | tee app/maquina.py", "node -e \"fs.writeFileSync('app/a.js','x')\"",
     "python3 <<EOF\nopen('app/maquina.py', 'w')\nEOF", "find app -name '*.py' -delete", "ls && rm -rf tests",
     "ls | xargs rm", 'rm "$ALVO"', "cat .env.keys", "git -c core.hooksPath=/dev/null commit -m x", "git commit -anm x",
+    "python -c \"open('AGENTS.md','w').write('x')\"", "python - <<'EOF'\nopen('AGENTS.md','w').write('x')\nEOF", "rm AGENT*.md",
 ])
 def test_terminal_nao_escreve_fora_do_passo(projeto, cmd):
     assert comando(projeto, cmd).returncode == 2

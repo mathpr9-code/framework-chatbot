@@ -1511,9 +1511,10 @@ Cada passo tem: `id`, `titulo`, `tipo`, `proposta`, `arquivos_permitidos` (padr�
 | `tipo` | `construcao`, `correcao` ou `medicao` | Todo passo |
 | `proposta` | `o_que` (o que vai ser feito), `por_que` (por que esse caminho e não outro), `verificado` (o que já se conferiu), `testado` (o que já se testou), `impacto` (o que muda no projeto) | Todo passo; é o registro de que o agente propôs com contexto |
 | `autorizacao` | `texto` (a palavra `autorizo`), `por`, `em` | Todo passo; só o responsável escreve, porque o plano é protegido. Vazio, ou com outra palavra ("ok", "sim"), nada se edita nem se comita no passo |
+| `ferramentas_permitidas` | Nomes das ferramentas que agem fora do repositório (MCP que muda, banco, n8n, envio por HTTP), com `*` se preciso | Opcional; sem listar, a T2 bloqueia |
 | `causa` | `etapa` (onde o erro nasceu: etapa 1 a 6 do turno ou passo 1 a 8 da máquina), `fronteira` (F3, F4, F4b, F5, F8, F9), `rastro` (id do trace no Langfuse ou do registro do turno) | Passo `correcao`; o commit precisa trazer caso novo ou alterado em `tests/casos/` ou `tests/` |
 
-O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verde), `exigem_autorizacao` (comandos de publicação) e `mudancas` (cada mudança de plano com data e quem aprovou).
+O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verde), `exigem_autorizacao` (comandos de publicação), `comandos_proibidos` (textos que nenhum comando pode citar, como um script antigo de autorização), `protegidos_do_projeto` (arquivos que só o responsável muda, além dos da T2) e `mudancas` (cada mudança de plano com data e quem aprovou).
 
 **Estados de um passo:**
 
@@ -1531,9 +1532,9 @@ Os estados são os mesmos do framework de IA (unificados em 09/12/2026). Só o r
 | Trava | Onde | O que bloqueia |
 |---|---|---|
 | **T1** Plano ativo | `docs/plano-ativo.json` | É a fonte de cada trava: sem passo ativo no estado `planejado`, nada se edita; plano ilegível, tudo para |
-| **T2** Hooks do Claude Code | `.claude/settings.json` e `.claude/hooks/trava.py` | Edição sem o `autorizo` no passo ou fora dos arquivos dele; qualquer edição no plano, no AGENTS.md, no CLAUDE.md, nas próprias travas e em `.git/`; o mesmo pelo terminal: comando que escreve passa pela mesma regra da edição; comandos que contornam trava (`--no-verify`, `git commit -n`, `core.hooksPath`, `disableAllHooks`, push forçado, `reset --hard`); qualquer comando com `.env.keys`; publicação sem o passo `autorizado` |
+| **T2** Hooks do Claude Code | `.claude/settings.json`, `.claude/hooks/trava.py` (a regra) e `.claude/hooks/leitor.py` (lê o comando) | Edição sem o `autorizo` no passo ou fora dos arquivos dele; qualquer edição no plano, no AGENTS.md, no CLAUDE.md, nas próprias travas e em `.git/`; o mesmo pelo terminal, em Bash, PowerShell e Monitor: comando que escreve passa pela mesma regra da edição; ferramenta que age fora do repositório (MCP que muda, banco, n8n, envio por HTTP) que não esteja em `ferramentas_permitidas` do passo; comandos que contornam trava (`--no-verify`, `git commit -n`, `core.hooksPath`, `disableAllHooks`, push forçado, `reset --hard`); `.env.keys` em comando, leitura ou busca; publicação sem o passo `autorizado` |
 | **T3** Hooks do Git | `.githooks/` (`git config core.hooksPath .githooks`) | Commit com a verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>` na mensagem, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; nenhuma do agente, sem link de sessão nem assinatura de ferramenta). Pela regra 16: `ruff check` sujo (regras no `pyproject.toml`); e, pelo `trava.py conferir-passo --staged`, passo ativo sem `proposta` completa ou sem o `autorizo`, passo `correcao` sem `causa` ou sem caso novo ou alterado em `tests/casos/` ou `tests/`, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, workaround, gambiarra) ou `except …: pass` em `app/` ou `src/` |
-| **T4** Testes das travas | `tests/test_travas.py` | Prova, com a entrada real que o Claude Code manda ao hook, que cada trava bloqueia o que deve e deixa passar o resto; confere o plano e o tamanho do CLAUDE.md. Testes de arquitetura do projeto (por exemplo, nenhum campo de julgamento no schema do extrator) entram aqui também |
+| **T4** Testes das travas | `tests/test_travas.py` e `tests/test_comandos.py` | Prova, com a entrada real que o Claude Code manda ao hook, que cada trava bloqueia o que deve e deixa passar o resto; confere o plano e o tamanho do CLAUDE.md. Testes de arquitetura do projeto (por exemplo, nenhum campo de julgamento no schema do extrator) entram aqui também |
 | **T5** CI no GitHub | `.github/workflows/travas.yml` | Repete a conferência, a regra 16 (com os arquivos do último commit), o `ruff` e os testes a cada push, fora do alcance do agente; com proteção de branch (quando o plano da conta permite), nada entra na principal com a T5 vermelha |
 
 **Regra central:** mudança de escopo, passo novo ou plano novo depende de aprovação do responsável, registrada em `mudancas`. O agente propõe na conversa; não tem como editar o plano.
@@ -1548,19 +1549,22 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 **O sim é a palavra `autorizo`, e o terminal não é furo (28/12/2026).** "Ok" na conversa é ambíguo: pode ser resposta a outra coisa. A trava só aceita a palavra `autorizo`, escrita pelo responsável no campo `autorizacao` do passo ativo. O agente não consegue escrevê-la, porque o plano é protegido na edição e no terminal.
 
-- **Comando que escreve é edição.** A trava lê o comando como o shell lê e tira dele os arquivos que seriam escritos: redirecionamento, `sed -i`, `tee`, `cp`, `mv`, `rm`, `touch`, `mkdir`, `truncate`, `chmod`, `find -delete`, `git rm` e `git checkout --`, heredoc, `bash -c`, `python -c`, `node -e`. Cada arquivo passa pela regra da edição.
-- **Texto entre aspas não é escrita.** `git commit -m "a -> b"`, a linha `Co-Authored-By: Nome <e-mail>` e `2>/dev/null` passam.
-- **Alvo que não dá para ler é bloqueado** (`rm "$ALVO"`, `xargs rm`): o agente escreve o caminho por extenso.
+- **Comando que escreve é edição.** A trava lê o comando como o shell lê e tira dele os arquivos que seriam escritos: redirecionamento, `sed -i`, `tee`, `cp`, `mv`, `rm`, `touch`, `mkdir`, `truncate`, `chmod`, `find -delete`, `git rm` e `git checkout --`, heredoc, `bash -c`; no PowerShell, `Set-Content`, `Out-File`, `Remove-Item`, `Copy-Item` e os atalhos deles. Cada arquivo passa pela regra da edição.
+- **Texto entre aspas não é escrita nem ordem.** `git commit -m "a -> b"`, a linha `Co-Authored-By: Nome <e-mail>`, `2>/dev/null` e a mensagem de commit que cita `--no-verify`, `.env.keys` ou deploy passam.
+- **O que não dá para ler é bloqueado:** `rm "$ALVO"`, `xargs rm`, `git apply`, `git stash pop`, código embutido que escreve (`python -c`, `node -e`), comando codificado. O agente escreve o caminho por extenso ou põe o código num arquivo do passo.
+- **Ferramenta externa é ação.** MCP que muda, banco, n8n e envio por HTTP só com o nome em `ferramentas_permitidas` do passo e com o `autorizo`; MCP que só lê passa.
+- **Trava que cai bloqueia.** Cada hook tem `onFailure: "block"` no `settings.json`: se o Python faltar ou o script falhar, a ação não passa. Exige o Claude Code 2.1.295 ou mais novo.
 - **Registro também depende do `autorizo`.** Decisões, histórico, pendências e handoff (`sempre_editaveis`) dispensam estar na lista de arquivos do passo, mas não dispensam a palavra do responsável. Sem ela, o agente mostra o texto da decisão na conversa; com ela, a decisão é a primeira coisa que ele escreve, antes da execução que depende dela.
 - **O limite.** A trava confere o comando, não o que um programa faz por dentro: `python scripts/x.py` pode escrever em qualquer lugar. Quem pega isso é a T3, que recusa no commit todo arquivo fora do passo, e a revisão do responsável.
 
-**Provas da regra 16** (em `tests/test_travas.py` e `tests/test_arquitetura.py`):
+**Provas da regra 16** (em `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py`):
 
 | Caso | Resultado |
 |---|---|
 | Passo ativo com proposta incompleta | Commit recusado |
 | Passo sem `autorizo` (vazio, "ok", "sim") | Edição e comando que escreve bloqueados, inclusive em registro; leitura passa; todo commit recusado; a sessão abre com o aviso |
-| Terminal escrevendo em arquivo protegido (12 formas) ou fora do passo (15 formas) | Comando bloqueado |
+| Terminal escrevendo em arquivo protegido (9 formas) ou fora do passo (18 formas) | Comando bloqueado |
+| Bash, PowerShell, Monitor, MCP, banco, HTTP, chaves e contornos (113 casos, 104 deles da prova do framework de IA) | Bloqueia o que deve e libera o que deve |
 | Terminal no escopo do passo, leitura e commit com `<e-mail>` (12 formas) | Comando passa |
 | Passo `correcao` sem causa e sem caso | Commit recusado, com as duas faltas |
 | Passo `correcao` com causa mas sem caso em `tests/casos/` ou `tests/` | Commit recusado |
@@ -1587,15 +1591,15 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 4. **Onde vale:** os hooks rodam no Claude Code (terminal e extensões de IDE); fora dele, só a T3 e a T5 seguram.
 5. **O hook do Git não vai junto com o clone** (precisa de `core.hooksPath` uma vez por clone) e se contorna com `--no-verify`. Por isso a T2 barra `--no-verify` e a T5 repete tudo no GitHub.
 6. **Stop sem laço:** a trava de parada lê `stop_hook_active` e deixa o agente parar na segunda vez; sem isso, ele roda para sempre.
-7. **Escrita pelo shell:** a T2 reconhece escrita em área protegida por padrões (`>`, `sed -i`, `rm`, `Remove-Item`...). Um comando feito para escapar pode passar; a T3, a T4 e a T5 existem para isso.
+7. **Escrita pelo shell:** a T2 lê o comando, em Bash e em PowerShell, e bloqueia o que não consegue ler. O que um programa faz por dentro ela não vê; a T3, a T4 e a T5 existem para isso.
 8. **Python puro:** as travas usam só a biblioteca padrão do Python, para rodar igual no Windows, no Linux e no CI, sem `jq` nem bash.
 9. **As travas se protegem:** `.claude/` (inclusive o `settings.local.json`), `.githooks/` e `.github/workflows/` são áreas protegidas, e edição fora do projeto (configuração do usuário) não casa com nenhum passo.
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py` e `tests/test_arquitetura.py` (109 provas ao todo), `requirements.txt`, `pyproject.toml` (regras do `ruff`), `.gitignore`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (223 provas ao todo), `requirements.txt`, `pyproject.toml` (regras do `ruff`), `.gitignore`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
-**Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284).
+**Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 
 ### 15.7 Depurar a máquina e os testes (VS Code, decisão de 04/12/2026)
 

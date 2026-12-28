@@ -17,3 +17,6 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Decisão: complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
   - Prova: 109 provas (antes, 65); `ruff`, Bandit, `trava.py conferir .` e `trava.py conferir-passo .` limpos.
   - Corrigido no mesmo dia por decisão do Matheus: os registros também dependem do `autorizo`.
+- **28/12/2026, a trava lê o comando, em Bash e em PowerShell.**
+  - Decisão: segundo complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
+  - Prova: 45 casos novos vermelhos na trava anterior; 223 provas verdes na nova (antes, 109); `ruff`, Bandit, `trava.py conferir .` e `trava.py conferir-passo .` limpos.

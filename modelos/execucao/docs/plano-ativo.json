@@ -13,8 +13,15 @@
     "tipo": "construcao | correcao | medicao",
     "proposta": "obrigatória em todo passo: o_que, por_que, verificado, testado, impacto (regra 16; a T3 recusa commit sem ela)",
     "autorizacao": "texto, por, em. O sim do responsável é a palavra autorizo em texto, escrita por ele; vazio = nada se edita nem se comita no passo, nem pelo terminal",
+    "ferramentas_permitidas": "opcional: ferramentas que agem fora do repositório (MCP que muda, banco, n8n, envio por HTTP), pelo nome, com * se preciso; sem listar, a T2 bloqueia",
     "causa": "obrigatória em passo correcao: etapa (onde o erro nasceu: etapa 1 a 6 do turno ou passo 1 a 8 da máquina), fronteira (F3, F4, F4b, F5, F8, F9), rastro (id do trace no Langfuse ou do registro do turno); a T3 exige caso novo ou alterado em tests/casos/ ou tests/"
   },
+  "campos_do_plano": {
+    "comandos_proibidos": "opcional: textos que nenhum comando pode citar (ex.: um script antigo de autorização)",
+    "protegidos_do_projeto": "opcional: arquivos que só o responsável muda, além dos protegidos da T2"
+  },
+  "comandos_proibidos": [],
+  "protegidos_do_projeto": [],
   "passo_ativo": "1",
   "passos": [
     {
