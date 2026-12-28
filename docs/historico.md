@@ -23,3 +23,6 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 - **28/12/2026, todo `git push` é publicação, e o hook do commit vale no Windows.**
   - Decisão: terceiro complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
   - Prova: casos novos vermelhos antes da correção; 228 provas verdes (antes, 223).
+- **28/12/2026, a leitura que chega às chaves sem citar o nome é bloqueada, e a leitura comum no PowerShell passa.**
+  - Decisão: quarto complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
+  - Prova: 19 casos vermelhos antes da correção; 267 provas verdes (antes, 228).

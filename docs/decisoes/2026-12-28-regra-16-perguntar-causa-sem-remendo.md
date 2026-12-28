@@ -102,3 +102,13 @@ Autorizado por Matheus Pereira Ribeiro.
   `main`, passava. Todo `git push`, em qualquer ramo, exige agora o passo no estado `autorizado`.
 - **Fim de linha:** com `core.autocrlf=true`, padrão do Git no Windows, os hooks de `.githooks/` chegavam com CRLF e o
   shell não os rodava. O `.gitattributes` do modelo mantém LF, como no MP-AI.
+
+## Complemento (28/12/2026, 19h02): a leitura que chega às chaves sem citar o nome
+
+Autorizado por Matheus Pereira Ribeiro. Origem: MP-AI, commit `4905ae4`.
+
+- **Bloqueia:** com um `.env.keys` na pasta, curinga (`Get-Content *`), lista da pasta lida por pipe ou laço e `find`
+  com `cat` alcançavam as chaves sem citar o nome.
+- **Libera:** `Get-Content arquivo | Select-String` era lido como busca na pasta, e os atalhos `gc` e `sls` não eram
+  reconhecidos como leitura.
+- **Só do porte P:** ler um arquivo com "deploy" no nome pelo PowerShell era tomado por publicação; leitura não é mais.

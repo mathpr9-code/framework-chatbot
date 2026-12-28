@@ -250,8 +250,9 @@ def comando() -> None:
         plano = ler_plano(r)
         p = passo_ativo(plano)
         e = ler_efeitos(r, entrada, plano)
-        if e.chaves:
-            bloquear("o arquivo das chaves privadas (.env.keys) não se lê, não se busca e não se cita em comando")
+        if e.chaves or (e.lista_chaves and e.le_indireto):
+            bloquear("o arquivo das chaves privadas (.env.keys) não se lê, não se busca e não se cita em comando; se o "
+                     "comando alcança a pasta dele, cite os arquivos pelo nome")
         if e.contornos:
             bloquear(f"comando que contorna a trava: {'; '.join(dict.fromkeys(e.contornos))}")
         for caminho, arvore in e.escritas:
