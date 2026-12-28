@@ -261,9 +261,11 @@ def test_agents_md_e_planos_aprovados_sao_protegidos(projeto):
         assert editar(projeto, str(projeto / caminho)).returncode == 2
 
 
-def test_decisao_historico_e_pendencias_editaveis_a_qualquer_momento(projeto):
+def test_registro_editavel_em_qualquer_passo_autorizado(projeto):
     plano = json.loads((projeto / "docs/plano-ativo.json").read_text(encoding="utf-8"))
-    plano["passo_ativo"] = "2"  # passo sem arquivos permitidos: nada mais se edita
+    plano["passo_ativo"] = "2"  # passo sem arquivos permitidos: só o registro se edita, e com o autorizo
+    passo = next(p for p in plano["passos"] if p["id"] == "2")
+    passo["autorizacao"] = {"texto": "autorizo", "por": "Responsável", "em": "2026-12-28"}
     (projeto / "docs/plano-ativo.json").write_text(json.dumps(plano), encoding="utf-8")
     assert editar(projeto, str(projeto / "app/maquina.py")).returncode == 2
     for caminho in ["docs/decisoes/2026-12-08-algo.md", "docs/historico.md", "docs/pendencias.md",
