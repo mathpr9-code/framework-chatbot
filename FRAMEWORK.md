@@ -1474,7 +1474,7 @@ nas de ontem, e ele fugiu do plano mais de uma vez. O erro é de arquitetura das
 | | `CLAUDE.md` | Sempre | Primeira linha `@AGENTS.md`; abaixo, só o que é do Claude Code (hooks, regras por caminho) |
 | 2. Regras de uma parte do código | `.claude/rules/<tema>.md` com `paths:` | Quando o agente mexe naqueles arquivos | `prompts.md` (aponta o material de Skills do modelo de cada papel, seção 4.2; medir antes), `maquina.md` (posição só pela tabela, verificadores, faixas em `config/faixas.yaml`), `testes.md` (erro vira caso, depuração), banco, fluxo |
 | 3. Registro | `docs/plano-ativo.json` | Início da sessão (hook) e a cada edição (trava) | Passo ativo, arquivos permitidos, critério, estado, plano citado, `sempre_editaveis` |
-| | `docs/plans/AAAA-MM-DD-<nome>.md` e `docs/plans/handoff.md` | Quando o agente abre | Texto inteiro de cada plano aprovado, com as mudanças datadas; o handoff diz onde o trabalho parou e o que vem depois, atualizado ao fim de cada sessão |
+| | `docs/plans/AAAA-MM-DD-<nome>.md` e `docs/plans/handoff.md` | Quando o agente abre | Texto inteiro de cada plano aprovado; plano que muda é substituído em arquivo novo (15.2); o handoff diz onde o trabalho parou e o que vem depois, atualizado ao fim de cada sessão |
 | | `docs/decisoes/AAAA-MM-DD-<assunto>.md` | Quando o agente abre, antes de perguntar | Uma decisão do responsável por arquivo: data, quem, o quê, por quê, o que muda; a substituída aponta a nova |
 | | `docs/architecture/decisions/` | Quando o agente abre | ADR: por que uma peça (modelo, prompt, embedding, reranker, limiar) foi escolhida, com a rodada de medição que sustenta |
 | | `docs/historico.md`, `docs/pendencias.md` | Quando o agente abre | Passos concluídos com prova e instruções retiradas; o que está em aberto, com responsável |
@@ -1494,7 +1494,7 @@ nas de ontem, e ele fugiu do plano mais de uma vez. O erro é de arquitetura das
   `config/faixas.yaml`, regras uma por etapa): quem trabalha num chatbot e numa IA encontra cada coisa no mesmo lugar.
 - **A T4 confere** (`trava.py conferir`, também no CI): o AGENTS.md existe e é importado; as linhas que carregam
   sempre não passam de 200; cada import existe; cada caminho do mapa existe; o plano aprovado citado no
-  `plano-ativo.json` existe. Referência quebrada deixa a verificação vermelha.
+  `plano-ativo.json` existe e não foi substituído. Referência quebrada deixa a verificação vermelha.
 
 **Projeto que já tem um CLAUDE.md grande (migração):** antes do próximo passo do plano, num passo próprio aprovado,
 cada parte do arquivo vai para o seu lugar: regras de toda sessão para o AGENTS.md (enxutas), regras de uma parte do
@@ -1514,7 +1514,7 @@ Cada passo tem: `id`, `titulo`, `tipo`, `proposta`, `arquivos_permitidos` (padr�
 | `ferramentas_permitidas` | Nomes das ferramentas que agem fora do repositório (MCP que muda, banco, n8n, envio por HTTP), com `*` se preciso | Opcional; sem listar, a T2 bloqueia |
 | `causa` | `etapa` (onde o erro nasceu: etapa 1 a 6 do turno ou passo 1 a 8 da máquina), `fronteira` (F3, F4, F4b, F5, F8, F9), `rastro` (id do trace no Langfuse ou do registro do turno) | Passo `correcao`; o commit precisa trazer caso novo ou alterado em `tests/casos/` ou `tests/` |
 
-O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verde), `exigem_autorizacao` (comandos de publicação), `comandos_proibidos` (textos que nenhum comando pode citar, como um script antigo de autorização), `protegidos_do_projeto` (arquivos que só o responsável muda, além dos da T2) e `mudancas` (cada mudança de plano com data e quem aprovou).
+O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verde), `exigem_autorizacao` (comandos de publicação), `comandos_proibidos` (textos que nenhum comando pode citar, como um script antigo de autorização), `protegidos_do_projeto` (arquivos que só o responsável muda, além dos da T2) e `mudancas` (cada troca de plano, com data, qual substituiu qual e quem aprovou).
 
 **Estados de um passo:**
 
@@ -1527,6 +1527,17 @@ O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verd
 
 Os estados são os mesmos do framework de IA (unificados em 09/12/2026). Só o responsável muda o estado e o `passo_ativo`; o agente mostra a evidência e para. Isso impede que testes verdes sejam lidos como autorização para publicar. Um passo ativo por vez; passo implementado só volta a ser editado se o responsável o devolver a `planejado`.
 
+**Quando o plano muda (decisão de 30/12/2026).** Projeto real muda no meio. Sem regra para isso, o agente fica entre o plano antigo e o novo. **Plano que muda não é editado: é substituído.**
+
+1. A decisão que motivou a mudança vai para `docs/decisoes/`, com data e motivo.
+2. O plano novo vai para um arquivo novo em `docs/plans/`. No começo, a linha `Substitui:` traz o nome do antigo.
+3. O antigo fica onde está, com a marca `Substituído por` e o nome do novo. Não é apagado: é o histórico.
+4. O `plano-ativo.json` passa a apontar para o novo, e a troca é anotada em `mudancas`. Só o responsável muda esse arquivo.
+5. As orientações que dependiam do plano antigo são substituídas do mesmo jeito.
+6. No início de cada sessão, a trava diz ao agente qual plano vale e qual ele substitui. Se o plano ativo aponta um plano substituído, a sessão abre com a ordem de parar.
+
+É mudança de plano: escopo, ordem, passo ou critério. Marcar o estado de um passo não é. A T4 recusa plano substituído como plano ativo, marca que aponta arquivo inexistente e plano antigo sem a marca. O que já estava em andamento e continua valendo não é reaberto: segue no plano novo. A regra vem do registro de decisão de arquitetura, em que a decisão superada é mantida e marcada ([Nygard, Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions); [Fowler, Architecture Decision Record](https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html)); as fontes foram conferidas no framework de IA em 30/12/2026.
+
 ### 15.3 As travas
 
 | Trava | Onde | O que bloqueia |
@@ -1537,7 +1548,7 @@ Os estados são os mesmos do framework de IA (unificados em 09/12/2026). Só o r
 | **T4** Testes das travas | `tests/test_travas.py` e `tests/test_comandos.py` | Prova, com a entrada real que o Claude Code manda ao hook, que cada trava bloqueia o que deve e deixa passar o resto; confere o plano e o tamanho do CLAUDE.md. Testes de arquitetura do projeto (por exemplo, nenhum campo de julgamento no schema do extrator) entram aqui também |
 | **T5** CI no GitHub | `.github/workflows/travas.yml` | Repete a conferência, a regra 16 (com os arquivos do último commit), o `ruff` e os testes a cada push, fora do alcance do agente; com proteção de branch (quando o plano da conta permite), nada entra na principal com a T5 vermelha |
 
-**Regra central:** mudança de escopo, passo novo ou plano novo depende de aprovação do responsável, registrada em `mudancas`. O agente propõe na conversa; não tem como editar o plano.
+**Regra central:** mudança de escopo, passo novo ou plano novo depende de aprovação do responsável e entra como plano substituto (15.2), anotado em `mudancas`. O agente propõe na conversa; não tem como editar o plano.
 
 **Regra 16: perguntar com contexto, corrigir na causa, sem remendo (decisão de 28/12/2026).** Três coisas que estavam só no texto e não seguravam o agente passam a ser trava:
 
@@ -1566,6 +1577,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 | Terminal escrevendo em arquivo protegido (9 formas) ou fora do passo (18 formas) | Comando bloqueado |
 | Bash, PowerShell, Monitor, MCP, banco, HTTP, chaves e contornos (156 casos, 142 deles da prova do framework de IA) | Bloqueia o que deve e libera o que deve |
 | Terminal no escopo do passo, leitura e commit com `<e-mail>` (12 formas) | Comando passa |
+| Plano substituído como plano ativo, ou plano antigo sem a marca | Conferência recusada; a sessão abre com a ordem de parar |
 | Passo `correcao` sem causa e sem caso | Commit recusado, com as duas faltas |
 | Passo `correcao` com causa mas sem caso em `tests/casos/` ou `tests/` | Commit recusado |
 | Passo `correcao` com causa e caso novo | Commit aceito |
@@ -1597,7 +1609,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (285 provas ao todo), `scripts/conferir_arvore.py`, as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (292 provas ao todo), `scripts/conferir_arvore.py`, as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 

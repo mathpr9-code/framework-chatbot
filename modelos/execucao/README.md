@@ -9,7 +9,7 @@ e as travas bloqueiam o que foge dele.
 | `AGENTS.md` | — | As regras do repositório, para qualquer agente (Claude Code, Codex, Cursor): como trabalhar, as regras do framework uma por etapa, stack, comandos, segredos e o mapa de onde está cada coisa |
 | `CLAUDE.md` | — | `@AGENTS.md` na primeira linha e só o que é do Claude Code. Os dois juntos: até 200 linhas |
 | `.claude/rules/` | — | Regras por caminho (`paths:`): `prompts.md` (aponta o material de Skills do modelo de cada papel), `maquina.md` e `testes.md`; carregam só quando o agente mexe naqueles arquivos |
-| `docs/plans/` | — | Texto inteiro de cada plano aprovado, um arquivo por plano, e o `handoff.md` (onde o trabalho parou) |
+| `docs/plans/` | — | Texto inteiro de cada plano aprovado, um arquivo por plano, e o `handoff.md` (onde o trabalho parou). Plano que muda é substituído em arquivo novo; a T4 recusa plano substituído como plano ativo |
 | `docs/architecture/decisions/` | — | ADR: escolha de peça com medição |
 | `config/faixas.yaml` | — | Limiares das três faixas por campo (seção 3.3) |
 | `docs/decisoes/` | — | Uma decisão do responsável por arquivo, com data, motivo e o que muda |

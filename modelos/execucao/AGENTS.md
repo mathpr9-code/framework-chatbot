@@ -11,7 +11,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 - Fale sempre em português com o responsável.
 - O plano em execução é `docs/plano-ativo.json`. Execute só o passo ativo, nos arquivos que ele permite. Fora disso a
   trava bloqueia: não tente contornar; explique na conversa o que precisa e por quê.
-- O plano, este arquivo, o CLAUDE.md, os planos aprovados e as travas só o responsável muda.
+- O plano, este arquivo, o CLAUDE.md, os planos aprovados e as travas só o responsável muda. Plano que
+  muda é substituído em arquivo novo, nunca editado; o começo da sessão diz qual vale (`docs/plans/README.md`).
 - Tudo que não está escrito no passo ativo (recomendação, refatoração, dependência, arquivo novo, mudança de abordagem,
   passo ou plano novo) é proposta com contexto, no campo `proposta` do passo e na conversa: o quê, por quê, o que
   verificou, o que testou, o que muda. Só executa com o sim (regra 16). O sim é a palavra `autorizo`, escrita pelo

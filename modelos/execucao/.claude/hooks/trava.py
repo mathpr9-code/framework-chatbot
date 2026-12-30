@@ -121,6 +121,43 @@ def casa(rel: str, padroes: list[str]) -> bool:
     return any(fnmatch.fnmatch(rel, pad) for pad in padroes)
 
 
+SUBSTITUIDO = re.compile(r"Substituído por `([^`]+)`")
+SUBSTITUI = re.compile(r"Substitui:\*{0,2} `([^`]+)`")
+CABECALHO = 12  # linhas do começo do plano em que a marca vale; no corpo, é só citação
+
+
+def marca(plano: Path, padrao: re.Pattern[str]) -> str | None:
+    achado = padrao.search("\n".join(plano.read_text(encoding="utf-8").splitlines()[:CABECALHO]))
+    return Path(achado.group(1)).name if achado else None
+
+
+def plano_que_vale(r: Path, plano: dict) -> tuple[str | None, str | None, str | None]:
+    """O plano citado no plano-ativo.json, o que ele substitui e, se ele mesmo já foi substituído, por qual."""
+    citado = plano.get("plano")
+    if not citado or not (r / citado).is_file():
+        return citado, None, None
+    return citado, marca(r / citado, SUBSTITUI), marca(r / citado, SUBSTITUIDO)
+
+
+def conferir_planos(r: Path, plano: dict) -> list[str]:
+    """Plano que muda é substituído em arquivo novo, nunca editado: as duas marcas têm de fechar entre si."""
+    erros, pasta = [], r / "docs/plans"
+    for arq in sorted(pasta.glob("*.md")):
+        if arq.name in ("README.md", "handoff.md"):
+            continue
+        novo, antigo = marca(arq, SUBSTITUIDO), marca(arq, SUBSTITUI)
+        if novo and not (pasta / novo).is_file():
+            erros.append(f"docs/plans/{arq.name} diz que foi substituído por {novo}, que não existe em docs/plans/")
+        if antigo and not (pasta / antigo).is_file():
+            erros.append(f"docs/plans/{arq.name} diz que substitui {antigo}, que não existe em docs/plans/")
+        elif antigo and marca(pasta / antigo, SUBSTITUIDO) is None:
+            erros.append(f"docs/plans/{antigo} foi substituído por {arq.name} e não tem a marca 'Substituído por' no começo")
+    citado, _, substituido_por = plano_que_vale(r, plano)
+    if substituido_por:
+        erros.append(f"{PLANO} cita {citado}, que foi substituído por {substituido_por}")
+    return erros
+
+
 def entrada_do_hook() -> dict:
     texto = sys.stdin.read()
     return json.loads(texto) if texto.strip() else {}
@@ -166,7 +203,14 @@ def sessao() -> None:
             aviso_sim = "" if autorizado(p) else (
                 f"SEM AUTORIZO: o passo {p['id']} não tem o 'autorizo' do responsável no campo autorizacao. Nada pode ser "
                 "editado, nem pelo terminal. Apresente a proposta do passo e espere.\n")
-            texto = (f"{aviso_sim}PASSO ATIVO {p['id']} ({p['estado']}): {p['titulo']}\n"
+            citado, substitui, substituido_por = plano_que_vale(r, plano)
+            vale = f"PLANO QUE VALE: {citado or 'não citado'}\n"
+            if substitui:
+                vale += f"Ele substitui {substitui}: o que o plano antigo dizia não vale mais; siga só o novo.\n"
+            if substituido_por:
+                vale = (f"PARE: o plano ativo aponta {citado}, que foi substituído por {substituido_por}. Não execute "
+                        "nada e avise o responsável.\n")
+            texto = (f"{vale}{aviso_sim}PASSO ATIVO {p['id']} ({p['estado']}): {p['titulo']}\n"
                      f"Arquivos permitidos: {', '.join(p['arquivos_permitidos'])}\n"
                      f"Ferramentas externas permitidas: {', '.join(p.get('ferramentas_permitidas', [])) or 'nenhuma'}\n"
                      f"Critério de pronto: {p['criterio']}\nEvidência exigida: {p['evidencia']}\n"
@@ -355,6 +399,7 @@ def conferir() -> None:
         plano = ler_plano(r)
         if plano.get("plano") and not (r / plano["plano"]).is_file():
             erros.append(f"{PLANO}: o plano aprovado {plano['plano']} não existe")
+        erros += conferir_planos(r, plano)
     except Exception as e:
         erros.append(f"{PLANO}: {e}")
     if not (r / "CLAUDE.md").is_file():

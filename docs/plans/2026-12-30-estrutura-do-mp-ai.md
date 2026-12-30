@@ -6,7 +6,7 @@ Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`. Ponto de 
 | Passo | O que entra | Prova | Estado |
 |---|---|---|---|
 | D1 Árvore | Pastas que faltam no modelo, `scripts/conferir_arvore.py` com a árvore do porte P, pytest no `pyproject.toml`; seção 15.8 | Conferência sem problema; provas novas vermelhas antes | Feito em 30/12/2026 |
-| D2 Plano que muda | Plano substituído em arquivo novo, nunca editado; marcas "Substitui" e "Substituído por"; a sessão diz qual vale | Plano substituído citado no plano ativo é recusado | Aguarda `autorizo` |
+| D2 Plano que muda | Plano substituído em arquivo novo, nunca editado; marcas "Substitui" e "Substituído por"; a sessão diz qual vale | Plano substituído citado no plano ativo é recusado | Feito em 30/12/2026 |
 | D3 Framework no projeto | Texto-fonte passa a morar aqui, dividido em partes; script que o leva ao projeto, com `VERSAO` | `docs/framework/VERSAO` com o commit | Aguarda `autorizo` |
 | D4 Modelo de dados | Cada resposta do SOBRE com dono, responsável, data e validade; os campos personalizados no mesmo modelo; leitura única; teste de alcance | Testes de alcance e de restrições verdes | Aguarda `autorizo` |
 | D5 Responder com o que tem | Resposta parcial dentro da mesma pergunta; opção só quando o contexto ou o dono muda a resposta; repetida é explicada de outro jeito e, na terceira, transfere. **Substitui** "não repete" (8.4) e "mesma entrada: transfere" (10) | Um caso por situação, escrito antes | Aguarda `autorizo` |

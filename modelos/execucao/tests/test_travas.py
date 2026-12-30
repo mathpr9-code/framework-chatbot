@@ -256,6 +256,70 @@ def test_conferir_recusa_plano_aprovado_que_nao_existe(projeto):
     assert "não existe" in conferir(projeto).stderr
 
 
+# ---- plano que muda é substituído, nunca editado (framework, 15.2; decisão de 30/12/2026)
+
+ANTIGO, NOVO = "2026-01-01-antigo.md", "2026-02-01-novo.md"
+
+
+def trocar_de_plano(projeto: Path, vale: str, marca_no_antigo: bool = True) -> None:
+    planos = projeto / "docs/plans"
+    marca = f"**Substituído por `{NOVO}` em 01/02/2026.**" if marca_no_antigo else "Aprovado em 01/01/2026."
+    (planos / ANTIGO).write_text(f"# Plano\n\n{marca}\n", encoding="utf-8")
+    (planos / NOVO).write_text(f"# Plano novo\n\n**Substitui:** `{ANTIGO}`. Decisão: `docs/decisoes/x.md`.\n", encoding="utf-8")
+    p = plano(projeto)
+    p["plano"] = f"docs/plans/{vale}"
+    gravar_plano(projeto, p)
+
+
+def contexto_da_sessao(projeto: Path) -> str:
+    return json.loads(rodar(projeto, "sessao", {}).stdout)["hookSpecificOutput"]["additionalContext"]
+
+
+def test_plano_novo_que_substitui_o_antigo_passa(projeto):
+    trocar_de_plano(projeto, NOVO)
+    r = conferir(projeto)
+    assert r.returncode == 0, r.stderr
+
+
+def test_plano_substituido_nao_pode_ser_o_que_vale(projeto):
+    trocar_de_plano(projeto, ANTIGO)
+    r = conferir(projeto)
+    assert r.returncode == 2 and ANTIGO in r.stderr and f"substituído por {NOVO}" in r.stderr
+
+
+def test_plano_antigo_sem_a_marca_e_recusado(projeto):
+    trocar_de_plano(projeto, NOVO, marca_no_antigo=False)
+    r = conferir(projeto)
+    assert r.returncode == 2 and "não tem a marca" in r.stderr
+
+
+def test_marca_que_aponta_plano_que_nao_existe_e_recusada(projeto):
+    trocar_de_plano(projeto, NOVO)
+    (projeto / "docs/plans/2025-12-01-orfao.md").write_text("# Plano\n\nSubstituído por `sumiu.md`.\n", encoding="utf-8")
+    r = conferir(projeto)
+    assert r.returncode == 2 and "sumiu.md" in r.stderr
+
+
+def test_marca_citada_no_corpo_do_plano_nao_conta(projeto):
+    trocar_de_plano(projeto, NOVO)
+    with (projeto / "docs/plans" / NOVO).open("a", encoding="utf-8") as arq:
+        arq.write("\n" * 12 + f"Exemplo: Substituído por `{ANTIGO}`.\n")
+    r = conferir(projeto)
+    assert r.returncode == 0, r.stderr
+
+
+def test_sessao_diz_qual_plano_vale_e_qual_ele_substitui(projeto):
+    trocar_de_plano(projeto, NOVO)
+    texto = contexto_da_sessao(projeto)
+    assert f"PLANO QUE VALE: docs/plans/{NOVO}" in texto and f"substitui {ANTIGO}" in texto
+
+
+def test_sessao_manda_parar_se_o_plano_foi_substituido(projeto):
+    trocar_de_plano(projeto, ANTIGO)
+    texto = contexto_da_sessao(projeto)
+    assert "PARE" in texto and NOVO in texto
+
+
 def test_agents_md_e_planos_aprovados_sao_protegidos(projeto):
     for caminho in ["AGENTS.md", "docs/plans/2026-12-08-go-live.md"]:
         assert editar(projeto, str(projeto / caminho)).returncode == 2

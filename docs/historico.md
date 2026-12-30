@@ -29,3 +29,7 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 - **30/12/2026, D1: árvore do projeto no modelo de execução.**
   - Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`; plano: `docs/plans/2026-12-30-estrutura-do-mp-ai.md`.
   - Prova: 19 provas vermelhas antes; 285 verdes (antes, 267); `scripts/conferir_arvore.py`, `ruff`, Bandit e as conferências da trava limpos.
+- **30/12/2026, D2: plano que muda é substituído, nunca editado.**
+  - Autorizado pelo Matheus às 16h34; plano: `docs/plans/2026-12-30-estrutura-do-mp-ai.md`.
+  - Além da conferência do MP-AI: plano antigo sem a marca "Substituído por" também é recusado.
+  - Prova: provas novas vermelhas antes; 292 verdes (antes, 285).
