@@ -1,0 +1,41 @@
+{
+ "id": "CB-009",
+ "titulo": "O cliente conta uma necessidade e, com o assunto em andamento, pergunta o que a base não tem (decisão de 03/12)",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "preciso medir uma parede de 5 metros",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.88
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  },
+  {
+   "assunto_em_andamento": true,
+   "perguntas": [
+    {
+     "cliente": "vocês alugam?",
+     "ja_disse": [],
+     "busca": {
+      "garantia": 0.2
+     },
+     "esperado": {
+      "desfecho": "sem_resposta",
+      "respostas": []
+     }
+    }
+   ],
+   "passo": "pedir_confirmacao_transferencia"
+  }
+ ]
+}

@@ -68,3 +68,18 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 - **30/12/2026, D9: cache da fala.**
   - Decisão: `docs/decisoes/2026-12-30-cache-da-fala.md`; texto: seções 5.1, 7.2 e 8.7.
   - Casos CB-032 a CB-041, escritos antes do código. Prova: 415 provas verdes (antes, 393).
+- **30/12/2026, D10: regra 17, releitura inteira e versão 2.14.**
+  - Decisão: `docs/decisoes/2026-12-30-regra-17-e-releitura.md`.
+  - Regra 17 na seção 15.3, no `AGENTS.md` do modelo e no prompt de partida, que ganhou também o item da auditoria.
+  - O que a releitura achou e corrigiu:
+    - decisão perdida: CB-009 (03/12), de volta na 8.1, na 8.6, na seção 9, na 10, na tabela de casos e no `app/investigar.py`;
+    - extrator: ainda "via" a pergunta aberta, tinha schema por posição, dizia o assunto, a resposta e a opção do campo (2.2, 3.1, 3.2, 4.1, 4.2, 4.4, 5.1, 9, 10, 11.2.2 e 12.5);
+    - ordem da Saída: mensagem, transferência, nota e campos (seção 6 e README);
+    - tabelas quebradas: O18 separado das outras, linha 0.3 da Etapa 0, casos CB fora de ordem;
+    - contagens velhas: sete conversas (são oito), TUR-008 (são dez), dezessete obrigatórios (são dezoito), duas chamadas de LLM (são até três);
+    - nomes antigos: atos `pede_pessoa` e `despede`, tipos de pergunta da 8.2, "fila de reserva";
+    - exemplo com CNPJ inválido (4.4.1);
+    - `modelos/cliente/`: gate igual à 12.7; responsabilidades com o motivo antes de transferir e a recusa curta; exemplo com `termos:` e sem "alguém te responde";
+    - `config/faixas.yaml`: saiu o limiar do assunto, que não decide mais nada;
+    - `blocos/maquina.md`: descrevia o turno de antes de 28/12 e trazia o diário de construção do serviço; agora é só o desenho. O diário está no projeto, em `docs/blocks/maquina.md`.
+  - Prova: caso CB-009 vermelho antes; 417 provas verdes (antes, 415); `ruff`, Bandit e as conferências limpos.

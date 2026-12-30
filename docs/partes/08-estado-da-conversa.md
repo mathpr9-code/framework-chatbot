@@ -84,7 +84,8 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | qualquer | repetiu uma pergunta já respondida | segunda vez → **mesma posição**: explica de outro jeito e pergunta se ficou dúvida; terceira → `transferida` (30/12/2026) |
 | qualquer | a resposta muda com algo que ele não disse (a unidade, o tipo) | `escolhendo_opcao`: pergunta, com as opções da base; a escolha volta à dúvida (30/12/2026) |
 | qualquer viva | uma solicitação respondida **em parte** (30/12/2026) | `aguardando_confirmacao`: diz o que tem, nomeia o que falta e pergunta "posso transferir você?" |
-| qualquer | uma solicitação só, **sem** entrada | `transferida`, com a dúvida na fala e na nota (O3) |
+| qualquer | uma solicitação só, **sem** entrada, sem assunto em andamento | `transferida`, com a dúvida na fala e na nota (O3) |
+| qualquer viva | uma solicitação **sem** entrada, com um assunto em andamento de turnos anteriores (03/12/2026, CB-009) | `aguardando_confirmacao`: avisa o que não tem e pergunta "posso transferir você?" |
 | qualquer viva | mais de uma solicitação, e alguma sem entrada (`solicitacoes_parciais`, 03/12/2026) | `aguardando_confirmacao`: responde as que sabe, avisa as outras e pergunta "posso transferir você?" |
 | `aguardando_confirmacao` (sobre a transferência) | confirmou | `transferida` para o setor do assunto em andamento (ou da pessoa pedida, ou o geral), com todas as solicitações na nota |
 | `aguardando_confirmacao` (sobre a transferência) | negou | `oferecendo_ajuda`; as solicitações sem resposta ficam no estado e vão à nota do fim |
@@ -112,8 +113,8 @@ As **regras sem LLM** rodam antes do extrator:
 | Pergunta aberta | Regra |
 |---|---|
 | `confirmacao_transferencia`, `confirmacao_dados`, `check_de_fechamento` | As formas conferidas **daquele tipo de pergunta** no catálogo (seção 8.5), mais as formas próprias do cliente (passo 0.5); nunca uma lista global de "sim" e "não", porque o efeito está gravado na expectativa |
-| `opcoes` | "2", "a segunda", o texto exato da opção (sem acento e sem maiúscula), ou abreviação e erro de digitação que combinem com uma só opção (sem negação e sem palavras a mais), casado com `pergunta_aberta.opcoes`. A IA mostra as opções numeradas na ordem da configuração. Ambíguo ou nenhuma: o extrator lê no contexto e o código confere |
-| `dado` | Parser do catálogo de dados (CPF, CNPJ, telefone, e-mail, CEP, data), com validação, só quando a mensagem é apenas o dado (aceita "meu CPF é …"); dado junto com outra coisa: o extrator lê a sentença inteira |
+| `escolha` | "2", "a segunda", o texto exato da opção (sem acento e sem maiúscula), ou abreviação e erro de digitação que combinem com uma só opção (sem negação e sem palavras a mais), casado com as opções da expectativa. A IA mostra as opções numeradas na ordem da configuração. Ambíguo ou nenhuma: vai ao extrator e à ligação (seção 8.3) |
+| `coleta` | Parser do catálogo de dados (CPF, CNPJ, telefone, e-mail, CEP, data), com validação, só quando a mensagem é apenas o dado (aceita "meu CPF é …"); dado junto com outra coisa: o extrator lê a sentença inteira |
 | Botão ou lista do WhatsApp | O id do botão é o evento |
 
 Se a regra resolveu, o extrator não roda e o registro do turno anota isso.
@@ -169,7 +170,7 @@ O Investigar pergunta à base o que existe sobre o assunto e cruza com o que o c
 - **Pergunta repetida.** Quem repete provavelmente não entendeu a primeira explicação; não é lacuna. É repetida a pergunta com o mesmo pedido e a mesma resposta, ainda que com outras palavras do mesmo atributo ("quanto custa", "qual o valor"). "Abre sábado?" e depois "e domingo?" são duas perguntas, mesmo que a resposta seja o mesmo bloco.
 - **Nada é dito fora da base:** nem o preço parecido, nem o prazo "de costume", nem o próximo passo que não está escrito.
 
-O código pronto está em `modelos/execucao/app/investigar.py`, com um caso por situação em `tests/casos/investigar/` (CB-017 a CB-031).
+O código pronto está em `modelos/execucao/app/investigar.py`, com um caso por situação em `tests/casos/investigar/` (CB-009 e CB-017 a CB-031).
 
 Regras:
 - **Só um assunto fica ativo**; os outros ficam abertos, na ordem do cliente, e são anunciados ("depois vejo o cancelamento com você"). Dúvida no meio do assunto ativo vira ponta nele.
@@ -211,7 +212,7 @@ A guarda é conferida **no estado**, nunca na leitura. As guardas do porte P sã
 | T3 | Assunto `ativo` → `resolvido` | Nenhuma ponta aberta **e** `check_de_fechamento` respondido `nada_mais` por ligação conferida; pergunta ou pedido no mesmo turno vence o fecho |
 | T4 | Coleta do assunto | Um dado do `pedir:` por vez; valor só pelo parser; dado corrigido substitui o anterior |
 | T5 | Anúncio da transferência ("posso transferir você?", "vou passar para o Financeiro") | Nenhum assunto da IA aberto e há assunto `para_equipe` |
-| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados; ou não há nada a dizer: solicitação única sem resposta (regra 3 da seção 9) ou terceira vez da mesma pergunta |
+| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados; ou não há nada a dizer: solicitação única sem resposta e sem assunto em andamento (regra 3 da seção 9) ou terceira vez da mesma pergunta |
 | T7 | Encerramento | Nenhum assunto aberto e nenhum para a equipe |
 | T8 | Limite de esclarecimentos | Três esclarecimentos seguidos sem avanço, ou o 3º dado inválido → para de perguntar e transfere |
 

@@ -67,6 +67,9 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
     até a etapa onde o erro nasceu, o caso é escrito nela, a correção é feita nela e a suíte inteira roda depois;
     nenhum if para um caso, except que engole erro, valor fixo para passar teste ou ajuste de prompt para tapar erro
     de código. A trava do commit confere (trava.py conferir-passo, ruff; seção 15.3).
+17. Comando que mexe no que é do responsável (instalar o que é protegido, enviar ao GitHub, deploy, banco, n8n, segredos)
+    o agente não roda por conta própria: entrega pronto, diz onde rodar (terminal do WSL, ou Git Bash quando for o caso)
+    e o que deve aparecer; o responsável roda e devolve a saída. Testes, conferências e auditoria, o agente roda (15.3).
 
 O como de cada regra, para a parte do código em que ela vale, está em `.claude/rules/`.
 

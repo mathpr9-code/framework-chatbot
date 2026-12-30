@@ -4,7 +4,7 @@
 
 | Nível | O que existe |
 |---|---|
-| **P0** | Máquina + templates + suíte de conversas passando (hoje 26 casos), com os casos TUR-001 a TUR-010 e as medições da seção 4.4 registradas |
+| **P0** | Máquina + templates + suíte de conversas passando, com os casos TUR-001 a TUR-010 e as medições da seção 4.4 registradas |
 | **P1** | Primeiro cliente no ar via n8n, configuração em seções no campo de prompt |
 | **P2** | Tela da Desk gravando a configuração e a tabela de respostas; nada colado à mão |
 | **P3** | Três clientes rodando só por configuração; suíte com casos reais de produção |

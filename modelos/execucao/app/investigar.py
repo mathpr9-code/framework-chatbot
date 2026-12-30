@@ -147,11 +147,16 @@ def anotar(ditas: list[Dita], achados: list[Achado]) -> list[Dita]:
     return [d for d in ditas if (d.pergunta, d.respostas) not in chaves] + novas
 
 
-def conduzir(achados: list[Achado]) -> str:
-    """O passo que fecha a fala (seção 7.1). A fala tem no máximo uma pergunta; a de escolha vem antes."""
+def conduzir(achados: list[Achado], assunto_em_andamento: bool = False) -> str:
+    """O passo que fecha a fala (seção 7.1). A fala tem no máximo uma pergunta; a de escolha vem antes.
+
+    `assunto_em_andamento`: já havia um assunto aberto de turnos anteriores. A pergunta sem resposta conta então como
+    mais uma solicitação da conversa: a IA avisa e pergunta se pode transferir (CB-009).
+    """
     if any(a.desfecho == "a_esclarecer" for a in achados):
         return "escolher_opcao"
     if any(a.falta or not a.respostas for a in achados):
         sozinha = len(achados) == 1 and not achados[0].respostas
-        return "transferir" if sozinha else "pedir_confirmacao_transferencia"
+        insistiu = achados[0].desfecho == "insistiu"
+        return "transferir" if sozinha and (insistiu or not assunto_em_andamento) else "pedir_confirmacao_transferencia"
     return "explicar_de_novo" if any(a.repetida for a in achados) else "responder_duvida"

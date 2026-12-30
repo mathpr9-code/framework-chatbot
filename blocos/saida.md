@@ -8,7 +8,7 @@ Usa LLM: não.
 Parâmetros por cliente: nenhum; o token vem da empresa (banco do helpdesk), em todos os envios.
 Depende de: blocos Carregar e Máquina; API da Desk.
 Regras: **ordem: mensagem → transferência → nota → campos** (decisão do responsável, 02/12/2026); **a máquina escolhe o nó de cada campo e monta o payload** (`no`, `formato`, `contact_id`, `payload`; decisão do responsável, 03/12/2026): **um nó por campo, na ordem de `### CAMPOS`** (5 no máximo, de qualquer tipo); cada nó lê o `formato` e o `payload`: JSON para texto (o valor é o texto, sem ID) e múltipla (os IDs das opções), multipart para opção única (o ID da opção); campo de contato sem `ticketId`; o n8n só entrega; executa exatamente o que veio; nunca finaliza o ticket; nunca reescreve o texto.
-Pendente: a guarda de envio por mensagem nova durante o turno (framework 5.1, TUR-008). "Humano assumiu" não precisa de mecanismo: depois da transferência a Desk não chama mais o chatbot (decisão do responsável, 02/12/2026).
+Pendente: a guarda de envio por mensagem nova durante o turno (framework 5.1, TUR-007). "Humano assumiu" não precisa de mecanismo: depois da transferência a Desk não chama mais o chatbot (decisão do responsável, 02/12/2026).
 Erros previstos: campo com erro → a execução registra.
 Testes: execução na conta de teste gravando texto, opção única e múltipla, deixando a nota e transferindo para o setor certo (critério da etapa 5).
 Obrigatórios (framework, seção 3.1): O6 espera até 60 s pelo `/atender` (passou → Falha); executa a nota da regra da conexão (O4) sem reescrever.

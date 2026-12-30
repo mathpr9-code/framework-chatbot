@@ -20,14 +20,14 @@ Webhook (DeskRio, responde na hora)
 | Trava por ticket e janela deslizante | Credencial da Desk e fuso |
 | O LLM da entrada só converte mídia; não decide nada | Mensagens de fallback de mídia |
 
-Depois do nó Mensagem, no chatbot vêm três blocos (desenho em `docs/architecture/diagrams/fluxo-chatbot.excalidraw.json`, README de cada um em `docs/blocks/`):
+Depois do nó Mensagem, no chatbot vêm quatro blocos (desenho em `docs/architecture/diagrams/fluxo-chatbot.excalidraw.json`, README de cada um em `docs/blocks/`):
 
 | Bloco | Onde | O que faz |
 |---|---|---|
 | Carregar | n8n | Lê o campo de prompt do chatbot e o token da empresa (banco do helpdesk), os IDs dos campos personalizados e das opções, e monta o pedido do `/atender` |
 | Máquina | serviço | `POST /atender`: entrada do serviço, Interpretar, Validar, Investigar, Resolver, Esclarecer, Gravar |
-| Saída e ações | n8n | Bolhas, campos personalizados, nota interna, transferência, libera a trava |
-| Falha | n8n | Máquina fora do ar ou erro: mensagem de falha, fila de reserva, nota com o motivo |
+| Saída e ações | n8n | Bolhas, transferência, nota interna, campos personalizados, libera a trava |
+| Falha | n8n | Máquina fora do ar ou erro: mensagem de falha, fila de falha, nota com o motivo |
 
 O que o framework de IA pede para a próxima versão da Entrada padrão também vale aqui: deduplicar pelo id da mensagem do provedor, responder tipo não suportado (figurinha, documento, localização, contato), teto máximo de espera do buffer, marca de origem do texto (digitado, transcrito, lido de imagem) e liberação explícita da trava no fim do turno.
 

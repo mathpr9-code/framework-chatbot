@@ -59,4 +59,8 @@ Regras de trabalho:
     o que verificou, o que testou, o que muda) e só se faz com o meu sim; correção segue o rastro
     até a etapa onde o erro nasceu, com causa no passo e caso novo antes; nada de remendo. O meu sim
     é a palavra autorizo, que eu escrevo no campo autorizacao do passo; ok na conversa não libera.
+20. Regra 17 (seção 15.3): comando que mexe no que é meu (instalar o que é protegido, enviar ao GitHub,
+    deploy, banco, n8n, segredos) você não roda: me entrega pronto, diz onde rodar e o que deve aparecer.
+    Testes, conferências e auditoria, você roda.
+21. Go-live só com a auditoria aprovada do commit (python scripts/auditar.py) e o passo autorizado por mim.
 ```

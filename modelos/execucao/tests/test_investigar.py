@@ -1,4 +1,4 @@
-"""Responder com o que tem (framework, seção 8.4; decisão de 30/12/2026): um caso por situação, CB-017 a CB-031.
+"""Responder com o que tem (framework, seção 8.4; decisão de 30/12/2026): um caso por situação, CB-009 e CB-017 a CB-031.
 
 Cada caso traz a pergunta, as respostas que a busca trouxe com a nota, e o que o Investigar tem de decidir.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from app.base import abrir, conferir_alcance, gravar, ler_base, migrar, respostas_em_dia
-from app.investigar import Dita, anotar, conduzir, investigar
+from app.investigar import Achado, Dita, anotar, conduzir, investigar
 
 RAIZ = Path(__file__).resolve().parents[1]
 HOJE = date(2026, 12, 30)
@@ -74,8 +74,13 @@ def test_caso(caso, base):
             veio |= {campo: valor for campo in ("falta", "opcoes", "repetida") if (valor := getattr(achado, campo))}
             assert veio == p["esperado"], p["cliente"]
             achados.append(achado)
-        assert conduzir(achados) == turno["passo"]
+        assert conduzir(achados, turno.get("assunto_em_andamento", False)) == turno["passo"]
         ditas = anotar(ditas, achados)
+
+
+def test_terceira_vez_transfere_mesmo_com_assunto_em_andamento():
+    """Duas explicações não resolveram: perguntar de novo se pode transferir só alonga (seção 9, regra 3)."""
+    assert conduzir([Achado("insistiu")], assunto_em_andamento=True) == "transferir"
 
 
 def test_codigo_exato_vence_a_nota(base):

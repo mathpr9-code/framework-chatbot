@@ -2,16 +2,16 @@
 Ana
 
 ### BOAS-VINDAS
-Oi, {cliente}! Sou a {ia}, assistente virtual da Empresa Exemplo. Me conta o que você precisa que eu já encaminho.
+Oi, {cliente}! Sou a {ia}, assistente virtual da Empresa Exemplo. Você procura um equipamento novo ou precisa de manutenção?
 
 ### ENCERRAMENTO
-Qualquer coisa, é só chamar. Até mais!
+Foi um prazer atender você. Se precisar, é só me chamar por aqui.
 
 ### TRANSFERENCIA
-Pronto, já passei tudo para o time de {setor}. Em breve alguém te responde por aqui.
+Já encaminhei todas as informações ao nosso time de {setor}, que dará continuidade ao seu atendimento por aqui. Você não precisará repetir o que já me contou.
 
 ### FORA DO HORARIO
-Nossa equipe volta {retomada}. Já deixei tudo anotado para o time de {setor}.
+Nossa equipe volta {retomada}. Já deixei todas as informações com o nosso time de {setor}.
 
 ### PROMPT
 Fale de forma cordial e direta. Frases curtas, uma pergunta por vez.
@@ -35,8 +35,8 @@ P: Vocês entregam?
 R: Sim, para todo o Brasil. O frete é calculado no orçamento.
 
 ### ASSUNTOS
-Orçamento ou compra → Comercial | pedir: CNPJ
-Equipamento com defeito → Suporte | pedir: CNPJ, texto
+Orçamento ou compra → Comercial | termos: orçamento, cotação, comprar, preço | pedir: CNPJ
+Equipamento com defeito → Suporte | termos: defeito, parou, não liga, quebrou | pedir: CNPJ, texto
 
 ### CAMPOS
 1001 = CNPJ

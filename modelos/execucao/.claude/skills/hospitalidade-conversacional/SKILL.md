@@ -97,7 +97,7 @@ contra nota humana (regra 7).
 ## No porte P (Framework Chatbot)
 
 - A voz do cliente é o `### PROMPT` (não há `voz.yaml`); boas-vindas e encerramento são conteúdo mínimo (seção 7.1).
-- Leitura do momento: o porte P usa o que o extrator já traduz com trecho (`reclama`, `despede`) e a abertura
+- Leitura do momento: o porte P usa o que o extrator já traduz com trecho (`reclama`, `agradecimento`, `despedida`) e a abertura
   `reclamacao` escolhida pela máquina, mais sinais em código. `pressa`, `duvida`, `celebracao` e `delicado` são
   pendência: se entrarem, é campo `momento` em enum fechado com evidência literal, medido antes e depois.
 - Bolhas: no máximo duas. Opções numeradas para o cliente responder com o número; com três ou mais, em tópicos.

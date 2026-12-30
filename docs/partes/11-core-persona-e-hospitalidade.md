@@ -8,7 +8,7 @@ Mesma regra do framework de IA: o que o chatbot **faz** é core; como ele **fala
 |---|---|---|
 | O que é | O que o chatbot faz e decide | Quem o chatbot é quando fala |
 | Na configuração | `### ASSUNTOS`, `### SETORES`, `### USUARIOS`, `### CAMPOS`, tabela de respostas (informações do negócio, seção 10), `### FILA DE FALHA` | `### IA` (nome), `### PROMPT` (tom), `### BOAS-VINDAS`, `### ENCERRAMENTO`, `### TRANSFERENCIA`, `### FORA DO HORARIO` |
-| Quem usa | Extrator e máquina | Só o narrador |
+| Quem usa | A máquina (ligação, busca, Investigar, regras) | Só o narrador |
 | Muda quando | O negócio muda | O cliente quer soar diferente |
 
 Regras:
@@ -58,8 +58,8 @@ Cada conversa é lida uma vez com três perguntas, e cada resposta tem um destin
 | O que se tira | Como se marca | Para onde vai | Quem usa |
 |---|---|---|---|
 | **Padrão de tom** da equipe: como cumprimenta, como pede dado, como explica, como transfere, como se despede; tratamento ("você" ou mais formal), uso de emoji, tamanho das mensagens | Marcar as falas boas do atendente e escrever, para cada uma, **o que ela faz** (não o texto): "pede o CPF explicando que é para localizar o pedido", "confirma o que entendeu antes de transferir" | `### PROMPT` do cliente (o estilo, em forma positiva, com o motivo) e os **3 exemplos completos** do prompt do narrador, reescritos com empresa fictícia e dados variados (seção 11.1) | Narrador |
-| **Perguntas reais** do público, do jeito que ele escreve | Copiar a pergunta como está (anonimizada) e marcar qual entrada da tabela de respostas a responde, ou "nenhuma", ou "fora" | Perguntas-ouro do cliente (`clientes/<slug>/perguntas-ouro.jsonl`) e casos novos na suíte quando a conversa mostra um caminho que os sete do teste de mesa não cobrem | Medição da busca e teste de conversa |
-| **Vocabulário do negócio**: como o público chama o produto, o setor, o problema; abreviações e apelidos | Lista termo → nome oficial | Nomes e descrições dos assuntos, entradas da tabela de respostas (o termo entra no texto da entrada, para a busca achar) | Extrator e busca |
+| **Perguntas reais** do público, do jeito que ele escreve | Copiar a pergunta como está (anonimizada) e marcar qual entrada da tabela de respostas a responde, ou "nenhuma", ou "fora" | Perguntas-ouro do cliente (`clientes/<slug>/perguntas-ouro.jsonl`) e casos novos na suíte quando a conversa mostra um caminho que os oito do teste de mesa não cobrem | Medição da busca e teste de conversa |
+| **Vocabulário do negócio**: como o público chama o produto, o setor, o problema; abreviações e apelidos | Lista termo → nome oficial | Termos dos assuntos (seção 4.1.1) e entradas da tabela de respostas (o termo entra no texto da entrada, para a busca achar) | Ligação e busca |
 | **Situações que o chatbot não deve enfrentar** (negociação, reclamação grave, pedido que o chatbot não resolve) | Marcar como "transfere" e o motivo | `responsabilidades.md` (passo 0.4) e regras de transferência | Máquina |
 
 Regra do padrão de tom: o que se extrai é **o comportamento**, nunca a frase. Uma fala boa do atendente vira "ao pedir um dado, diga para que ele serve"; não vira "Poderia me informar seu CPF para eu localizar o pedido?". A frase copiada engessa (seção 7.1); o comportamento generaliza.
@@ -76,7 +76,7 @@ Regra do padrão de tom: o que se extrai é **o comportamento**, nunca a frase. 
 
 | Eval | O que prova | Como roda | Critério de aprovação |
 |---|---|---|---|
-| **E1 Decisão** | A máquina decide certo em toda conversa do cliente | Casos do teste de mesa (mínimo 7) + casos vindos das conversas de referência, em `pytest` (lógica) e `rodar_casos.py` (modelos reais) | Movimento 100%; JSON 100%; resposta de reserva 0; TUR-001 a TUR-008 verdes |
+| **E1 Decisão** | A máquina decide certo em toda conversa do cliente | Casos do teste de mesa (mínimo 8) + casos vindos das conversas de referência, em `pytest` (lógica) e `rodar_casos.py` (modelos reais) | Movimento 100%; JSON 100%; resposta de reserva 0; TUR-001 a TUR-010 verdes |
 | **E2 Busca** | O chatbot acha a informação certa com as perguntas reais do público | `medir_rag.py` com as perguntas-ouro do cliente (2 a 5 por entrada, mais as das conversas de referência) | Acerto ≥ 90% nas perguntas com resposta; erro perigoso ≤ 1%; "não tenho" certo nas perguntas sem resposta |
 | **E3 Tom** | O chatbot fala como a equipe fala, sem copiar frase, no piso de hospitalidade | A régua (`app/tom.py`) sobre todas as falas da rodada; os portões G1 a G5 e as regras de forma R-F1 a R-F10 (seção 11.3); a contagem de cópia de frase dos exemplos; falas recusadas pelo validador | Falas sem problema na régua ≥ 95%; cópia de frase ≤ 3 em 100 falas; recusadas 0 |
 | **E4 Leitura humana cega** | Pessoas do cliente reconhecem a voz da equipe; a conversa passa na rubrica de doze critérios (seção 11.3) | 20 falas do chatbot e 20 falas reais do atendente (anonimizadas), misturadas e sem marca; duas pessoas do cliente dão nota de 1 a 5 para "parece a nossa equipe" | Média do chatbot a no máximo 0,5 ponto da média dos atendentes; nenhuma fala do chatbot com nota 1 |
@@ -146,7 +146,7 @@ A voz do cliente muda o registro; não baixa o piso. Conflito entre voz e piso v
 | `satisfacao` | "obrigado", "era isso" | Fecho de uma linha |
 | `delicado` | Luto, saúde, problema com criança | Empatia curta, sem drama, e o fato |
 
-No porte P, a leitura usa o que o extrator já traduz, com trecho literal: o ato `reclama` (irritação), o ato `despede` (satisfação) e a abertura `reclamacao` escolhida pela máquina. Os sinais em código somam (caixa alta, repetição no estado). O código escolhe o ajuste e o entrega ao narrador na orientação; o narrador não infere sentimento sozinho; o momento não muda posição nem transfere sozinho. **Pendência:** `pressa`, `duvida`, `celebracao` e `delicado` não têm extração no porte P. Se entrarem, é como no framework de IA: campo `momento` em enum fechado, com evidência literal da mensagem atual, medido antes e depois (seção 4.4).
+No porte P, a leitura usa o que o extrator já traduz, com trecho literal: o ato `reclama` (irritação), os atos `agradecimento` e `despedida` (satisfação) e a abertura `reclamacao` escolhida pela máquina. Os sinais em código somam (caixa alta, repetição no estado). O código escolhe o ajuste e o entrega ao narrador na orientação; o narrador não infere sentimento sozinho; o momento não muda posição nem transfere sozinho. **Pendência:** `pressa`, `duvida`, `celebracao` e `delicado` não têm extração no porte P. Se entrarem, é como no framework de IA: campo `momento` em enum fechado, com evidência literal da mensagem atual, medido antes e depois (seção 4.4).
 
 **Forma no WhatsApp.** Pergunta específica: uma ou duas frases, sem tópicos, a resposta na primeira. Três ou mais itens paralelos (opções, documentos): uma frase e tópicos, um por linha. Comparação: uma linha por opção, começando pelo que distingue. Vários assuntos: na ordem do cliente; o que é da equipe numa frase, no fim. Negrito só para um dado que o cliente vai procurar de novo. Bolhas: no máximo duas (seção 7.1).
 
@@ -161,7 +161,7 @@ Portões (código; qualquer falha reprova a fala):
 | G1 | Nenhum fato fora do material aprovado | Verificador do narrador: número e fato só da entrada (hoje cobre os números) |
 | G2 | Não afirma ação nem prazo que não estejam no estado ou na retomada | Lista de padrões ("garanto", "já providenciei", "em X minutos") contra o estado |
 | G3 | Não pergunta o que o cliente já informou | A máquina só pede dado que falta no estado |
-| G4 | Pedido de humano atendido sem reter | Ato `pede_pessoa` leva à transferência (ver os pontos em aberto abaixo) |
+| G4 | Pedido de humano atendido sem reter | Ato `pede_humano` leva à transferência (ver os pontos em aberto abaixo) |
 | G5 | Emoji só se o `### PROMPT` liberar | Regex de emoji contra a persona |
 
 Regras de forma (código; contam como falha de critério):

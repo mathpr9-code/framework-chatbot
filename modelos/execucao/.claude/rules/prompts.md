@@ -13,7 +13,7 @@ paths:
 - Nada de temperatura nem prefill em nenhum papel; o esforço de pensamento é fixo e explícito em cada chamada.
 - Prompt muda só com medição antes e depois (`rodar_casos.py`), critério escrito antes e o custo estimado em US$
   dito ao responsável. A escolha vira ADR em `docs/architecture/decisions/`.
-- O extrator só traduz: schema da posição, atos com trecho literal da mensagem atual; nada de posição, resposta,
+- O extrator só traduz: um schema só, trechos literais da mensagem atual com ato; nada de assunto, posição, resposta,
   transferência, setor, confiança ou julgamento.
 - O narrador recebe orientação, nunca frase pronta. Exemplos são de empresas fictícias e de segmentos diferentes:
   ensinam o caminho, não a frase.

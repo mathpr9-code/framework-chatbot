@@ -10,7 +10,7 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 |---|---|---|---|
 | 0.1 Escolha | Teste Chatbot × IA (seção 2.1) | Implantador com o cliente | Decisão escrita no `PRODUCT.md`. Se der IA, para aqui |
 | 0.2 Pasta e quadro | Conferir a identidade do Git (autor e co-autor dos commits são o dono do repositório, seção 15.4; nenhuma co-autoria do agente); criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
-| 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas | + conversas de referência (seção 11.2)
+| 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas; conversas de referência (seção 11.2) |
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
 | 0.5 Conteúdo | Assuntos → setor → **termos** (seção 4.1.1, tirados das conversas reais) → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono, responsável, data e, quando vence, validade; o teste de alcance (seção 10.2) diz o que falta; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
 | 0.6 Arquitetura no quadro | Com as informações do cliente, tomar as **decisões do cliente** (seção 4.3) no quadro: conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget (seção 4.2); mais assuntos, setores, dados e responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
@@ -25,7 +25,7 @@ O chatbot não tem repositório próprio: todo cliente vive no repositório do s
 
 ```txt
 chatbot-service/   (repositório do serviço)
-├── CLAUDE.md                     regras e índice (lido pelo agente de código)
+├── AGENTS.md, CLAUDE.md          regras e mapa (lidos pelo agente de código, seção 15.1)
 ├── README.md
 ├── docs/
 │   ├── framework/                este framework, para consulta (seção 15.8): as partes do texto,
@@ -140,7 +140,7 @@ O cliente completa a coluna "A equipe faz" com nomes e setores reais e pode move
 
 Dois arquivos, ambos `.excalidraw.json` (JSON do Excalidraw, nunca SVG ou imagem), versionados no Git. Abrem no VS Code com a extensão Excalidraw (`pomdtr.excalidraw-editor`) ou em excalidraw.com.
 
-**Quadro da arquitetura** — `docs/architecture/diagrams/canvas-chatbot.excalidraw.json` (template). Seis colunas (1 Entrada, 2 Interpretar, 3 Investigar, 4 Resolver, 5 Esclarecer, 6 Transferir e fechar, numeradas como no framework de IA), cada uma com a **peça fixa** do chatbot, se é código ou LLM, e o que o **cliente configura** nela. Em cima, a faixa do cliente e o teste de escolha. Embaixo, as faixas de controle, modelos por papel, onde roda e segurança, e a caixa "não entra no chatbot". Por cliente, copia-se para `clientes/<slug>/` e preenche-se a faixa do cliente e as caixas "por cliente". As peças fixas não mudam por cliente.
+**Quadro da arquitetura** — `docs/framework/diagramas/canvas-chatbot.excalidraw.json` (template, que chega com a cópia do framework). Seis colunas (1 Entrada, 2 Interpretar, 3 Investigar, 4 Resolver, 5 Esclarecer, 6 Transferir e fechar, numeradas como no framework de IA), cada uma com a **peça fixa** do chatbot, se é código ou LLM, e o que o **cliente configura** nela. Em cima, a faixa do cliente e o teste de escolha. Embaixo, as faixas de controle, modelos por papel, onde roda e segurança, e a caixa "não entra no chatbot". Por cliente, copia-se para `clientes/<slug>/` e preenche-se a faixa do cliente e as caixas "por cliente". As peças fixas não mudam por cliente.
 
 **Códigos das peças.** O quadro usa os códigos do catálogo de peças do framework de IA. **Peça fixa** é a opção do catálogo que o chatbot usa sempre, igual para todos os clientes; **por cliente** é o que se preenche na Etapa 0.
 
@@ -149,7 +149,7 @@ Dois arquivos, ambos `.excalidraw.json` (JSON do Excalidraw, nunca SVG ou imagem
 | M2 | Entrada (mídia) | Áudio transcrito e seguido como texto |
 | M3 | Entrada (mídia) | Imagem lida por modelo de visão, com saída em JSON estrito |
 | B3 | Entrada (buffer) | Janela deslizante: o tempo recomeça a cada mensagem nova, com teto máximo |
-| N2 | Interpretar | Extrator nível 2, comandos e campos: devolve atos, dados, correções e cancelamentos (N1 só classifica; N3 também resolve referências) |
+| N2 | Interpretar | Extrator nível 2: devolve trechos literais com ato e menções (N1 só classifica; N3 também resolve referências) |
 | RES3 | Resolver | Regra ou tabela em código; o LLM só redige |
 | ESC1 | Esclarecer | Pergunta pelo dado que falta |
 | ESC5 | Esclarecer | Reformula quando a resposta não encaixou |
@@ -161,7 +161,7 @@ Dois arquivos, ambos `.excalidraw.json` (JSON do Excalidraw, nunca SVG ou imagem
 - um **post-it** em cima, com papel, o que entra e o que sai;
 - um **post-it** embaixo, apontando para o README do bloco em `docs/blocks/<bloco>.md`.
 
-O post-it do bloco Máquina aponta para a tabela de transições (seção 8.1), o schema por posição e as regras sem LLM (seção 8.2), a tabela de respostas do cliente (seção 10) e a busca híbrida (seção 10.1, passo 2b do fluxo v1.5); no quadro, a caixa "por cliente" da coluna Resolver cita a tabela de respostas.
+O post-it do bloco Máquina aponta para a tabela de transições (seção 8.1), as regras sem LLM (seção 8.2), a ligação e a árvore por assunto (seções 8.3 e 8.4), a tabela de respostas do cliente (seção 10) e a busca híbrida (seção 10.1); no quadro, a caixa "por cliente" da coluna Resolver cita a tabela de respostas.
 
 Regra: o fluxo é desenhado e aprovado antes de ser construído ou mudado. Depois da aprovação, cada bloco ganha (ou atualiza) o README, e só então o agente de código mexe nele, lendo o README antes. O README segue o modelo do framework de IA: papel, entra, sai, nós, usa LLM, parâmetros por cliente, depende de, regras, erros previstos, testes, status.
 

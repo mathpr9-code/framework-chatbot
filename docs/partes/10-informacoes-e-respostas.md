@@ -45,7 +45,7 @@ Regras para quem cola:
 | 10 a 15 mil | funciona, com aviso no diagnóstico: resumir |
 | acima de 15 mil | recusado na configuração (422): dividir ou resumir; se o negócio precisa de tanto, é IA (seção 2.1, linha 5) |
 
-Quanto mais informação, mais entradas parecidas a busca e o extrator precisam separar, e mais caro e lento fica cada turno.
+Quanto mais informação, mais entradas parecidas a busca e o Investigar precisam separar, e mais caro e lento fica cada turno.
 
 **Tabela de respostas.** Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com ID, gerada pelo serviço a partir do `### SOBRE A EMPRESA`; na Etapa 0 (passo 0.5) ela é registrada em `clientes/<slug>/respostas.yaml`, que é **gerado** do `campo-prompt.txt` (`python -m app.base clientes/<slug> --gravar`) para o cliente ler e aprovar. Ninguém edita esse arquivo, e o serviço não o lê:
 
@@ -69,7 +69,7 @@ respostas:
 Regras da tabela:
 - **Por solicitação** (03/12/2026): cada pergunta ou pedido da mensagem é conferido sozinho contra a tabela.
 - **Tem entrada:** responde só com ela; o narrador recebe só essa entrada, nunca a base inteira.
-- **Não tem entrada, ou o extrator devolveu "nenhuma":** "não tenho essa informação" nomeando o assunto; se era a única solicitação, transfere com o assunto na nota interna; se havia outras, responde as que sabe e pergunta "posso transferir você?" (seção 9, regra 3) (O3).
+- **Não tem entrada, ou nenhuma é clara:** "não tenho essa informação" nomeando o assunto; se era a única solicitação e não havia assunto em andamento, transfere com o assunto na nota interna; senão, responde as que sabe e pergunta "posso transferir você?" (seção 9, regra 3) (O3).
 - **Pergunta fora do negócio:** recusa curta, com cordialidade, sem transferir; a conversa segue de onde estava (O3).
 - **Entrada que responde só uma parte:** diz a parte, nomeia o que falta e pergunta se pode transferir (seção 8.4).
 - **Pergunta repetida:** na segunda vez, a mesma entrada, explicada de outro jeito; na terceira, transfere (30/12/2026).
@@ -104,7 +104,7 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | Gemini embedding 1.536, sem reranker | 95,9% | 0,5% | +0,78 s | US$ 0 |
 | text-embedding-3-small + rerank-3-lite | 95,9% | 0,5% | +0,94 s | +US$ 0,031 |
 
-O que a medição ensinou: a busca híbrida acha a entrada certa entre as 8 em quase 100% das perguntas com qualquer embedding; o ganho vem de pôr a certa em primeiro e de escolher só entre poucos candidatos (em 01/12 quem escolhia era o extrator; desde 28/12 é o Investigar, e a medição se refaz com o limiar da escolha); dobrar as dimensões do embedding (1.536 → 3.072) não mudou nada; perguntas com número e código precisam da busca exata, porque o embedding sozinho erra com números. Toda troca de embedding, reranker, formato das informações ou instruções do extrator refaz a medição (`scripts/medir_rag.py`, bases em `tests/rag/`).
+O que a medição ensinou: a busca híbrida acha a entrada certa entre as 8 em quase 100% das perguntas com qualquer embedding; o ganho vem de pôr a certa em primeiro e de escolher só entre poucos candidatos (em 01/12 quem escolhia era o extrator; desde 28/12 é o Investigar, e a medição se refaz com o limiar da escolha); dobrar as dimensões do embedding (1.536 → 3.072) não mudou nada; perguntas com número e código precisam da busca exata, porque o embedding sozinho erra com números. Toda troca de embedding, reranker, formato das informações ou limiar da escolha refaz a medição (`scripts/medir_rag.py`, bases em `tests/rag/`).
 
 ### 10.2 Modelo de dados: o que ele responde e o que ele coleta (decisão de 30/12/2026)
 
@@ -123,7 +123,7 @@ O implantador continua escrevendo **num lugar só**, o campo de prompt. A máqui
 
 | Regra | No chatbot |
 |---|---|
-| 1. Cada fato em um lugar | A informação aparece uma vez no campo de prompt; tabela e `respostas.yaml` são gerados. Mesmo título ou mesmo texto em duas respostas reprova |
+| 1. Cada fato em um lugar | A informação aparece uma vez no campo de prompt; tabela e `respostas.yaml` são gerados. Mesmo título ou mesmo texto em duas respostas reprova, menos nas opções do mesmo tema ("Horário (Centro)", "Horário (Shopping)") |
 | 2. Dono e responsável | Dono é quem decide sobre a informação; responsável é quem a mantém em dia. Nome de pessoa ou função, na linha do bloco. Nos campos e assuntos, os dois ficam em `docs/data/modelo.md`, por tabela |
 | 3. Uma leitura só | A busca, o Investigar e o narrador partem de `respostas_em_dia`; a coleta, de `campos_do_assunto`. Nenhum código consulta as tabelas |
 | 4. Alcance testado | Toda pergunta-ouro chega a uma resposta em dia; toda resposta tem ao menos uma pergunta-ouro; todo campo é pedido, marcado ou classificado |

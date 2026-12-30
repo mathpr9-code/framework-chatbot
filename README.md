@@ -34,7 +34,7 @@
 
 **Em português.** Método para construir chatbots de pré-atendimento no WhatsApp que entendem texto livre, mas em que toda decisão é código testável. É o **porte P** do MP AI Platform: para empresas pequenas que precisam tirar dúvidas, coletar dados e transferir para o setor certo, sem precisar de um agente de IA completo. O texto completo do framework, abaixo e no [`FRAMEWORK.md`](FRAMEWORK.md), está em português.
 
-Framework v2.13 · 28/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
+Framework v2.14 · 30/12/2026 · **este repositório é a versão oficial do framework** · serviço em Python publicado e em validação para o primeiro cliente num helpdesk de WhatsApp (n8n).
 
 ---
 
@@ -78,21 +78,21 @@ A fronteira é decidida antes de qualquer configuração, com 8 perguntas. Um "s
 | 7 | Precisa interpretar dado sensível, e não só coletá-lo? |
 | 8 | Espera que resolva sozinho a maior parte dos casos? |
 
-O framework também diz, peça por peça, o que vem do framework de IA e o que fica de fora (RAG, ferramentas, gold set e comparação de modelos por cliente) — [`FRAMEWORK.md`, seção 2.2](FRAMEWORK.md).
+O framework também diz, peça por peça, o que vem do framework de IA e o que fica de fora (ferramentas, ações em sistema, API do cliente e simulação de conversa) — [`FRAMEWORK.md`, seção 2.2](FRAMEWORK.md).
 
 ## 3. A arquitetura
 
-**Regra de ouro: o LLM traduz; o código verifica, decide e executa.** O código não entende a língua do cliente, e o LLM entende: por isso o extrator traduz a fala do cliente para o código, e o narrador traduz a decisão do código para a fala. São no máximo duas chamadas de LLM por turno, e nenhuma transferência, gravação, posição ou resposta depende de uma interpretação do modelo.
+**Regra de ouro: o LLM traduz; o código verifica, decide e executa.** O código não entende a língua do cliente, e o LLM entende: por isso o extrator traduz a fala do cliente para o código, e o narrador traduz a decisão do código para a fala. São no máximo três chamadas de LLM por turno (extrator, narrador e, só quando sobra trecho sem ligação, o apontador), e nenhuma transferência, gravação, posição ou resposta depende de uma interpretação do modelo.
 
 | Etapa do turno | Onde | O que faz |
 |---|---|---|
 | 1 Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
-| 2 Interpretar | LLM (extrator, modelo escolhido por cliente) | Traduz a mensagem atual (com a última fala da IA e a pergunta aberta, sem o histórico) em atos do catálogo, cada um com o trecho literal; JSON estrito no schema da posição. Não julga nem decide |
-| Verificar | código | O trecho está na mensagem? O dado passa no catálogo (dígito verificador, opção da lista)? A resposta está entre os candidatos? A transição é permitida? Não passou → descartado |
+| 2 Interpretar | LLM (extrator, modelo escolhido por cliente) | Traduz a mensagem atual (com a última fala da IA, sem o estado e sem o histórico) em trechos literais, cada um com o ato; JSON estrito num schema só. Não julga nem decide. O código liga cada trecho a um assunto |
+| Verificar | código | O trecho está na mensagem? O dado passa no catálogo (dígito verificador, opção da lista)? O alvo está na lista fechada do turno? A transição é permitida? Não passou → descartado |
 | 3 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o código escolhe entre os 8 candidatos: responde com o que tem, diz o que falta e só pergunta a opção que muda a resposta |
 | 4 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
 | 5 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. A fala passa por um verificador (bastidor, variável, fato ou número fora da orientação); se falhar, a máquina monta a resposta |
-| 6 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
+| 6 Transferir e fechar | n8n | Envia, transfere, escreve a nota, grava os campos. Nunca finaliza o ticket |
 
 **Toda LLM tem verificador em código, na entrada e na saída.** Cada LLM tem um papel só (o extrator traduz, o narrador redige, embedding e reranker ordenam) e nada do que ela devolve é usado sem conferência em código. O extrator devolve atos que o cliente fez, com as palavras dele ("pediu uma pessoa", "reclamou", "informou o CPF"), e nunca julgamentos ("irritado") nem decisões (setor, próximo passo). Ele não recebe o histórico da conversa: o que já foi dito vive no estado, em código. O desenho segue o que a indústria e a pesquisa recomendam, com as fontes conferidas no framework ([`FRAMEWORK.md`, seção 3.2](FRAMEWORK.md)):
 
@@ -115,7 +115,7 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 **A conversa é gerenciada por assuntos.** Cada pedido do cliente vira um assunto, com situação e pontas; um fica ativo por vez e os outros esperam, sem se perder. O modelo só recorta a mensagem em trechos; quem liga cada trecho a um assunto é o código, pelas palavras que o implantador escreveu para cada assunto. O que o código não liga o modelo aponta numa lista fechada, e esse palpite nunca fecha, transfere nem coleta sozinho. Toda pergunta que o chatbot faz vem de um catálogo e fica gravada como expectativa, para que um "ok" depois de "posso ajudar em algo mais?" e um "ok" depois de "posso transferir você?" tenham cada um o seu efeito. Todo turno vai para o Langfuse Cloud ([`FRAMEWORK.md`, seções 4.1.1 e 8 a 8.8](FRAMEWORK.md)).
 
-**Controle do turno: o modelo só traduz.** A pergunta aberta fica no estado; respostas curtas e dados ("sim", "a segunda", CPF, data) são resolvidos por regra antes de qualquer LLM; o extrator devolve eventos com o trecho literal da fala, aceitos só se forem uma transição permitida; a resposta sai de uma tabela de respostas (sem entrada, o chatbot diz que não sabe e transfere), e nada é enviado se o cliente mandou mensagem nova ou um humano assumiu ([`FRAMEWORK.md`, seção 5.1](FRAMEWORK.md)).
+**Controle do turno: o modelo só traduz.** A pergunta aberta fica no estado; respostas curtas e dados ("sim", "a segunda", CPF, data) são resolvidos por regra antes de qualquer LLM; o extrator devolve trechos literais da fala, que só mudam o estado por ligação conferida em código; a resposta sai de uma tabela de respostas (responde com o que tem e diz o que falta; sem nada a dizer, avisa e transfere), e nada é enviado se o cliente mandou mensagem nova ou um humano assumiu ([`FRAMEWORK.md`, seção 5.1](FRAMEWORK.md)).
 
 **Cada cliente tem a sua arquitetura, montada no quadro na Etapa 0.** A máquina e o fluxo são os mesmos; o que muda são decisões tiradas das informações do cliente: conexão (API oficial, com janela de 24 h, ou espelhamento, sem janela), mensagem de fora do horário, expiração da conversa, mídia, setor regulado, guarda dos dados e modelos ([`FRAMEWORK.md`, seção 4.3](FRAMEWORK.md)).
 
@@ -135,7 +135,7 @@ Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://
 
 ## 4. Obrigatórios de todo chatbot
 
-Dezessete regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
+Dezoito regras que valem para todo chatbot, sem configuração para desligar. Cada uma tem um bloco dono, uma prova na suíte de testes e uma linha no gate ([`FRAMEWORK.md`, seção 3.1](FRAMEWORK.md)).
 
 | | Obrigatório | Origem |
 |---|---|---|
@@ -154,7 +154,7 @@ Dezessete regras que valem para todo chatbot, sem configuração para desligar. 
 | O13 | Cliente nunca sem resposta: erro vai para um ramo de falha | Operação |
 | O14 | Toda mensagem tem resposta (figurinha, documento, localização…) | Operação |
 | O15 | Métricas por turno para a revisão mensal | Operação |
-| O16 | A posição só muda por evento aceito na tabela de transições; a resposta só sai da tabela de respostas | Controle do turno |
+| O16 | O estado, por assunto, só muda por ligação conferida ou guarda satisfeita; a resposta só sai da tabela de respostas | Controle do turno |
 | O17 | Toda LLM tem verificador em código na entrada e na saída; o extrator só traduz, sem julgar nem decidir | OWASP LLM 2025 (LLM05, LLM06, LLM09) |
 | O18 | Langfuse Cloud em todo turno: sessão por conversa, trace por turno, observação por etapa, oito scores gravados pelo código, prompts por rótulo | Sem ele não dá para abrir a conversa, comparar versões nem medir a tradução e a ligação |
 
@@ -168,11 +168,11 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 | 0.2 Pasta e quadro | Pasta do cliente com a cópia do quadro | `canvas-chatbot.excalidraw.json` do cliente |
 | 0.3 Descoberta | Negócio, público, atendimento, informações, riscos e sucesso, uma pergunta por vez; pedido das conversas reais | `PRODUCT.md`, conversas de referência |
 | 0.4 Responsabilidades | Chatbot × equipe, situação por situação | `responsabilidades.md` aprovado pelo cliente |
-| 0.5 Conteúdo | Assuntos → setor → dados, tabela de respostas, padrão de tom tirado das conversas | `campo-prompt.txt`, `respostas.yaml`, `padrao-de-tom.md` |
+| 0.5 Conteúdo | Assuntos → setor → termos → dados, tabela de respostas, padrão de tom tirado das conversas | `campo-prompt.txt`, `respostas.yaml`, `padrao-de-tom.md` |
 | 0.6 Arquitetura e modelos | Quadro preenchido; modelo de cada papel escolhido pelo arquiteto (arquitetura, desafio, budget) | `parametros.md` |
 | 0.6b Medição | Cada escolha passa pela rodada com os casos e as perguntas do cliente, critério escrito antes | `medicoes/<data>/` |
 | 0.7 Fluxo | Fluxo padrão conferido; parâmetros de cada bloco | `parametros.md` |
-| 0.8 Teste de mesa | No mínimo 7 conversas escritas com o cliente, anotadas turno a turno; evals E1 a E4 | Casos de teste verdes, leitura cega aprovada |
+| 0.8 Teste de mesa | No mínimo 8 conversas escritas com o cliente, anotadas turno a turno; evals E1 a E4 | Casos de teste verdes, leitura cega aprovada |
 | 0.9 Gate | Checklist, incluindo os obrigatórios O1–O18 | `gate-0.md` assinado |
 
 ## 6. Como usar este repositório
@@ -188,8 +188,8 @@ A configuração inteira de um cliente cabe num campo de texto com seções. Exe
 
 ```txt
 ### ASSUNTOS
-Orçamento ou compra → Comercial | pedir: CNPJ
-Equipamento com defeito → Suporte | pedir: CNPJ, texto
+Orçamento ou compra → Comercial | termos: orçamento, cotação, comprar, preço | pedir: CNPJ
+Equipamento com defeito → Suporte | termos: defeito, parou, não liga, quebrou | pedir: CNPJ, texto
 
 ### SETORES
 2001 Comercial (geral) | seg-sex 08:00-18:00
@@ -203,6 +203,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 - **instruções em três camadas** (seção 15.1): o `AGENTS.md` traz as regras de toda sessão, para qualquer agente, e um mapa de onde está cada coisa; o `CLAUDE.md` começa com `@AGENTS.md` e só acrescenta o que é do Claude Code (os dois juntos: até 200 linhas, padrão da Anthropic); regras de uma parte do código ficam em `.claude/rules/` e carregam só quando o agente mexe nela; planos aprovados, decisões, histórico e pendências ficam em `docs/` e são abertos quando o assunto aparece;
 - **plano ativo em arquivo** (`docs/plano-ativo.json`): passo, tipo (`construcao`, `correcao`, `medicao`), proposta com contexto (o quê, por quê, o que verificou, o que testou, o que muda), causa na correção, arquivos permitidos, critério escrito antes, evidência e estado (`planejado` → `implementado` → `validado` → `autorizado`), que só o responsável muda;
 - **regra 16, perguntar com contexto, corrigir na causa, sem remendo**: nada fora do passo ativo sem proposta e sem o sim, que é a palavra `autorizo` escrita pelo responsável no plano; toda correção segue o rastro do turno até a etapa onde o erro nasceu e começa por um caso da suíte; nenhum `if` para um caso, `except` que engole erro, valor fixo para passar teste ou ajuste de prompt para tapar erro de código. É trava, não lembrete;
+- **regra 17, o comando que é do responsável, ele roda**: instalar o que é protegido, enviar ao GitHub, deploy, banco, n8n e segredos. O agente entrega o comando pronto, diz onde rodar e o que deve aparecer; testes, conferências e auditoria ele mesmo roda;
 - **cinco travas**:
 
 | Trava | O que bloqueia |
@@ -221,12 +222,12 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (415 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
+Modelos prontos e testados (417 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
 
 ## 8. O que tem aqui
 
 ```txt
-FRAMEWORK.md              o framework completo (v2.13): é aqui que se edita
+FRAMEWORK.md              o framework completo (v2.14): é aqui que se edita
 docs/partes/              o mesmo texto, uma parte por seção (gerado por scripts/dividir_framework.py)
 prompts/                  gerados do FRAMEWORK.md, pelo mesmo script
   partida.md              prompt de partida: o agente conduz a Etapa 0

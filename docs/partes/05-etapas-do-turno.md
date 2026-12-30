@@ -19,7 +19,7 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 
 | Passo | Quem | O que faz |
 |---|---|---|
-| 1 Carregar contexto | código | Lê o estado, e o **verificador do contexto** confere identidade, configuração, estado, histórico e candidatos antes de qualquer modelo (seção 3.2): em que ponto a conversa está e qual **pergunta está aberta** (dado X, confirmação sim/não, assunto, opções numeradas, "posso ajudar em algo mais?"). Monta o **schema deste estado**: só o que faz sentido como resposta à pergunta aberta, mais as saídas que valem sempre (pedir uma pessoa, fazer uma dúvida, mudar de assunto, encerrar). Separa o que vai ao extrator: a mensagem atual inteira, a última fala da IA e a pergunta aberta; o histórico fica no estado |
+| 1 Carregar contexto | código | Lê o estado, e o **verificador do contexto** confere identidade, configuração, estado e histórico antes de qualquer modelo (seção 3.2): em que ponto a conversa está e qual **pergunta está aberta** (dado X, confirmação sim/não, assunto, opções numeradas, "posso ajudar em algo mais?"). Monta a **lista fechada do turno** (F3, seção 8.3): a expectativa com as respostas que admite, os assuntos abertos e os do pacote. Separa o que vai ao extrator: a mensagem atual inteira e a última fala da IA; o resto fica no estado |
 | 2 Caminho por regra | código, sem LLM | "sim", "não", "ok" contra pergunta sim/não aberta; "2", "a segunda" contra opções numeradas; CPF, CNPJ, telefone, e-mail, CEP e data pelo parser do catálogo de dados. **Resolveu → o extrator não roda** |
 | 3 Extrator (traduzir) | LLM, só traduz | Roda só quando a regra não resolveu. Recebe a mensagem atual e a última fala, **sem o estado**; devolve **trechos literais** com ato e menções (seção 8.3). Não tem campo de assunto, de resposta, de próximo passo, de setor, de transferência nem de julgamento |
 | 4 Verificador do extrator e ligação | código (+ apontador, só quando sobra) | O verificador lê a **mensagem inteira** por conta própria (normalização, catálogo de atos com negação e embedding) e confere os trechos (F4): literal, sem sobreposição, cobrindo a mensagem; ato que o catálogo vê e o extrator esqueceu é acrescentado. Depois, **ligar** (seção 8.3): A1 termo do assunto, A2 opção ou valor do parser contra a expectativa, A3 forma conferida para o tipo de pergunta, A4 pedido de pessoa com termo, A5 segue o trecho anterior; sobrou → o apontador escolhe na lista fechada (A6), e a ligação é **marca não conferida** (F4b). Cada ligação fica no registro do turno, com a âncora ou a marca |
@@ -54,6 +54,7 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | CB-006 | Uma pergunta só, sem entrada | "Não tenho essa informação" e transfere no mesmo turno, com a pergunta na orientação do narrador e na nota |
 | CB-007 | Pede uma pessoa que está em `### USUARIOS` | Pergunta o motivo; com o motivo → setor dela, com o usuário |
 | CB-008 | Pede uma pessoa que não está na lista | Pergunta o motivo; depois → setor do assunto do motivo (sem assunto, o geral), com o nome na nota |
+| CB-009 | O cliente conta uma necessidade ("meu maior desafio é perder conversa no WhatsApp") e, com o assunto em andamento, faz uma pergunta sem entrada | A necessidade é respondida com a base antes do "algo mais?"; a pergunta conta como mais uma solicitação da conversa: avisa e pergunta "posso transferir você?" (decisão de 03/12/2026) |
 | CB-010 | Dois pedidos numa mensagem, cada um com termo ("preciso da 2ª via do boleto e quero cancelar") | Dois assuntos abertos na ordem do cliente; um ativo, o outro anunciado; nenhum perdido |
 | CB-011 | Dúvida no meio do assunto ativo ("qual o prazo?" durante a coleta do CPF) | A dúvida vira ponta no assunto ativo; responde e volta à coleta; os outros assuntos não mudam |
 | CB-012 | "ok" depois do "posso ajudar em algo mais?" | Forma conferida de `check_de_fechamento` → fecha o assunto (e transfere se ele é da equipe) |
@@ -65,11 +66,11 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | CB-019, CB-020, CB-021 | A resposta muda com a unidade | Não disse qual → pergunta, com as unidades da base; já disse → responde direto; as duas têm a mesma resposta → responde sem perguntar |
 | CB-022, CB-023, CB-030 | O cliente repete a pergunta | Segunda vez → explica de outro jeito; terceira → transfere. Outra pergunta que cai na mesma resposta não é repetição; "não entendi" é |
 | CB-024 | Pedido amplo ("que produtos vocês têm?") | Responde com o que a base tem, até três itens; não devolve lista de opções |
-| CB-031 | A melhor resposta da busca não é a que o cliente citou pelo nome ("se quebrar o nível vocês trocam?") | A primeira da busca entra sempre; a citada vem junto |
-| CB-032 a CB-041 | A mesma pergunta, de outro cliente, com a mesma informação na base | A fala já aprovada é reaproveitada, sem chamar o narrador (seção 7.2); mudou a pergunta, a informação ou a orientação, gera de novo |
 | CB-025 | O que falta num bloco está em outro da base | Junta os dois; nada falta |
 | CB-026, CB-027 | Pergunta sem nada na base, com ou sem outra respondida | Com outra → responde, avisa e pergunta se pode transferir; sozinha → avisa e transfere no turno |
 | CB-028, CB-029 | Mais de uma coisa a perguntar | Uma pergunta por vez; a de escolha vem antes da transferência |
+| CB-031 | A melhor resposta da busca não é a que o cliente citou pelo nome ("se quebrar o nível vocês trocam?") | A primeira da busca entra sempre; a citada vem junto |
+| CB-032 a CB-041 | A mesma pergunta, de outro cliente, com a mesma informação na base | A fala já aprovada é reaproveitada, sem chamar o narrador (seção 7.2); mudou a pergunta, a informação ou a orientação, gera de novo |
 
 Somam-se a eles: ato que o verificador não confirma na mensagem (descartado), mensagem que é só dado lida como irritação (caso real de 02/12/2026: descartado), escolha fora da lista (conta como tentativa), dado pelo parser sem extrator e resposta curta contra cada tipo de pergunta aberta. Mudança neste controle é medida com `rodar_casos.py` antes e depois.
 

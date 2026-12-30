@@ -8,7 +8,7 @@
 | **Máquina** | Decide o movimento de cada turno, valida dados, monta o payload para a IA, devolve ao n8n os IDs de campo, opção e setor | Este serviço (Python) |
 | **Prompt** | Só como a IA fala. Recebe o payload e redige uma mensagem | Template fixo no serviço (`app/prompts/`) + prompt do cliente encaixado |
 
-O prompt nunca vê ID, setor ou horário. Quem sabe disso é a máquina. A IA vê nomes e recebe, a cada turno, um payload padronizado.
+O prompt nunca vê ID nem decide setor ou horário. Quem sabe disso é a máquina. A IA vê nomes e recebe, a cada turno, um payload padronizado.
 
 ### 4.1 Tudo são assuntos (decisão de 27/11/2026)
 
@@ -18,7 +18,7 @@ A mesma máquina atende nichos diferentes: uma escola com 5 assuntos sem dado ne
 - **Dado** = uma informação de atendimento do **catálogo fixo da máquina**: CNPJ, CPF, nome, telefone, e-mail, CEP, data, pedido, texto. Cada dado do catálogo tem validação e máscara próprias, iguais para todos os clientes. Campos de opção da Desk também contam como dado.
 - **Destino do dado:** se existe campo personalizado ligado a ele, vai para o campo e para a nota; se não existe, vai só para a nota interna.
 - **Privacidade:** o dado aparece inteiro só na nota e no campo da Desk; em registro, log e erro ele é sempre mascarado.
-- **Campo classificado pela conversa** (`ID | classificar` em `### CAMPOS`, 03/12/2026): campo de opção, de contexto ticket, que **não se pergunta**. O extrator traduz cada tema da mensagem (dúvida, problema, pedido de serviço) para uma opção do campo, com o trecho; o verificador aceita só campo marcado, opção da lista e trecho escrito na mensagem; a máquina grava o primeiro preenchimento (o seguinte só entra com o campo vazio) e manda com a transferência ou o encerramento. Nada muda no fluxo da conversa.
+- **Campo classificado pela conversa** (`ID | classificar` em `### CAMPOS`, 03/12/2026): campo de opção, de contexto ticket, que **não se pergunta**. O código compara cada trecho da mensagem (dúvida, problema, pedido de serviço) com as opções do campo, pelo reranker, nas três faixas (seção 3.3); na faixa ambígua, o campo fica vazio; a máquina grava o primeiro preenchimento (o seguinte só entra com o campo vazio) e manda com a transferência ou o encerramento. Nada muda no fluxo da conversa.
 - **Campo marcado pelo assunto** (`| marcar: <campo> = <opção>` em `### ASSUNTOS`, 03/12/2026): ao identificar o assunto, a máquina grava a opção, sem LLM. Campo de **contato** (contexto lido do banco) grava sem `ticketId`; a regra geral é campo de ticket.
 - **Um nó por campo** (03/12/2026): até 5 campos, de qualquer tipo; o nó do n8n é a posição em `### CAMPOS`, e o formato (JSON ou multipart) vem pronto da máquina.
 - O setor vem só da tabela assunto → setor; o extrator não escolhe setor. Com mais de um setor, `### ASSUNTOS` é obrigatório. Com um setor só, sem assuntos, a máquina pede todos os campos e transfere para ele.
@@ -62,7 +62,7 @@ Nada é chumbado: o framework fixa o **papel** e o **contrato** de cada etapa co
 
 | Papel | O que o contrato exige do modelo | Modelos (09/12/2026) |
 |---|---|---|
-| Extrator (2 Interpretar) | JSON estrito com o schema da posição; esforço de pensamento fixo e baixo; português | Claude Haiku 5.5 (medido na suíte: em uso) · Gemini 3.5 Flash-Lite (`minimal` ou `low`, candidato e reserva) |
+| Extrator (2 Interpretar) | JSON estrito no schema único (seção 8.2); esforço de pensamento fixo e baixo; português | Claude Haiku 5.5 (medido na suíte: em uso) · Gemini 3.5 Flash-Lite (`minimal` ou `low`, candidato e reserva) |
 | Narrador (5 Esclarecer) | Texto curto em português a partir do payload; seguir o tom; até 2 bolhas | Claude Haiku 5.5 com esforço `low` (medido em 01/12/2026: em uso) · Gemini 3.5 Flash-Lite com o tom pedido no prompt (candidato e reserva) |
 | Transcrição de áudio (Entrada) | Áudio → texto em português | gpt-4o-transcribe (em uso; nenhum dos dois da dupla aceita áudio) |
 | Leitura de imagem (Entrada) | Imagem → texto em JSON estrito | Claude Haiku 5.5 · Gemini 3.5 Flash-Lite (os dois leem imagem) |
@@ -130,7 +130,7 @@ O que **não** muda por cliente: as peças do fluxo, as regras da máquina (posi
 | Teste | Pergunta que responde | Serve para escolher | Ferramenta | Medidas |
 |---|---|---|---|---|
 | **Teste de conversa** | O chatbot inteiro, turno a turno, decide e fala certo? | Extrator, narrador, toda mudança de instrução | `scripts/rodar_casos.py` sobre os casos da suíte (`tests/casos/`), com os modelos reais | Movimento certo (meta 100%); JSON válido de primeira (meta 100%); resolvido pelo código; resposta de reserva (meta 0); falas recusadas pelo validador (meta 0); tom pela régua (`app/tom.py`); cópia de frase dos exemplos; custo e tempo por chamada (média, p95, por mil turnos) |
-| **Medição da busca** | Quando o cliente pergunta, o sistema acha a informação certa? | Embedding e reranker (do serviço, iguais para todos) | `scripts/medir_rag.py` sobre bases fictícias e perguntas-ouro, em Postgres com pgvector | Etapa 1 (só a busca): certa entre as 20 e entre as 8, posição; etapa 2 (com o extrator): acerto, erro perigoso (meta ≤ 1%), transferência; tempo de cada etapa e custo por mil turnos |
+| **Medição da busca** | Quando o cliente pergunta, o sistema acha a informação certa? | Embedding e reranker (do serviço, iguais para todos) | `scripts/medir_rag.py` sobre bases fictícias e perguntas-ouro, em Postgres com pgvector | Etapa 1 (só a busca): certa entre as 20 e entre as 8, posição; etapa 2 (com a escolha do Investigar): acerto, erro perigoso (meta ≤ 1%), transferência; tempo de cada etapa e custo por mil turnos |
 
 Cada caso de conversa nasce de uma regra do framework (todo obrigatório tem um caso que o prova), de um erro encontrado ("todo erro vira caso") ou de uma decisão nova. Os mesmos casos rodam de duas formas: sem IA (`pytest`, a leitura gravada no lugar do modelo, a cada mudança de código: prova a lógica) e com os modelos reais (`rodar_casos.py`, a cada troca de modelo ou de instrução: prova o modelo). Registro de cada rodada em `logs/rodada-*.jsonl` e `logs/rag-*.jsonl`, sempre com dado pessoal mascarado.
 
@@ -144,7 +144,7 @@ Cada caso de conversa nasce de uma regra do framework (todo obrigatório tem um 
 
 #### 4.4.1 Anexo: como os testes são feitos, passo a passo (procedimento de 01/12/2026)
 
-Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou trocar uma peça. São dois testes, para duas perguntas diferentes.
+Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou trocar uma peça. São dois testes (A e B), para duas perguntas diferentes, e duas medidas a mais do modelo por assuntos (D).
 
 **A. Teste de conversa (`scripts/rodar_casos.py`): o chatbot inteiro, turno a turno, decide e fala certo?** Serve para escolher o modelo do extrator e do narrador e para provar toda mudança de instrução.
 
@@ -154,7 +154,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
    |---|---|---|
    | 1 | "Oi, queria um orçamento de máquina" | Boas-vindas, assunto "Orçamento", pede o CNPJ |
    | 2 | "sim" | "Sim" não é CNPJ: não grava nada, fica no mesmo ponto e pede o CNPJ de novo, dizendo por quê |
-   | 3 | "12.345.678/0001-90" | Grava o CNPJ e passa ao próximo dado |
+   | 3 | "12.345.678/0001-95" | Grava o CNPJ e passa ao próximo dado |
 
 2. **De onde vem cada caso:** de um obrigatório (cada O1 a O18 tem um caso que o prova), de um erro encontrado ("todo erro vira caso": reproduz, corrige até passar, fica para sempre) ou de uma decisão nova.
 3. **Duas formas de rodar os mesmos casos.** Sem IA (`pytest`): o caso traz a leitura gravada no lugar do modelo e prova a lógica da máquina, de graça, a cada mudança de código. Com os modelos reais (`rodar_casos.py`): a fala vai de verdade ao extrator e ao narrador, pela mesma rota da produção, e o histórico acumula as respostas reais; prova o modelo, a cada troca de modelo ou de instrução. Diferença de leitura entre o real e o gravado é olhada antes de aceitar a rodada: a leitura gravada à mão não pode virar validação circular.
@@ -163,7 +163,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 6. **Comparar modelos sem mudar a configuração:** `--narrador=<modelo>` e `--raciocinio=<esforço>`. Exemplo real: os mesmos 87 turnos, quatro vezes, deram a escolha do narrador (Claude Haiku 5.5 com esforço `low`) pelo tom, pelo vazamento de bastidor e pelo custo; depois da reescrita das instruções, o custo caiu para cerca de US$ 0,13 por mil turnos e a cópia de "poderia me informar" de 29 para 3 falas.
 7. **Limites:** o cliente é roteirizado (não reage à resposta da IA); 87 turnos pegam erro de regra, mas são poucos para diferença fina entre modelos; a régua de tom pega o óbvio, não a elegância (por isso a leitura humana cega, seção 11.2).
 
-**B. Medição da busca (`scripts/medir_rag.py`): quando o cliente pergunta, o sistema acha a informação certa?** Serve para escolher embedding, reranker e para provar mudança no formato das informações ou nas instruções do extrator.
+**B. Medição da busca (`scripts/medir_rag.py`): quando o cliente pergunta, o sistema acha a informação certa?** Serve para escolher embedding, reranker e para provar mudança no formato das informações ou no limiar da escolha.
 
 1. **As bases de teste.** Empresas fictícias de segmentos diferentes, no mesmo formato do `### SOBRE A EMPRESA` (seção 10), dentro da faixa de tamanho recomendada, com informações quase iguais de propósito (Aero Run × Aero Run Pro; óleo 5W30 × 0W20; horário da loja × horário do atendimento online; devolução × avaria na entrega), porque é aí que a máquina erra. Medição de 01/12: loja de calçados (111 entradas, 332 perguntas), oficina (91 entradas, 327 perguntas) e distribuidora (89 entradas, 310 perguntas).
 2. **As perguntas-ouro.** Uma por linha, com a pergunta, a entrada certa e o tipo:
@@ -176,7 +176,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 
    Proporção de partida: paráfrase como no WhatsApp (abreviação, erro de digitação, sem acento, com "oi, boa tarde" antes) cerca de 45%; literal 10%; número ou código 30%; sem resposta na base 10% (o certo é "não tenho" e transferir); fora do negócio 5% (o certo é a recusa curta). Antes de medir, `scripts/rag_proto.py validar` confere cada base: toda resposta certa existe, nenhuma pergunta repetida, toda entrada tem ao menos uma pergunta, tamanho dentro do limite.
 3. **O que acontece com cada pergunta,** no mesmo Postgres com pgvector da produção, com busca exata: o embedding da pergunta; as três buscas (significado, 20; palavra sem acento e sem plural, 20; número ou código exato); a junção (RRF); o reranker dá nota às 20 e ficam as 8 melhores; na etapa 2, em 01/12 o extrator real escolhia uma das 8, "nenhuma" ou "fora do negócio", e o que não estivesse entre as 8 virava "nenhuma"; desde 28/12 quem escolhe é o Investigar, em código (seção 8.4), e a etapa 2 mede a escolha dele com o limiar de `config/faixas.yaml`.
-4. **O que se mede.** Etapa 1 (só a busca): a certa está entre as 20? entre as 8? em que posição? quanto acharia só com a busca por significado? Etapa 2 (com o extrator, o que o cliente veria): acerto; **erro perigoso** (entrada errada, ou responder quando era "não tenho"; meta de no máximo 1%); transferência por segurança; tempo de cada etapa e custo por mil turnos. Os vetores ficam em cache (não se paga duas vezes o mesmo texto) e cada rodada grava `logs/rag-*.jsonl`, de onde a tabela se remonta (`--resumir=<log>`).
+4. **O que se mede.** Etapa 1 (só a busca): a certa está entre as 20? entre as 8? em que posição? quanto acharia só com a busca por significado? Etapa 2 (com a escolha, o que o cliente veria): acerto; **erro perigoso** (entrada errada, ou responder quando era "não tenho"; meta de no máximo 1%); transferência por segurança; tempo de cada etapa e custo por mil turnos. Os vetores ficam em cache (não se paga duas vezes o mesmo texto) e cada rodada grava `logs/rag-*.jsonl`, de onde a tabela se remonta (`--resumir=<log>`).
 5. **Tempo, medido à parte:** uma pergunta por vez, como no atendimento real, sem o cache do embedding (`--latencia --paralelo=1`), com o tempo de cada etapa. Medido do lugar onde o serviço roda, porque a distância até o provedor pesa.
 6. **Resultado e decisão de 01/12** (969 perguntas por combinação):
 

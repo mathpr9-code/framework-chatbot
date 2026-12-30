@@ -11,11 +11,13 @@ O que está em aberto no Framework Chatbot, com responsável.
 - **Validade e responsável no serviço** (D12): até lá, `Vale até` não tira a resposta do ar no `mp-chatbot-service`.
 - **Replay no serviço** (D12): o `mp-chatbot-service` já tem um `scripts/replay.py`, que refaz um turno pelo id. O de lote entra
   ao lado dele, com outro nome ou como opção, sem apagar o que existe.
-- **Gate do modelo de cliente** (D10): `modelos/cliente/gate-0.md` ficou atrás da seção 12.7 (diz sete conversas, TUR-001 a TUR-008 e
-  O1 a O16). Alinhar na releitura do D10.
 - **Auditoria no serviço** (D12): `deploy/compose.sh` do `mp-chatbot-service` passa a começar por `auditar.py --conferir`. Até lá, o
   deploy de hoje não muda.
 - **Ambiente e versões do serviço** (D12): o `requirements.txt` do `mp-chatbot-service` está sem versão fixa (`>=`), e o CLAUDE.md dele
   traz comandos em PowerShell. O prompt fixa as versões com a suíte antes e depois e passa os comandos para o WSL.
 - **Cache no serviço** (D12): primeiro o registro do turno grava a chave e o custo, com o cache desligado; ligar é decisão do Matheus, com
   o número na mão. Hoje o narrador do serviço recebe a conversa; tirá-la dos turnos com chave é mudança de prompt, com rodada antes e depois.
+- **Releitura no serviço** (D12): o `mp-chatbot-service` já faz o CB-009; o que muda lá é a regra 17 no `AGENTS.md`, `termos:` nos assuntos e a classificação
+  de campo pelo reranker, com medição antes e depois.
+- **Medição da escolha em código** (cada projeto): os 97,1% da busca foram medidos com o extrator escolhendo. Com o Investigar escolhendo, medir de novo
+  antes de produção.

@@ -6,11 +6,7 @@ resposta_da_base:
   a_favor: 0.80      # nota >= a_favor: responde
   contra: 0.35       # nota <= contra: sem resposta
   ambigua: nao_tenho_e_transferir
-assunto:
-  sinal: nota_reranker_assuntos
-  a_favor: 0.75
-  contra: 0.30
-  ambigua: perguntar_assunto
+# O assunto não tem limiar: quem liga é o termo escrito no trecho (seção 8.3); sem termo, marca não conferida.
 fora_do_negocio:
   sinal: nota_maxima_contra_base_e_assuntos
   a_favor: 0.30      # aqui "a favor" é "é fora do negócio": nota baixa confirma
