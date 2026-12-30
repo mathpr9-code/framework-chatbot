@@ -1,4 +1,6 @@
 {"pergunta": "vcs abrem sabado?", "esperado": "horario", "tipo": "parafrase"}
-{"pergunta": "aceita pix?", "esperado": "forma_pagamento", "tipo": "literal"}
+{"pergunta": "aceita pix?", "esperado": "forma_de_pagamento", "tipo": "literal"}
+{"pergunta": "o que vcs vendem", "esperado": "sobre", "tipo": "parafrase"}
+{"pergunta": "entrega em outro estado?", "esperado": "p_voces_entregam", "tipo": "parafrase"}
 {"pergunta": "vcs tem estacionamento?", "esperado": "nenhuma", "tipo": "nenhuma"}
 {"pergunta": "quem ganhou o jogo ontem", "esperado": "fora_do_negocio", "tipo": "fora"}

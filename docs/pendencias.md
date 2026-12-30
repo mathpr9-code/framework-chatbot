@@ -10,3 +10,4 @@ O que está em aberto no Framework Chatbot, com responsável.
   do que já está em execução. Nenhum chatbot em produção muda antes de testado e auditado.
 - **Conversas reais** (Matheus): o D6 e a medição do D9 precisam de uma exportação de conversas, anonimizada. Não há
   nenhuma nos repositórios.
+- **Validade e responsável no serviço** (D12): até lá, `Vale até` não tira a resposta do ar no `mp-chatbot-service`.

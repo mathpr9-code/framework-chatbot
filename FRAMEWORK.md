@@ -132,7 +132,7 @@ O resultado fica escrito em `clientes/<slug>/PRODUCT.md`, com a resposta de cada
 | Core e persona separados | **Entra** (seção 11) | Trocar o tom nunca pode mudar uma transferência |
 | Construção conversacional (10 etapas, guia de voz, banco de falas, rubrica) | **Entra reduzida**: nome da IA, tom, quatro mensagens fixas e o prompt de comportamento; os diálogos de amostra são o teste de mesa aprovado pelo cliente | O chatbot fala pouco e sempre a partir de um movimento decidido |
 | Roteiro de descoberta A a F | **Entra reduzido** (seção 12.3) | Mesmas seis dimensões, com as perguntas que importam para um cliente pequeno |
-| Mapa de dados | **Entra reduzido**: uma fonte só, as informações do negócio, com dono e data de atualização | Não há sistema para consultar |
+| Mapa de dados | **Entra reduzido**: uma fonte só, as informações do negócio, com dono, responsável, data e validade; e o que se coleta em cada assunto (seção 10.2) | Não há sistema para consultar |
 | Leitura de 50 a 100 conversas reais | **Opcional**: ler de 10 a 20 se houver; não bloqueia o gate | Cliente pequeno nem sempre tem histórico |
 | Gold set, evals, juiz, simulação, A/B | **Entra, reduzido** (seções 4.4 e 11.2): o gold set do chatbot são os casos da suíte (teste de mesa) e as perguntas-ouro da busca; as evals são a rodada de conversa e a medição da busca, conferidas por código e pela régua de tom. **Não entra:** juiz LLM, simulação de cliente e A/B por cliente | O chatbot é pequeno o bastante para a prova ser determinística; o que o modelo aprende do cliente vem das conversas de referência, sem treinar |
 | Catálogo de peças e comparação de duas peças por coluna | **Não entra** por cliente | As peças são do serviço, iguais para todos. Mudar peça é mudança do framework, medida e registrada em ADR do serviço |
@@ -792,7 +792,7 @@ O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os
 |---|---|---|
 | É do meu escopo? | O assunto está em `### ASSUNTOS`, ou o trecho é pergunta sobre o negócio | Pergunta de fora do negócio: recusa curta (O3) |
 | Tenho o que fazer com ele? | A linha do assunto: responder pela base, coletar (`pedir:`) e transferir ao setor | **Lacuna de cobertura**: alerta e assunto `para_equipe` |
-| Que informação eu tenho? | A **busca** (seção 10.1) nas informações do negócio, com o trecho da pergunta | Sem candidato: lacuna de cobertura (`sem_dado`) |
+| Que informação eu tenho? | A **busca** (seção 10.1) nas respostas em dia da base (seção 10.2), com o trecho da pergunta. Resposta vencida não é candidata | Sem candidato: lacuna de cobertura (`sem_dado`) |
 | Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). Uma entrada clara → ela; duas parecidas → ponta `a_esclarecer`, com as duas opções | Nenhuma clara: lacuna de cobertura |
 | Já respondi isso? | `fatos_ditos` do assunto | Não repete; sobra outra entrada, usa; não sobra, a ponta fecha |
 | O que falta neste assunto? | Pontas abertas (dados do `pedir:` ainda vazios, dúvidas) | O assunto continua ativo |
@@ -911,6 +911,7 @@ Telefone, WhatsApp, e-mail, endereço, site, redes.
 
 ## Horário
 Dias e horários de funcionamento.
+Dono: gerência | Responsável: recepção | Atualizado: 30/12/2026
 
 ## Produtos e serviços
 - Nome do item | código | preço (só se o cliente quiser que o chatbot informe) | tamanho, cor, quantidade, prazo
@@ -929,6 +930,7 @@ Regras para quem cola:
 - Preço, prazo e promoção só se o cliente garantir que estão atualizados.
 - Seções vazias podem ser apagadas; seções novas podem ser criadas com `##`.
 - **Catálogo:** uma linha por item, `- Nome | campo | campo`, com o nome primeiro; cada linha vira uma entrada. Código, preço e medida escritos como o cliente digita (`TN-100`, `R$ 299,90`, `5 litros`); nome e código únicos. Lista sem `|` continua sendo uma entrada só.
+- **Linha do dono**, em cada bloco: `Dono: … | Responsável: … | Atualizado: dd/mm/aaaa`, e `| Vale até: dd/mm/aaaa` quando a informação vence (seção 10.2). Informação com outro dono ou outro prazo vai em bloco próprio.
 - Cada informação em um lugar só; informações parecidas com títulos claros e diferentes ("Horário da loja" × "Horário do atendimento online").
 
 **Tamanho das informações** (decisão de 01/12/2026), em tokens (o modelo conta cerca de 2,2 caracteres por token em português, medido em 01/12/2026: mil tokens são uns dois terços de página):
@@ -942,18 +944,23 @@ Regras para quem cola:
 
 Quanto mais informação, mais entradas parecidas a busca e o extrator precisam separar, e mais caro e lento fica cada turno.
 
-**Tabela de respostas.** Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com ID, gerada pelo serviço a partir do `### SOBRE A EMPRESA`; na Etapa 0 (passo 0.5) ela é registrada em `clientes/<slug>/respostas.yaml`, só como registro (o serviço não lê esse arquivo):
+**Tabela de respostas.** Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com ID, gerada pelo serviço a partir do `### SOBRE A EMPRESA`; na Etapa 0 (passo 0.5) ela é registrada em `clientes/<slug>/respostas.yaml`, que é **gerado** do `campo-prompt.txt` (`python -m app.base clientes/<slug> --gravar`) para o cliente ler e aprovar. Ninguém edita esse arquivo, e o serviço não o lê:
 
 ```yaml
 respostas:
   horario:
+    titulo: "Horário"
     texto: "Atendemos de segunda a sexta, das 8h às 18h."
-    dono: recepção
-    atualizado_em: 2026-11-30
-  forma_pagamento:
-    texto: "Pix, cartão em até 3x e boleto."
-    dono: financeiro
-    atualizado_em: 2026-11-30
+    dono: "gerência"
+    responsavel: "recepção"
+    atualizado_em: "2026-12-30"
+  promocao:
+    titulo: "Promoção"
+    texto: "Frete grátis acima de R$ 500,00."
+    dono: "comercial"
+    responsavel: "marketing"
+    atualizado_em: "2026-12-30"
+    valido_ate: "2027-01-31"
 ```
 
 Regras da tabela:
@@ -966,7 +973,7 @@ Regras da tabela:
 
 Ninguém recebe a tabela inteira: a busca (seção 10.1) traz as 8 entradas mais próximas de cada pergunta, e **o Investigar escolhe**, em código, a que responde (seção 8.4; decisão de 28/12/2026, no lugar do extrator escolher). Só as entradas escolhidas vão para o narrador. A tabela de respostas é parte do **pacote do cliente**, junto com os assuntos e os termos (4.1.1), o catálogo de perguntas (8.5) e a persona.
 
-**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco pode ter a linha `Dono: … | Atualizado: dd/mm/aaaa`; sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: descreve os assuntos para o apontador (lista fechada) e para o implantador escolher os termos. O Investigar escolhe o id entre os candidatos ou diz `nenhuma` (lacuna de cobertura); pergunta fora do negócio é recusa curta.
+**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco tem a linha do dono (seção 10.2); sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: descreve os assuntos para o apontador (lista fechada) e para o implantador escolher os termos. O Investigar escolhe o id entre os candidatos ou diz `nenhuma` (lacuna de cobertura); pergunta fora do negócio é recusa curta.
 
 ### 10.1 Busca híbrida nas informações (RAG) — decisão de 01/12/2026
 
@@ -994,6 +1001,38 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | text-embedding-3-small + rerank-3-lite | 95,9% | 0,5% | +0,94 s | +US$ 0,031 |
 
 O que a medição ensinou: a busca híbrida acha a entrada certa entre as 8 em quase 100% das perguntas com qualquer embedding; o ganho vem de pôr a certa em primeiro e de escolher só entre poucos candidatos (em 01/12 quem escolhia era o extrator; desde 28/12 é o Investigar, e a medição se refaz com o limiar da escolha); dobrar as dimensões do embedding (1.536 → 3.072) não mudou nada; perguntas com número e código precisam da busca exata, porque o embedding sozinho erra com números. Toda troca de embedding, reranker, formato das informações ou instruções do extrator refaz a medição (`scripts/medir_rag.py`, bases em `tests/rag/`).
+
+### 10.2 Modelo de dados: o que ele responde e o que ele coleta (decisão de 30/12/2026)
+
+A busca acha a resposta certa entre as que existem. O modelo de dados garante que elas existem, estão em dia e têm caminho. Sem ele, a informação está em dois lugares com valores diferentes, venceu sem ninguém ver, ou foi escrita e nenhuma pergunta chega nela.
+
+O implantador continua escrevendo **num lugar só**, o campo de prompt. A máquina gera dele as tabelas, e tudo que o chatbot diz ou coleta sai delas:
+
+| Tabela | O que guarda | De onde vem |
+|---|---|---|
+| `resposta` | Uma linha por bloco, por pergunta frequente e por item de catálogo, com dono, responsável, data e validade | `### SOBRE A EMPRESA` |
+| `campo` | Cada dado que se coleta: ligado a um campo personalizado, ou só na nota interna | `### CAMPOS` e os dados do `pedir:` |
+| `assunto` | O assunto e o setor dele | `### ASSUNTOS` |
+| `coleta` | O que cada assunto pede ou marca, na ordem | `pedir:` e `marcar:` |
+
+**As seis regras do modelo**, as mesmas do framework de IA:
+
+| Regra | No chatbot |
+|---|---|
+| 1. Cada fato em um lugar | A informação aparece uma vez no campo de prompt; tabela e `respostas.yaml` são gerados. Mesmo título ou mesmo texto em duas respostas reprova |
+| 2. Dono e responsável | Dono é quem decide sobre a informação; responsável é quem a mantém em dia. Nome de pessoa ou função, na linha do bloco. Nos campos e assuntos, os dois ficam em `docs/data/modelo.md`, por tabela |
+| 3. Uma leitura só | A busca, o Investigar e o narrador partem de `respostas_em_dia`; a coleta, de `campos_do_assunto`. Nenhum código consulta as tabelas |
+| 4. Alcance testado | Toda pergunta-ouro chega a uma resposta em dia; toda resposta tem ao menos uma pergunta-ouro; todo campo é pedido, marcado ou classificado |
+| 5. Dado válido e em dia | O banco recusa o duplicado, o vazio, o fora da lista e a referência que não existe. Resposta vencida não é dita |
+| 6. Mudança por migração | A estrutura muda por arquivo SQL numerado em `db/migrations/`; migração aplicada não é editada |
+
+**Validade.** `Vale até` é opcional: sem ele, a resposta vale até ser trocada. Com ele, vale até o fim do dia. Depois disso sai da leitura, e a pergunta vira lacuna de cobertura: aviso honesto, alerta e equipe (seção 8.4). Use em promoção, preço com prazo e horário de feriado; não use no que não vence.
+
+**Troca da base.** Mudou o campo de prompt, a base daquele chatbot é trocada inteira, numa transação. Se o banco recusa uma linha, fica a base anterior.
+
+**Teste de alcance.** `python -m app.base clientes/<slug>` lê o `campo-prompt.txt` e o `perguntas-ouro.jsonl` e lista o que falta: resposta sem dono, responsável ou data; vencida; repetida; pergunta que aponta resposta inexistente; resposta sem pergunta; campo que ninguém preenche; `respostas.yaml` desatualizado. Roda no gate da Etapa 0 e a cada mudança do campo de prompt. Não roda dentro do `pytest`, porque uma promoção que vence não pode travar o commit de outra coisa.
+
+Fontes, conferidas em 30/12/2026: [PostgreSQL, Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html); [dbt, Add data tests to your DAG](https://docs.getdbt.com/docs/build/data-tests) (fornecedor). O modelo pronto está em `modelos/execucao/` (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`).
 
 ## 11. Core e persona no chatbot
 
@@ -1219,7 +1258,7 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 | 0.2 Pasta e quadro | Conferir a identidade do Git (autor e co-autor dos commits são o dono do repositório, seção 15.4; nenhuma co-autoria do agente); criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
 | 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas | + conversas de referência (seção 11.2)
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
-| 0.5 Conteúdo | Assuntos → setor → **termos** (seção 4.1.1, tirados das conversas reais) → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono e data; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
+| 0.5 Conteúdo | Assuntos → setor → **termos** (seção 4.1.1, tirados das conversas reais) → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono, responsável, data e, quando vence, validade; o teste de alcance (seção 10.2) diz o que falta; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
 | 0.6 Arquitetura no quadro | Com as informações do cliente, tomar as **decisões do cliente** (seção 4.3) no quadro: conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget (seção 4.2); mais assuntos, setores, dados e responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
 | 0.6b Medição | Medir antes de escolher (seção 4.4): extrator e narrador no teste de conversa com os casos do cliente; a busca com as perguntas-ouro do cliente; critério escrito antes; teste de generalização do tom (seção 11.2.4). Entre a arquitetura e o fluxo | Agente roda; arquiteto decide | `clientes/<slug>/medicoes/<data>/` com critério, comando e resultado |
 | 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e que a **máquina padrão** (seções 8 a 8.6: estado por assunto, ligação, árvore, catálogo de perguntas e guardas) atende o cliente; o **pacote do cliente** (assuntos com termos, setores, dados, informações do negócio, formas próprias do catálogo, persona) conferido; preencher os parâmetros de cada bloco. Posição ou transição nova só com desenho, aprovação e casos, e vale para todos os clientes | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
@@ -1247,7 +1286,7 @@ chatbot-service/   (repositório do serviço)
 │   ├── PRODUCT.md                escolha Chatbot × IA, entendimento, tamanho, objetivo, o que responde
 │   ├── responsabilidades.md      chatbot × equipe, aprovado pelo cliente
 │   ├── campo-prompt.txt          configuração (o que vai para a tela "Criar ChatBot")
-│   ├── respostas.yaml            tabela de respostas (seção 10)
+│   ├── respostas.yaml            tabela de respostas, gerada do campo-prompt.txt (seção 10.2)
 │   ├── perguntas-ouro.jsonl      perguntas reais do público, com a entrada certa (seções 10.1 e 11.2)
 │   ├── referencia/               conversas anonimizadas e padrao-de-tom.md (seção 11.2)
 │   ├── medicoes/<data>/          cada rodada: critério, comando e resultado (seção 4.4)
@@ -1326,7 +1365,7 @@ O limite de responsabilidade é escrito situação por situação e aprovado pel
 | Situação | O chatbot faz | A equipe faz | Como a passagem acontece |
 |---|---|---|---|
 | Cliente chega | Cumprimenta com a voz da empresa, diz que é assistente virtual (O1) e entende o assunto | — | — |
-| Dúvida que está nas informações do negócio | Responde só com o que está escrito | Mantém as informações atualizadas (dono: <nome>) | — |
+| Dúvida que está nas informações do negócio | Responde só com o que está escrito | Mantém as informações atualizadas (dono e responsável na linha de cada bloco) | — |
 | Dúvida que não está nas informações | Avisa que não tem a informação e passa; se veio junto com outras que ele sabe, responde essas e pergunta se pode transferir | Responde | Transferência com todas as solicitações na nota |
 | Assunto com dados a coletar | Pede os dados do assunto, valida e grava nos campos | Atende já com os dados | Transferência para o setor do assunto, com nota |
 | Preço, prazo, desconto, disponibilidade | Só se estiver nas informações do negócio | Informa e negocia | Transferência |
@@ -1397,13 +1436,13 @@ Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o 
 - [ ] Teste de escolha respondido linha a linha; resultado: chatbot
 - [ ] `PRODUCT.md` com entendimento, tamanho da operação, objetivo, o que responde e o que não responde, indicadores
 - [ ] `responsabilidades.md` aprovado pelo cliente
-- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs de campo e de opção conferidos na Desk), informações do negócio com dono e data, persona
+- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs de campo e de opção conferidos na Desk), informações do negócio com dono, responsável e data em cada bloco, persona
 - [ ] Core e persona separados: nenhuma regra no `### PROMPT`
 - [ ] Quadro do cliente preenchido e no Git (`clientes/<slug>/canvas-chatbot.excalidraw.json`)
 - [ ] Modelo de cada papel escolhido pelo arquiteto, com versão e reserva, aprovado na prova com os casos do cliente (100% JSON, 100% movimento, custo dentro do budget) e registrado (seção 4.2)
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido; nenhum bloco novo sem README aprovado
 - [ ] Teste de mesa com oito conversas no mínimo, verde na suíte e aprovado pelo cliente
-- [ ] Tabela de respostas do cliente preenchida, com ID, dono e data, aprovada pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
+- [ ] Teste de alcance sem problema (`python -m app.base clientes/<slug>`, seção 10.2) e tabela de respostas (`respostas.yaml`) aprovada pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
 - [ ] Informações do negócio no formato da seção 10 (catálogo em linhas com `|`) e no tamanho recomendado (até 10 mil tokens; nunca acima de 15 mil)
 - [ ] Busca medida com as perguntas-ouro do cliente: pelo menos 90% de acerto nas perguntas com resposta e no máximo 1% de erro perigoso (seção 10.1)
 - [ ] Medição registrada em `medicoes/<data>/` para cada papel (extrator, narrador, busca), com critério escrito antes, comando e resultado (seção 4.4)
@@ -1609,7 +1648,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (306 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (332 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 

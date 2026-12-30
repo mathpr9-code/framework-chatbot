@@ -13,6 +13,7 @@ Telefone, WhatsApp, e-mail, endereço, site, redes.
 
 ## Horário
 Dias e horários de funcionamento.
+Dono: gerência | Responsável: recepção | Atualizado: 30/12/2026
 
 ## Produtos e serviços
 - Nome do item | código | preço (só se o cliente quiser que o chatbot informe) | tamanho, cor, quantidade, prazo
@@ -31,6 +32,7 @@ Regras para quem cola:
 - Preço, prazo e promoção só se o cliente garantir que estão atualizados.
 - Seções vazias podem ser apagadas; seções novas podem ser criadas com `##`.
 - **Catálogo:** uma linha por item, `- Nome | campo | campo`, com o nome primeiro; cada linha vira uma entrada. Código, preço e medida escritos como o cliente digita (`TN-100`, `R$ 299,90`, `5 litros`); nome e código únicos. Lista sem `|` continua sendo uma entrada só.
+- **Linha do dono**, em cada bloco: `Dono: … | Responsável: … | Atualizado: dd/mm/aaaa`, e `| Vale até: dd/mm/aaaa` quando a informação vence (seção 10.2). Informação com outro dono ou outro prazo vai em bloco próprio.
 - Cada informação em um lugar só; informações parecidas com títulos claros e diferentes ("Horário da loja" × "Horário do atendimento online").
 
 **Tamanho das informações** (decisão de 01/12/2026), em tokens (o modelo conta cerca de 2,2 caracteres por token em português, medido em 01/12/2026: mil tokens são uns dois terços de página):
@@ -44,18 +46,23 @@ Regras para quem cola:
 
 Quanto mais informação, mais entradas parecidas a busca e o extrator precisam separar, e mais caro e lento fica cada turno.
 
-**Tabela de respostas.** Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com ID, gerada pelo serviço a partir do `### SOBRE A EMPRESA`; na Etapa 0 (passo 0.5) ela é registrada em `clientes/<slug>/respostas.yaml`, só como registro (o serviço não lê esse arquivo):
+**Tabela de respostas.** Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com ID, gerada pelo serviço a partir do `### SOBRE A EMPRESA`; na Etapa 0 (passo 0.5) ela é registrada em `clientes/<slug>/respostas.yaml`, que é **gerado** do `campo-prompt.txt` (`python -m app.base clientes/<slug> --gravar`) para o cliente ler e aprovar. Ninguém edita esse arquivo, e o serviço não o lê:
 
 ```yaml
 respostas:
   horario:
+    titulo: "Horário"
     texto: "Atendemos de segunda a sexta, das 8h às 18h."
-    dono: recepção
-    atualizado_em: 2026-11-30
-  forma_pagamento:
-    texto: "Pix, cartão em até 3x e boleto."
-    dono: financeiro
-    atualizado_em: 2026-11-30
+    dono: "gerência"
+    responsavel: "recepção"
+    atualizado_em: "2026-12-30"
+  promocao:
+    titulo: "Promoção"
+    texto: "Frete grátis acima de R$ 500,00."
+    dono: "comercial"
+    responsavel: "marketing"
+    atualizado_em: "2026-12-30"
+    valido_ate: "2027-01-31"
 ```
 
 Regras da tabela:
@@ -68,7 +75,7 @@ Regras da tabela:
 
 Ninguém recebe a tabela inteira: a busca (seção 10.1) traz as 8 entradas mais próximas de cada pergunta, e **o Investigar escolhe**, em código, a que responde (seção 8.4; decisão de 28/12/2026, no lugar do extrator escolher). Só as entradas escolhidas vão para o narrador. A tabela de respostas é parte do **pacote do cliente**, junto com os assuntos e os termos (4.1.1), o catálogo de perguntas (8.5) e a persona.
 
-**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco pode ter a linha `Dono: … | Atualizado: dd/mm/aaaa`; sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: descreve os assuntos para o apontador (lista fechada) e para o implantador escolher os termos. O Investigar escolhe o id entre os candidatos ou diz `nenhuma` (lacuna de cobertura); pergunta fora do negócio é recusa curta.
+**Como a tabela chega ao serviço (decisão de 30/11/2026):** gerada do próprio `### SOBRE A EMPRESA`, que o implantador escreve como sempre. Cada bloco `##` e cada par `P:`/`R:` vira uma entrada com id (`horario`, `p_voces_entregam`). Cada bloco tem a linha do dono (seção 10.2); sem ela, o chatbot funciona e o diagnóstico avisa (o gate da Etapa 0 exige). O bloco `## Quem atende o quê` não vira resposta: descreve os assuntos para o apontador (lista fechada) e para o implantador escolher os termos. O Investigar escolhe o id entre os candidatos ou diz `nenhuma` (lacuna de cobertura); pergunta fora do negócio é recusa curta.
 
 ### 10.1 Busca híbrida nas informações (RAG) — decisão de 01/12/2026
 
@@ -96,4 +103,36 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | text-embedding-3-small + rerank-3-lite | 95,9% | 0,5% | +0,94 s | +US$ 0,031 |
 
 O que a medição ensinou: a busca híbrida acha a entrada certa entre as 8 em quase 100% das perguntas com qualquer embedding; o ganho vem de pôr a certa em primeiro e de escolher só entre poucos candidatos (em 01/12 quem escolhia era o extrator; desde 28/12 é o Investigar, e a medição se refaz com o limiar da escolha); dobrar as dimensões do embedding (1.536 → 3.072) não mudou nada; perguntas com número e código precisam da busca exata, porque o embedding sozinho erra com números. Toda troca de embedding, reranker, formato das informações ou instruções do extrator refaz a medição (`scripts/medir_rag.py`, bases em `tests/rag/`).
+
+### 10.2 Modelo de dados: o que ele responde e o que ele coleta (decisão de 30/12/2026)
+
+A busca acha a resposta certa entre as que existem. O modelo de dados garante que elas existem, estão em dia e têm caminho. Sem ele, a informação está em dois lugares com valores diferentes, venceu sem ninguém ver, ou foi escrita e nenhuma pergunta chega nela.
+
+O implantador continua escrevendo **num lugar só**, o campo de prompt. A máquina gera dele as tabelas, e tudo que o chatbot diz ou coleta sai delas:
+
+| Tabela | O que guarda | De onde vem |
+|---|---|---|
+| `resposta` | Uma linha por bloco, por pergunta frequente e por item de catálogo, com dono, responsável, data e validade | `### SOBRE A EMPRESA` |
+| `campo` | Cada dado que se coleta: ligado a um campo personalizado, ou só na nota interna | `### CAMPOS` e os dados do `pedir:` |
+| `assunto` | O assunto e o setor dele | `### ASSUNTOS` |
+| `coleta` | O que cada assunto pede ou marca, na ordem | `pedir:` e `marcar:` |
+
+**As seis regras do modelo**, as mesmas do framework de IA:
+
+| Regra | No chatbot |
+|---|---|
+| 1. Cada fato em um lugar | A informação aparece uma vez no campo de prompt; tabela e `respostas.yaml` são gerados. Mesmo título ou mesmo texto em duas respostas reprova |
+| 2. Dono e responsável | Dono é quem decide sobre a informação; responsável é quem a mantém em dia. Nome de pessoa ou função, na linha do bloco. Nos campos e assuntos, os dois ficam em `docs/data/modelo.md`, por tabela |
+| 3. Uma leitura só | A busca, o Investigar e o narrador partem de `respostas_em_dia`; a coleta, de `campos_do_assunto`. Nenhum código consulta as tabelas |
+| 4. Alcance testado | Toda pergunta-ouro chega a uma resposta em dia; toda resposta tem ao menos uma pergunta-ouro; todo campo é pedido, marcado ou classificado |
+| 5. Dado válido e em dia | O banco recusa o duplicado, o vazio, o fora da lista e a referência que não existe. Resposta vencida não é dita |
+| 6. Mudança por migração | A estrutura muda por arquivo SQL numerado em `db/migrations/`; migração aplicada não é editada |
+
+**Validade.** `Vale até` é opcional: sem ele, a resposta vale até ser trocada. Com ele, vale até o fim do dia. Depois disso sai da leitura, e a pergunta vira lacuna de cobertura: aviso honesto, alerta e equipe (seção 8.4). Use em promoção, preço com prazo e horário de feriado; não use no que não vence.
+
+**Troca da base.** Mudou o campo de prompt, a base daquele chatbot é trocada inteira, numa transação. Se o banco recusa uma linha, fica a base anterior.
+
+**Teste de alcance.** `python -m app.base clientes/<slug>` lê o `campo-prompt.txt` e o `perguntas-ouro.jsonl` e lista o que falta: resposta sem dono, responsável ou data; vencida; repetida; pergunta que aponta resposta inexistente; resposta sem pergunta; campo que ninguém preenche; `respostas.yaml` desatualizado. Roda no gate da Etapa 0 e a cada mudança do campo de prompt. Não roda dentro do `pytest`, porque uma promoção que vence não pode travar o commit de outra coisa.
+
+Fontes, conferidas em 30/12/2026: [PostgreSQL, Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html); [dbt, Add data tests to your DAG](https://docs.getdbt.com/docs/build/data-tests) (fornecedor). O modelo pronto está em `modelos/execucao/` (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`).
 

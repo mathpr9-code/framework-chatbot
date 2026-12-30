@@ -12,7 +12,7 @@ Nenhuma configuração vai para a tela da Desk e nenhum chatbot entra no ar ante
 | 0.2 Pasta e quadro | Conferir a identidade do Git (autor e co-autor dos commits são o dono do repositório, seção 15.4; nenhuma co-autoria do agente); criar `clientes/<slug>/` no repositório do serviço e copiar o template do quadro | Agente de código | Pasta com `canvas-chatbot.excalidraw.json` dentro |
 | 0.3 Descoberta | Prompt de descoberta (12.3), com `/grill-me`, até cada resposta fechar ou virar pendência | Agente pergunta; Implantador e cliente respondem | `PRODUCT.md` (entendimento, tamanho, objetivo, o que responde); respostas classificadas | + conversas de referência (seção 11.2)
 | 0.4 Responsabilidades | Matriz chatbot × equipe (12.4), situação por situação | Implantador com o cliente | `responsabilidades.md`, aprovado pelo cliente |
-| 0.5 Conteúdo | Assuntos → setor → **termos** (seção 4.1.1, tirados das conversas reais) → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono e data; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
+| 0.5 Conteúdo | Assuntos → setor → **termos** (seção 4.1.1, tirados das conversas reais) → dados, com a **ordem dos dados** e se o assunto pede **confirmação**; campos personalizados com IDs; **tabela de respostas**: as informações do negócio no formato da seção 10, uma entrada por bloco e por pergunta, com ID, dono, responsável, data e, quando vence, validade; o teste de alcance (seção 10.2) diz o que falta; **formas de resposta curta** próprias do cliente (ex.: "bora", "fechado"); persona (nome, regras de estilo e exemplos tirados das conversas de referência, seção 11.2; conteúdo mínimo das mensagens, seção 7.1; boas-vindas com convite de descoberta e encerramento com a porta aberta, no piso da seção 11.3; conversas fracas viram gold set elevado) | Agente monta; Implantador confere os IDs na Desk | `campo-prompt.txt` e `respostas.yaml` v0 |
 | 0.6 Arquitetura no quadro | Com as informações do cliente, tomar as **decisões do cliente** (seção 4.3) no quadro: conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados e **o modelo de cada papel**, escolhido pelo arquiteto pela arquitetura, pelo desafio e pelo budget (seção 4.2); mais assuntos, setores, dados e responsabilidades | Agente desenha; Implantador abre, move e corrige | `canvas-chatbot.excalidraw.json` do cliente |
 | 0.6b Medição | Medir antes de escolher (seção 4.4): extrator e narrador no teste de conversa com os casos do cliente; a busca com as perguntas-ouro do cliente; critério escrito antes; teste de generalização do tom (seção 11.2.4). Entre a arquitetura e o fluxo | Agente roda; arquiteto decide | `clientes/<slug>/medicoes/<data>/` com critério, comando e resultado |
 | 0.7 Fluxo e parâmetros | Conferir que o fluxo padrão atende (`fluxo-chatbot.excalidraw.json`) e que a **máquina padrão** (seções 8 a 8.6: estado por assunto, ligação, árvore, catálogo de perguntas e guardas) atende o cliente; o **pacote do cliente** (assuntos com termos, setores, dados, informações do negócio, formas próprias do catálogo, persona) conferido; preencher os parâmetros de cada bloco. Posição ou transição nova só com desenho, aprovação e casos, e vale para todos os clientes | Agente; Implantador aprova | `parametros.md`. Bloco novo só com desenho, post-it, README e aprovação, e vale para todos |
@@ -40,7 +40,7 @@ chatbot-service/   (repositório do serviço)
 │   ├── PRODUCT.md                escolha Chatbot × IA, entendimento, tamanho, objetivo, o que responde
 │   ├── responsabilidades.md      chatbot × equipe, aprovado pelo cliente
 │   ├── campo-prompt.txt          configuração (o que vai para a tela "Criar ChatBot")
-│   ├── respostas.yaml            tabela de respostas (seção 10)
+│   ├── respostas.yaml            tabela de respostas, gerada do campo-prompt.txt (seção 10.2)
 │   ├── perguntas-ouro.jsonl      perguntas reais do público, com a entrada certa (seções 10.1 e 11.2)
 │   ├── referencia/               conversas anonimizadas e padrao-de-tom.md (seção 11.2)
 │   ├── medicoes/<data>/          cada rodada: critério, comando e resultado (seção 4.4)
@@ -119,7 +119,7 @@ O limite de responsabilidade é escrito situação por situação e aprovado pel
 | Situação | O chatbot faz | A equipe faz | Como a passagem acontece |
 |---|---|---|---|
 | Cliente chega | Cumprimenta com a voz da empresa, diz que é assistente virtual (O1) e entende o assunto | — | — |
-| Dúvida que está nas informações do negócio | Responde só com o que está escrito | Mantém as informações atualizadas (dono: <nome>) | — |
+| Dúvida que está nas informações do negócio | Responde só com o que está escrito | Mantém as informações atualizadas (dono e responsável na linha de cada bloco) | — |
 | Dúvida que não está nas informações | Avisa que não tem a informação e passa; se veio junto com outras que ele sabe, responde essas e pergunta se pode transferir | Responde | Transferência com todas as solicitações na nota |
 | Assunto com dados a coletar | Pede os dados do assunto, valida e grava nos campos | Atende já com os dados | Transferência para o setor do assunto, com nota |
 | Preço, prazo, desconto, disponibilidade | Só se estiver nas informações do negócio | Informa e negocia | Transferência |
@@ -190,13 +190,13 @@ Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o 
 - [ ] Teste de escolha respondido linha a linha; resultado: chatbot
 - [ ] `PRODUCT.md` com entendimento, tamanho da operação, objetivo, o que responde e o que não responde, indicadores
 - [ ] `responsabilidades.md` aprovado pelo cliente
-- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs de campo e de opção conferidos na Desk), informações do negócio com dono e data, persona
+- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs de campo e de opção conferidos na Desk), informações do negócio com dono, responsável e data em cada bloco, persona
 - [ ] Core e persona separados: nenhuma regra no `### PROMPT`
 - [ ] Quadro do cliente preenchido e no Git (`clientes/<slug>/canvas-chatbot.excalidraw.json`)
 - [ ] Modelo de cada papel escolhido pelo arquiteto, com versão e reserva, aprovado na prova com os casos do cliente (100% JSON, 100% movimento, custo dentro do budget) e registrado (seção 4.2)
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido; nenhum bloco novo sem README aprovado
 - [ ] Teste de mesa com oito conversas no mínimo, verde na suíte e aprovado pelo cliente
-- [ ] Tabela de respostas do cliente preenchida, com ID, dono e data, aprovada pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
+- [ ] Teste de alcance sem problema (`python -m app.base clientes/<slug>`, seção 10.2) e tabela de respostas (`respostas.yaml`) aprovada pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
 - [ ] Informações do negócio no formato da seção 10 (catálogo em linhas com `|`) e no tamanho recomendado (até 10 mil tokens; nunca acima de 15 mil)
 - [ ] Busca medida com as perguntas-ouro do cliente: pelo menos 90% de acerto nas perguntas com resposta e no máximo 1% de erro perigoso (seção 10.1)
 - [ ] Medição registrada em `medicoes/<data>/` para cada papel (extrator, narrador, busca), com critério escrito antes, comando e resultado (seção 4.4)

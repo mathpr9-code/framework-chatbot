@@ -150,7 +150,7 @@ O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os
 |---|---|---|
 | É do meu escopo? | O assunto está em `### ASSUNTOS`, ou o trecho é pergunta sobre o negócio | Pergunta de fora do negócio: recusa curta (O3) |
 | Tenho o que fazer com ele? | A linha do assunto: responder pela base, coletar (`pedir:`) e transferir ao setor | **Lacuna de cobertura**: alerta e assunto `para_equipe` |
-| Que informação eu tenho? | A **busca** (seção 10.1) nas informações do negócio, com o trecho da pergunta | Sem candidato: lacuna de cobertura (`sem_dado`) |
+| Que informação eu tenho? | A **busca** (seção 10.1) nas respostas em dia da base (seção 10.2), com o trecho da pergunta. Resposta vencida não é candidata | Sem candidato: lacuna de cobertura (`sem_dado`) |
 | Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). Uma entrada clara → ela; duas parecidas → ponta `a_esclarecer`, com as duas opções | Nenhuma clara: lacuna de cobertura |
 | Já respondi isso? | `fatos_ditos` do assunto | Não repete; sobra outra entrada, usa; não sobra, a ponta fecha |
 | O que falta neste assunto? | Pontas abertas (dados do `pedir:` ainda vazios, dúvidas) | O assunto continua ativo |

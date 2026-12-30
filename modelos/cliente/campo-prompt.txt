@@ -19,11 +19,18 @@ Fale de forma cordial e direta. Frases curtas, uma pergunta por vez.
 ### SOBRE A EMPRESA
 ## Sobre
 Empresa Exemplo: venda e manutenção de equipamentos.
+Dono: diretoria | Responsável: marketing | Atualizado: 30/12/2026
 
 ## Horário
 Segunda a sexta, das 8h às 18h.
+Dono: gerência | Responsável: recepção | Atualizado: 30/12/2026
+
+## Forma de pagamento
+Pix, cartão em até 3x e boleto.
+Dono: financeiro | Responsável: financeiro | Atualizado: 30/12/2026
 
 ## Perguntas frequentes
+Dono: comercial | Responsável: comercial | Atualizado: 30/12/2026
 P: Vocês entregam?
 R: Sim, para todo o Brasil. O frete é calculado no orçamento.
 

@@ -1,16 +1,26 @@
-# Tabela de respostas do cliente (FRAMEWORK.md, seção 10), preenchida no passo 0.5 da Etapa 0.
-# Uma entrada por bloco das informações do negócio e por pergunta e resposta.
-# O chatbot só responde com uma entrada; sem entrada, diz que não tem a informação e transfere.
+# Gerado do campo-prompt.txt por `python -m app.base clientes/<slug> --gravar`. Não edite aqui.
 respostas:
+  sobre:
+    titulo: "Sobre"
+    texto: "Empresa Exemplo: venda e manutenção de equipamentos."
+    dono: "diretoria"
+    responsavel: "marketing"
+    atualizado_em: "2026-12-30"
   horario:
-    texto: "Atendemos de segunda a sexta, das 8h às 18h."
-    dono: recepção
-    atualizado_em: 2026-11-30
-  entrega:
-    texto: "Entregamos para todo o Brasil. O frete é calculado no orçamento."
-    dono: comercial
-    atualizado_em: 2026-11-30
-  forma_pagamento:
+    titulo: "Horário"
+    texto: "Segunda a sexta, das 8h às 18h."
+    dono: "gerência"
+    responsavel: "recepção"
+    atualizado_em: "2026-12-30"
+  forma_de_pagamento:
+    titulo: "Forma de pagamento"
     texto: "Pix, cartão em até 3x e boleto."
-    dono: financeiro
-    atualizado_em: 2026-11-30
+    dono: "financeiro"
+    responsavel: "financeiro"
+    atualizado_em: "2026-12-30"
+  p_voces_entregam:
+    titulo: "Vocês entregam?"
+    texto: "Sim, para todo o Brasil. O frete é calculado no orçamento."
+    dono: "comercial"
+    responsavel: "comercial"
+    atualizado_em: "2026-12-30"

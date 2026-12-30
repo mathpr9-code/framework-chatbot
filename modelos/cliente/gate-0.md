@@ -5,13 +5,13 @@ Checklist da seção 12.7 do `FRAMEWORK.md`. Assinado por: <nome> em <data>.
 - [ ] Teste de escolha respondido linha a linha; resultado: chatbot
 - [ ] `PRODUCT.md` com entendimento, tamanho da operação, objetivo, o que responde e o que não responde, indicadores
 - [ ] `responsabilidades.md` aprovado pelo cliente
-- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs conferidos), informações do negócio com dono e data, persona
+- [ ] `campo-prompt.txt` com assuntos, setores, dados (IDs conferidos), informações do negócio com dono, responsável e data em cada bloco, persona
 - [ ] Core e persona separados: nenhuma regra no `### PROMPT`
 - [ ] Quadro do cliente preenchido e no Git
 - [ ] Modelo de cada papel escolhido pelo arquiteto, com versão e reserva, aprovado na prova com os casos do cliente e dentro do budget
 - [ ] Fluxo padrão confirmado e `parametros.md` preenchido
 - [ ] Teste de mesa com sete conversas no mínimo, verde na suíte e aprovado pelo cliente
-- [ ] `respostas.yaml` preenchido, com ID, dono e data, aprovado pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
+- [ ] Teste de alcance sem problema (`python -m app.base clientes/<slug>`, seção 10.2) e `respostas.yaml` aprovado pelo cliente; toda pergunta do teste de mesa tem entrada ou cai em "não tenho essa informação" e transfere
 - [ ] Teste de mesa anotado com posição antes e depois e evento aceito ou recusado em cada turno; nenhum turno fora da tabela de transições
 - [ ] Casos TUR-001 a TUR-008 verdes na versão do serviço
 - [ ] Medição registrada em `medicoes/<data>/` para cada papel, com critério escrito antes (seção 4.4)

@@ -42,3 +42,7 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Pedido do Matheus às 16h46: tirar de todos os commits dois nomes de cliente e nomes de tabela do helpdesk, que estavam em `blocos/`.
   - Os commits de 04/12/2026 em diante mudaram de número; as citações foram atualizadas. Conteúdo final, títulos, autores e datas não mudaram.
   - Clone feito antes de 30/12/2026 é apagado e clonado de novo: enviar a partir dele traria os nomes de volta.
+- **30/12/2026, D4: modelo de dados do chatbot.**
+  - Decisão: `docs/decisoes/2026-12-30-modelo-de-dados.md`; texto: seção 10.2.
+  - O teste de alcance achou defeito no nosso modelo de cliente: uma pergunta-ouro apontava uma resposta que não existia, e nenhum bloco tinha dono. Corrigido em `modelos/cliente/`.
+  - Prova: 332 provas verdes (antes, 306). A migração, a leitura e a troca da base rodaram também num Postgres 16. Nas 9 configurações de teste do serviço, as respostas geradas são iguais às que ele lê hoje.

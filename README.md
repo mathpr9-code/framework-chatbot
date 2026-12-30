@@ -178,7 +178,7 @@ Nenhum chatbot entra no ar sem passar pela Etapa 0 e pelo gate dela ([`FRAMEWORK
 1. **Leia o [`FRAMEWORK.md`](FRAMEWORK.md).** É o texto completo: princípios, obrigatórios, seis etapas do turno, movimentos, estado, regras de transferência, formato das informações do negócio, core e persona, Etapa 0.
 2. **Abra um agente de código** (Claude Code, por exemplo) no repositório do serviço que implementa a máquina, com o framework em `docs/framework/` (trazido por [`trazer_framework.py`](modelos/execucao/scripts/trazer_framework.py)), e cole o [prompt de partida](prompts/partida.md). Ele conduz a Etapa 0 um passo por vez e para em cada saída para aprovação.
 3. **Na descoberta (passo 0.3)**, o agente usa o [prompt de descoberta](prompts/descoberta.md) e escreve o `PRODUCT.md`.
-4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `respostas.yaml` (tabela de respostas), `padrao-de-tom.md`, `perguntas-ouro.jsonl`, `parametros.md` e `gate-0.md`.
+4. **Preencha os modelos** de [`modelos/cliente/`](modelos/cliente/) na pasta `clientes/<slug>/`: `PRODUCT.md`, `responsabilidades.md`, `campo-prompt.txt`, `padrao-de-tom.md`, `perguntas-ouro.jsonl` (o `respostas.yaml` é gerado do `campo-prompt.txt`; seção 10.2), `parametros.md` e `gate-0.md`.
 5. **Antes do primeiro passo de código**, instale a execução de [`modelos/execucao/`](modelos/execucao/) (seção 7 abaixo).
 6. **Antes de mexer num bloco do fluxo**, leia o README dele em [`blocos/`](blocos/). Bloco novo ou mudado só depois de desenhado no quadro e aprovado.
 
@@ -215,7 +215,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (306 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (332 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 

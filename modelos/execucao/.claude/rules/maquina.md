@@ -1,6 +1,8 @@
 ---
 paths:
   - "app/maquina.py"
+  - "app/base.py"
+  - "db/**"
   - "app/transicoes.py"
   - "app/verificadores/**"
   - "config/**"
@@ -15,6 +17,8 @@ paths:
   conferida nunca satisfaz fechar (T3), coletar (T4) nem transferir (T6).
 - O Investigar escolhe a entrada da busca pela nota, pelo código exato e pelo atributo pedido; sem entrada clara,
   `a_esclarecer` ou lacuna de cobertura. Pergunta só do catálogo, gravada como expectativa antes do envio.
+- Resposta e coleta só por `respostas_em_dia` e `campos_do_assunto` (`app/base.py`); nenhuma consulta direta às tabelas,
+  nenhuma informação do negócio escrita no código ou no prompt. Estrutura do banco só por migração nova.
 - Registro do turno só de acréscimo, com tradução, ligações, árvore, guarda e agenda antes e depois; versão do estado
   diferente da lida no início não grava nem envia (F5). Replay sem modelo reproduz a decisão.
 - A máquina só recebe a leitura verificada. Verificador do contexto, do extrator e do narrador são camadas próprias;

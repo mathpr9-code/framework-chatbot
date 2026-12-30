@@ -22,7 +22,8 @@ e as travas bloqueiam o que foge dele.
 | `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
 | `scripts/conferir_arvore.py` | T4 | Recusa arquivo ou pasta fora da árvore, pasta obrigatória vazia, `.gitignore` sem `.venv` e `pytest.ini` ao lado do `pyproject.toml`. O que é só do projeto entra em `arvore_do_projeto`, no plano ativo |
 | `scripts/trazer_framework.py` | T4 | Traz o framework para `docs/framework/` (partes do texto, blocos e quadros), com o commit de origem em `VERSAO`, e recusa projeto sem a cópia ou com a cópia mudada à mão |
-| `app/`, `db/migrations/`, `docs/data/`, `docs/evals/rodadas/`, `docs/auditorias/`, `tests/casos/` | — | Pastas que todo projeto tem, com um `.gitkeep` até receberem conteúdo |
+| `app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py` | T4 | A base do cliente (seção 10.2): do campo de prompt para as tabelas, a leitura única e o teste de alcance (`python -m app.base clientes/<slug>`) |
+| `docs/evals/rodadas/`, `docs/auditorias/`, `tests/casos/` | — | Pastas que todo projeto tem, com um `.gitkeep` até receberem conteúdo |
 | `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit` e `ruff` sempre |
 | `pyproject.toml` | T3 | Configuração do `pytest` e regras do `ruff`, as mesmas da referência do framework de IA |
 | `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
