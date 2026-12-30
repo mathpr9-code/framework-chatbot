@@ -8,3 +8,5 @@ O que está em aberto no Framework Chatbot, com responsável.
 - **Chatbots já abertos** (Matheus): o `mp-chatbot-service` recebe a regra 16 e o gerenciamento por assuntos pelo
   prompt da página "Reorganizar as instruções de um projeto de chatbot", como passos próprios no plano ativo, depois
   do que já está em execução. Nenhum chatbot em produção muda antes de testado e auditado.
+- **Conversas reais** (Matheus): o D6 e a medição do D9 precisam de uma exportação de conversas, anonimizada. Não há
+  nenhuma nos repositórios.

@@ -26,3 +26,6 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 - **28/12/2026, a leitura que chega às chaves sem citar o nome é bloqueada, e a leitura comum no PowerShell passa.**
   - Decisão: quarto complemento em `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
   - Prova: 19 casos vermelhos antes da correção; 267 provas verdes (antes, 228).
+- **30/12/2026, D1: árvore do projeto no modelo de execução.**
+  - Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`; plano: `docs/plans/2026-12-30-estrutura-do-mp-ai.md`.
+  - Prova: 19 provas vermelhas antes; 285 verdes (antes, 267); `scripts/conferir_arvore.py`, `ruff`, Bandit e as conferências da trava limpos.

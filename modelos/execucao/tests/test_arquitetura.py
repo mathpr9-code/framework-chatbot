@@ -4,8 +4,13 @@ Rodar: python -m pytest -q tests/test_arquitetura.py
 """
 from __future__ import annotations
 
+import json
 import re
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 PASTAS = ["app", "scripts"]
@@ -29,7 +34,7 @@ ESTRUTURA = ["AGENTS.md", "CLAUDE.md", "docs/plans/README.md", "docs/plans/hando
              "docs/historico.md", "docs/pendencias.md", ".claude/settings.json", ".claude/hooks/trava.py", "docs/plano-ativo.json",
              "requirements.txt", ".gitignore", ".githooks/pre-commit", ".githooks/commit-msg",
              ".github/workflows/travas.yml", ".vscode/settings.json", ".vscode/launch.json",
-             ".vscode/extensions.json"]
+             ".vscode/extensions.json", "scripts/conferir_arvore.py"]
 
 
 def test_estrutura_padrao_do_repositorio():
@@ -54,11 +59,79 @@ def test_segredos_e_configuracao_pessoal_fora_do_git():
 
 def test_modelo_limpo_pela_regra_16():
     """O próprio modelo passa na regra 16 e no ruff: o passo ativo tem proposta e nada no código é remendo."""
-    import subprocess
-    import sys
     passo = subprocess.run([sys.executable, str(RAIZ / ".claude/hooks/trava.py"), "conferir-passo", str(RAIZ)],
                            capture_output=True, text=True, check=False)
     assert passo.returncode == 0, passo.stderr
     lint = subprocess.run([sys.executable, "-m", "ruff", "check", "--quiet", "."], cwd=RAIZ,
                           capture_output=True, text=True, check=False)
     assert lint.returncode == 0, lint.stdout
+
+
+# ---- árvore do projeto (framework, 15.8; decisão de 30/12/2026)
+
+ARQUIVOS = ["AGENTS.md", "CLAUDE.md", "README.md", "requirements.txt", "pyproject.toml", "docs/historico.md",
+            "docs/pendencias.md", ".claude/hooks/trava.py", "db/migrations/0001_estado.sql", "docs/data/.gitkeep",
+            "docs/decisoes/README.md", "docs/plans/README.md", "docs/evals/rodadas/.gitkeep", "docs/auditorias/.gitkeep",
+            "scripts/conferir_arvore.py", "app/maquina.py", "tests/casos/01_feliz.json"]
+
+
+def arvore(raiz: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(RAIZ / "scripts/conferir_arvore.py"), "--raiz", str(raiz)],
+                          capture_output=True, text=True, encoding="utf-8", check=False)
+
+
+def criar(raiz: Path, *arquivos: str) -> None:
+    for a in arquivos:
+        (raiz / a).parent.mkdir(parents=True, exist_ok=True)
+        (raiz / a).write_text("", encoding="utf-8")
+
+
+@pytest.fixture()
+def projeto(tmp_path: Path) -> Path:
+    criar(tmp_path, *ARQUIVOS)
+    (tmp_path / ".gitignore").write_text(".venv/\n", encoding="utf-8")
+    (tmp_path / "docs/plano-ativo.json").write_text("{}", encoding="utf-8")
+    return tmp_path
+
+
+def test_arvore_do_proprio_modelo():
+    r = arvore(RAIZ)
+    assert r.returncode == 0, r.stderr
+
+
+def test_arvore_completa_passa(projeto):
+    criar(projeto, "Dockerfile", ".dockerignore", "docker-compose.prod.yml", "deploy/Caddyfile", ".githooks/pre-commit",
+          ".github/workflows/travas.yml", "config/faixas.yaml", "clientes/empresa/PRODUCT.md", "docs/contratos/atender.md",
+          "docs/blocks/entrada.md", "tests/test_maquina.py")
+    r = arvore(projeto)
+    assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.parametrize("solto", ["rascunho.md", "app_old/maquina.py", "src/maquina.py", "supabase/migrations/1.sql",
+                                   "docs/anotacoes.md", "docs/backup/plano.md", ".env.producao"])
+def test_arvore_recusa_o_que_esta_fora(projeto, solto):
+    criar(projeto, solto)
+    r = arvore(projeto)
+    assert r.returncode == 1 and "fora da árvore" in r.stderr
+
+
+@pytest.mark.parametrize("falta", ["README.md", ".gitignore", "docs/plano-ativo.json", "db/migrations/0001_estado.sql",
+                                   "docs/auditorias/.gitkeep", "tests/casos/01_feliz.json", "app/maquina.py"])
+def test_arvore_recusa_o_que_falta(projeto, falta):
+    (projeto / falta).unlink()
+    r = arvore(projeto)
+    assert r.returncode == 1 and falta.rsplit("/", 1)[0] in r.stderr
+
+
+def test_arvore_aceita_o_que_o_plano_declara(projeto):
+    criar(projeto, "docs/tela/mockup.html")
+    assert arvore(projeto).returncode == 1
+    (projeto / "docs/plano-ativo.json").write_text(json.dumps({"arvore_do_projeto": ["docs/tela/"]}), encoding="utf-8")
+    assert arvore(projeto).returncode == 0
+
+
+def test_arvore_exige_venv_fora_do_git_e_uma_configuracao_so_do_pytest(projeto):
+    (projeto / ".gitignore").write_text("logs/\n", encoding="utf-8")
+    criar(projeto, "pytest.ini")
+    r = arvore(projeto)
+    assert r.returncode == 1 and ".venv" in r.stderr and "pytest.ini" in r.stderr

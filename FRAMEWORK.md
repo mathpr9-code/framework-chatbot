@@ -1242,7 +1242,7 @@ chatbot-service/   (repositório do serviço)
 │   ├── blocks/                   um README por bloco do fluxo
 │   ├── contratos/                campo de prompt, /atender
 │   ├── maquina.md                a máquina nó a nó
-│   └── plano.md
+│   └── plans/                    planos aprovados; a árvore inteira está na seção 15.8
 ├── clientes/<slug>/
 │   ├── PRODUCT.md                escolha Chatbot × IA, entendimento, tamanho, objetivo, o que responde
 │   ├── responsabilidades.md      chatbot × equipe, aprovado pelo cliente
@@ -1597,7 +1597,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (267 provas ao todo), `requirements.txt`, `pyproject.toml` (regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (285 provas ao todo), `scripts/conferir_arvore.py`, as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 
@@ -1629,7 +1629,7 @@ errado, a causa se acha **parando o código na linha e olhando o estado**, não 
   responsável. (Na primeira passada, o Bandit achou nas próprias travas a verificação rodando com `shell=True`; ela
   passou a rodar sem shell.)
 
-### 15.8 Stack e estrutura padrão do repositório (decisão de 04/12/2026)
+### 15.8 Stack e estrutura padrão do repositório (decisão de 04/12/2026; árvore de 30/12/2026)
 
 Todo projeto feito com este framework tem a mesma base, para que qualquer pessoa (ou agente) abra qualquer repositório e
 saiba onde está cada coisa.
@@ -1650,7 +1650,39 @@ saiba onde está cada coisa.
 | **`.vscode/`** | `pytest` no painel Testes, extensões recomendadas (Python, Python Debugger e Bandit) e configurações de depuração (15.7) |
 | **`.gitattributes`** | Fim de linha LF nos `.githooks/`: no Windows o Git trocaria para CRLF, e o shell não rodaria a trava do commit |
 | **`.gitignore`** | `.env*` fora (menos o `.env.example`), `.claude/settings.local.json`, `.venv/`, caches e `logs/` |
-| **`tests/`** | `test_travas.py`, `test_arquitetura.py` e a suíte do projeto (`tests/casos/`) |
+| **`tests/`** | `test_travas.py`, `test_comandos.py`, `test_arquitetura.py` e a suíte do projeto (`tests/casos/`) |
+| **`pyproject.toml`** | Configuração única do `pytest` e as regras do `ruff`. `pytest.ini` ao lado dele é recusado: ele vence, mesmo vazio, e a configuração do `pyproject.toml` deixa de valer, com um aviso só no cabeçalho, que o `-q` esconde ([pytest, Configuration](https://docs.pytest.org/en/stable/reference/customize.html)) |
 
 O `tests/test_arquitetura.py` confere a estrutura, as versões fixas do `requirements.txt` e o `.gitignore`; faltou uma
 peça, o teste falha no notebook e no CI.
+
+**A árvore do projeto (decisão de 30/12/2026).** Cada coisa tem um lugar, e nada fica fora dele: pasta de rascunho, cópia
+de segurança e arquivo solto são onde o remendo se esconde. É a árvore do framework de IA, com as pastas do porte P:
+
+```txt
+<projeto>/
+├── AGENTS.md, CLAUDE.md, README.md     instruções e apresentação
+├── requirements.txt, pyproject.toml    versões fixas; pytest e ruff
+├── .gitignore, .gitattributes, .env.example
+├── .claude/, .githooks/, .github/, .vscode/   travas, CI e editor
+├── app/                                a máquina (src/ no framework de IA)
+├── clientes/<slug>/                    Etapa 0 de cada cliente (seção 12.2)
+├── config/faixas.yaml                  limiares das três faixas
+├── db/migrations/                      SQL numerado; migração aplicada não é editada
+├── deploy/, Dockerfile, docker-compose*.yml, .dockerignore
+├── docs/
+│   ├── plano-ativo.json, historico.md, pendencias.md
+│   ├── plans/, decisoes/, architecture/, blocks/, contratos/, agents/
+│   ├── data/                           modelo de dados
+│   ├── evals/rodadas/                  registro de cada rodada de medição do serviço
+│   ├── auditorias/                     registro da auditoria antes do deploy
+│   └── framework/                      o framework, para consulta
+├── scripts/
+└── tests/casos/                        a suíte de erros (tests/error_suite/cases/ no framework de IA)
+```
+
+- `python scripts/conferir_arvore.py` recusa: arquivo ou pasta fora da árvore, em `docs/` também; pasta obrigatória sem
+  arquivo versionado (o Git não leva pasta vazia, então ela leva um `.gitkeep`); `.gitignore` sem `.venv`; e `pytest.ini`
+  ao lado do `pyproject.toml`. Olha só o que o Git versiona. Roda dentro do `pytest`, no commit e no CI.
+- O que é só de um projeto entra em `arvore_do_projeto`, no `docs/plano-ativo.json`, que só o responsável muda.
+- **Projeto aberto:** a árvore vem antes de qualquer melhoria, num passo próprio, com a suíte igual antes e depois.

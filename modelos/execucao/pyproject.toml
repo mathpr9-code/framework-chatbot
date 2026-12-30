@@ -1,5 +1,10 @@
 # Configuração do ruff (regra 16: código limpo). Regras explícitas para o resultado não depender da máquina de quem
 # roda; as mesmas da referência do framework de IA.
+# Configuração única do pytest: não crie um pytest.ini, que venceria esta (framework, seção 15.8).
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
 [tool.ruff]
 line-length = 160
 target-version = "py310"

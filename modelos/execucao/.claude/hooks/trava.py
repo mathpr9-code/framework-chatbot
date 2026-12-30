@@ -43,7 +43,7 @@ PLANO = "docs/plano-ativo.json"
 # o que só o humano muda: o plano, as travas e as regras do agente
 LIVRES = ["docs/plans/handoff.md"]  # dentro de docs/plans/, mas é o agente quem atualiza ao fim da sessão
 PROTEGIDOS = [PLANO, "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md", "*/AGENTS.md", ".env.keys", "*/.env.keys", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
-              ".github/workflows/*", ".github/workflows/**", ".git/*", ".git/**"]
+              ".github/workflows/*", ".github/workflows/**", "scripts/conferir_arvore.py", ".git/*", ".git/**"]
 ESTADOS = ["planejado", "implementado", "validado", "autorizado"]  # os mesmos do framework de IA
 LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
 

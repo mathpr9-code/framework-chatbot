@@ -18,10 +18,12 @@
   },
   "campos_do_plano": {
     "comandos_proibidos": "opcional: textos que nenhum comando pode citar (ex.: um script antigo de autorização)",
-    "protegidos_do_projeto": "opcional: arquivos que só o responsável muda, além dos protegidos da T2"
+    "protegidos_do_projeto": "opcional: arquivos que só o responsável muda, além dos protegidos da T2",
+    "arvore_do_projeto": "opcional: arquivos e pastas que só este projeto tem, fora da árvore do framework (seção 15.8)"
   },
   "comandos_proibidos": [],
   "protegidos_do_projeto": [],
+  "arvore_do_projeto": [],
   "passo_ativo": "1",
   "passos": [
     {

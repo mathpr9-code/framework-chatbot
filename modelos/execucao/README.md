@@ -20,8 +20,10 @@ e as travas bloqueiam o que foge dele.
 | `tests/test_travas.py` | T4 | Prova que cada trava bloqueia de verdade |
 | `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
 | `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
+| `scripts/conferir_arvore.py` | T4 | Recusa arquivo ou pasta fora da árvore, pasta obrigatória vazia, `.gitignore` sem `.venv` e `pytest.ini` ao lado do `pyproject.toml`. O que é só do projeto entra em `arvore_do_projeto`, no plano ativo |
+| `app/`, `db/migrations/`, `docs/data/`, `docs/evals/rodadas/`, `docs/auditorias/`, `tests/casos/` | — | Pastas que todo projeto tem, com um `.gitkeep` até receberem conteúdo |
 | `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit` e `ruff` sempre |
-| `pyproject.toml` | T3 | Regras do `ruff`, as mesmas da referência do framework de IA |
+| `pyproject.toml` | T3 | Configuração do `pytest` e regras do `ruff`, as mesmas da referência do framework de IA |
 | `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
 | `.gitattributes` | T3 | Mantém o fim de linha dos hooks do commit no Windows; sem ele, o shell não os roda |
 | `.vscode/` | — | `pytest` no painel Testes, extensões recomendadas (Python, Python Debugger e Bandit) e configurações de depuração |

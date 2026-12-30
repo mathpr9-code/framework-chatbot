@@ -55,6 +55,7 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
     verdes; publicação só no estado `autorizado` (seção 15).
 14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, `ruff`, depuração no VS Code (seções 15.7 e 15.8).
+    Arquivo e pasta só onde a árvore prevê; o que é só do projeto, o responsável declara em `arvore_do_projeto`.
 15. Instruções em três camadas, até 200 linhas no que carrega sempre (seção 15.1).
 16. Perguntar com contexto, corrigir na causa, sem remendo: nada fora do passo ativo sem proposta (o quê, por quê,
     verificado, testado, impacto) e sem o `autorizo` no passo; toda correção segue o rastro do turno (registro e trace no Langfuse)
@@ -79,6 +80,7 @@ python -m ruff check .                             # código limpo (regra 16)
 python -m pytest -q                                # verificação (precisa estar verde)
 python .claude/hooks/trava.py conferir-passo .     # proposta, causa e remendo (regra 16)
 python .claude/hooks/trava.py conferir .           # plano, instruções e referências
+python scripts/conferir_arvore.py                  # cada coisa no seu lugar (seção 15.8)
 git config core.hooksPath .githooks                # uma vez por clone: liga a trava do Git
 ```
 
@@ -107,6 +109,8 @@ git config core.hooksPath .githooks                # uma vez por clone: liga a t
 | Passos concluídos, com data e prova (commit, teste) | `docs/historico.md` |
 | O que está em aberto, com responsável | `docs/pendencias.md` |
 | ADR: escolha de peça com medição | `docs/architecture/decisions/` |
+| Banco: migrações numeradas; modelo de dados | `db/migrations/`, `docs/data/` |
+| Rodadas de medição; registros da auditoria | `docs/evals/rodadas/`, `docs/auditorias/` |
 | Limiares das três faixas por campo | `config/faixas.yaml` |
 | Material dos modelos (Haiku 5.5, Gemini 3.5 Flash-Lite) | página de Skills: https://app.notion.com/p/3ec175aaff5280bcb3bcfe6a1bc2a82a |
 | Piso de hospitalidade: como toda fala ouve, responde, lê o momento e fecha | `.claude/skills/hospitalidade-conversacional/` |

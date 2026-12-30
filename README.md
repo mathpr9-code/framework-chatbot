@@ -215,7 +215,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (267 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (285 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 
@@ -230,7 +230,7 @@ diagramas/
   *.png                            prévias para leitura no GitHub
 blocos/                   um README por bloco do fluxo: papel, entra, sai, nós, regras, erros, testes, obrigatórios
 modelos/cliente/          arquivos que cada cliente preenche na Etapa 0
-modelos/execucao/         AGENTS.md, CLAUDE.md curto, regras por caminho, planos, decisões, plano ativo e as travas T1 a T5, com os testes que as provam
+modelos/execucao/         AGENTS.md, CLAUDE.md curto, a árvore do projeto, regras por caminho, planos, decisões, plano ativo e as travas T1 a T5, com os testes que as provam
 ```
 
 ## 9. Família MP AI Platform

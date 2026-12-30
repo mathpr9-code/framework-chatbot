@@ -1,0 +1,19 @@
+# Estrutura do MP-AI de 30/12 no Framework Chatbot (D1 a D12)
+
+Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`. Ponto de partida: `9434924`. Origem: MP-AI
+`95750a2`. Um passo por vez, na ordem; cada passo começa com o `autorizo` do Matheus e para no fim, para conferência.
+
+| Passo | O que entra | Prova | Estado |
+|---|---|---|---|
+| D1 Árvore | Pastas que faltam no modelo, `scripts/conferir_arvore.py` com a árvore do porte P, pytest no `pyproject.toml`; seção 15.8 | Conferência sem problema; provas novas vermelhas antes | Feito em 30/12/2026 |
+| D2 Plano que muda | Plano substituído em arquivo novo, nunca editado; marcas "Substitui" e "Substituído por"; a sessão diz qual vale | Plano substituído citado no plano ativo é recusado | Aguarda `autorizo` |
+| D3 Framework no projeto | Texto-fonte passa a morar aqui, dividido em partes; script que o leva ao projeto, com `VERSAO` | `docs/framework/VERSAO` com o commit | Aguarda `autorizo` |
+| D4 Modelo de dados | Cada resposta do SOBRE com dono, responsável, data e validade; os campos personalizados no mesmo modelo; leitura única; teste de alcance | Testes de alcance e de restrições verdes | Aguarda `autorizo` |
+| D5 Responder com o que tem | Resposta parcial dentro da mesma pergunta; opção só quando o contexto ou o dono muda a resposta; repetida é explicada de outro jeito e, na terceira, transfere. **Substitui** "não repete" (8.4) e "mesma entrada: transfere" (10) | Um caso por situação, escrito antes | Aguarda `autorizo` |
+| D6 Conversas reais | Replay em lote com registro da rodada; turno pulado reprova | Registro em `docs/evals/rodadas/` | Aguarda `autorizo` e as conversas anonimizadas |
+| D7 Auditoria | `scripts/auditar.py` e `docs/auditorias/CRITERIOS.md`; go-live exige o registro | Auditoria aprovada no commit | Aguarda `autorizo` |
+| D8 Stack e ambiente | Conferir no PyPI se a versão é a mais recente, `pip-audit`, Linux e WSL | Bibliotecas iguais ao `requirements.txt` | Aguarda `autorizo` |
+| D9 Cache de resposta | A fala aprovada do narrador reaproveitada; chave feita das entradas da base com a data. No porte P toda resposta de FAQ passa pelo narrador, então o cache vale para ela | Caso na suíte; taxa de acerto e custo por turno | Aguarda `autorizo`, depois do D5 |
+| D10 Texto e regras | Cada passo leva o seu texto; no fim, a regra 17 (comandos do Matheus) e a releitura inteira | Releitura linha a linha | Aguarda `autorizo` |
+| D11 Verificações | Geradores dos quadros, imagem inteira conferida; Git; Notion comparado trecho a trecho | As quatro saídas | Aguarda `autorizo` |
+| D12 Prompt do serviço | Tudo de D1 a D11 no prompt de reorganizar | Diff mostrado antes de valer | Aguarda `autorizo` |
