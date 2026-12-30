@@ -1,0 +1,22 @@
+{
+ "id": "CB-027",
+ "titulo": "Uma pergunta só, sem nada na base: avisa e transfere no mesmo turno",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "vocês alugam?",
+     "ja_disse": [],
+     "busca": {
+      "garantia": 0.2
+     },
+     "esperado": {
+      "desfecho": "sem_resposta",
+      "respostas": []
+     }
+    }
+   ],
+   "passo": "transferir"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "CB-017",
+ "titulo": "Falta parte da resposta: diz o que tem, diz o que falta e pede para transferir",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "qual o preço e o prazo de entrega da trena?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.93,
+      "produtos_nivel": 0.82
+     },
+     "esperado": {
+      "desfecho": "parcial",
+      "respostas": [
+       "produtos_trena"
+      ],
+      "falta": [
+       "prazo"
+      ]
+     }
+    }
+   ],
+   "passo": "pedir_confirmacao_transferencia"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "id": "CB-028",
+ "titulo": "Uma pergunta por vez: com opção a escolher, a transferência do que falta espera",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "qual o horário?",
+     "ja_disse": [],
+     "busca": {
+      "horario_centro": 0.92
+     },
+     "esperado": {
+      "desfecho": "a_esclarecer",
+      "respostas": [],
+      "opcoes": [
+       "Centro",
+       "Shopping"
+      ]
+     }
+    },
+    {
+     "cliente": "vocês alugam?",
+     "ja_disse": [],
+     "busca": {},
+     "esperado": {
+      "desfecho": "sem_resposta",
+      "respostas": []
+     }
+    }
+   ],
+   "passo": "escolher_opcao"
+  }
+ ]
+}

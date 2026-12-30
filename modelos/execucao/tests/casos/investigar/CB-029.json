@@ -1,0 +1,69 @@
+{
+ "id": "CB-029",
+ "titulo": "A resposta muda por dois motivos: pergunta um de cada vez, na ordem em que a base escreve",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "quanto é a instalação?",
+     "ja_disse": [],
+     "busca": {
+      "instalacao_centro_residencial": 0.9
+     },
+     "esperado": {
+      "desfecho": "a_esclarecer",
+      "respostas": [],
+      "opcoes": [
+       "Centro",
+       "Shopping"
+      ]
+     }
+    }
+   ],
+   "passo": "escolher_opcao"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "quanto é a instalação?",
+     "ja_disse": [
+      "Centro"
+     ],
+     "busca": {
+      "instalacao_centro_residencial": 0.9
+     },
+     "esperado": {
+      "desfecho": "a_esclarecer",
+      "respostas": [],
+      "opcoes": [
+       "residencial",
+       "comercial"
+      ]
+     }
+    }
+   ],
+   "passo": "escolher_opcao"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "quanto é a instalação?",
+     "ja_disse": [
+      "Centro",
+      "comercial"
+     ],
+     "busca": {
+      "instalacao_centro_residencial": 0.9
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "instalacao_centro_comercial"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

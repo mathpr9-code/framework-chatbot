@@ -46,3 +46,8 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Decisão: `docs/decisoes/2026-12-30-modelo-de-dados.md`; texto: seção 10.2.
   - O teste de alcance achou defeito no nosso modelo de cliente: uma pergunta-ouro apontava uma resposta que não existia, e nenhum bloco tinha dono. Corrigido em `modelos/cliente/`.
   - Prova: 332 provas verdes (antes, 306). A migração, a leitura e a troca da base rodaram também num Postgres 16. Nas 9 configurações de teste do serviço, as respostas geradas são iguais às que ele lê hoje.
+- **30/12/2026, D5: responder com o que tem.**
+  - Decisão: `docs/decisoes/2026-12-30-responder-com-o-que-tem.md`; texto: seções 3.3, 5, 5.1, 7.1, 8 a 8.6, 9 e 10.
+  - Casos CB-017 a CB-031, escritos antes do código (`modelos/execucao/tests/casos/investigar/`).
+  - Prova: 350 provas verdes (antes, 332).
+  - Contraprova com 834 perguntas-ouro das três empresas fictícias do serviço, com a resposta certa em primeiro na busca e três vizinhas de nota alta: a primeira versão deixava a certa de fora em 82; virou o caso CB-031 e, corrigida na causa, deixa em 1 (código de produto numa pergunta sobre a ficha dele). Nenhuma "falta" inventada.

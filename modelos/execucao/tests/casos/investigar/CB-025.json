@@ -1,0 +1,25 @@
+{
+ "id": "CB-025",
+ "titulo": "O que falta num bloco está em outro da base: junta os dois e nada falta",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "qual o preço e a garantia da trena?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.93
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena",
+       "garantia"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

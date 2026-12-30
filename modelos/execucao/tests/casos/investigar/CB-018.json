@@ -1,0 +1,28 @@
+{
+ "id": "CB-018",
+ "titulo": "O que foi pedido não está na base: diz o que há do assunto e nomeia o que falta; o preço de outro produto não entra",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "qual o preço da escada?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_escada": 0.91,
+      "produtos_nivel": 0.85
+     },
+     "esperado": {
+      "desfecho": "parcial",
+      "respostas": [
+       "produtos_escada"
+      ],
+      "falta": [
+       "preço"
+      ]
+     }
+    }
+   ],
+   "passo": "pedir_confirmacao_transferencia"
+  }
+ ]
+}

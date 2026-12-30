@@ -2,6 +2,7 @@
 paths:
   - "app/maquina.py"
   - "app/base.py"
+  - "app/investigar.py"
   - "db/**"
   - "app/transicoes.py"
   - "app/verificadores/**"
@@ -15,8 +16,8 @@ paths:
   evento aceito na tabela de transições. Nenhum modelo escreve estado, resposta, setor ou transferência.
 - Ligar (A1 a A5) roda em código antes do apontador; o apontamento fora da lista fechada vira nenhum (F4b). Marca não
   conferida nunca satisfaz fechar (T3), coletar (T4) nem transferir (T6).
-- O Investigar escolhe a entrada da busca pela nota, pelo código exato e pelo atributo pedido; sem entrada clara,
-  `a_esclarecer` ou lacuna de cobertura. Pergunta só do catálogo, gravada como expectativa antes do envio.
+- O Investigar (`app/investigar.py`) escolhe pela nota, pelo código exato e pelo atributo pedido. A primeira da busca não
+  sai. Opção vem da base em dia, nunca do que a busca trouxe. Sem entrada clara, lacuna de cobertura. Pergunta só do catálogo, gravada como expectativa antes do envio.
 - Resposta e coleta só por `respostas_em_dia` e `campos_do_assunto` (`app/base.py`); nenhuma consulta direta às tabelas,
   nenhuma informação do negócio escrita no código ou no prompt. Estrutura do banco só por migração nova.
 - Registro do turno só de acréscimo, com tradução, ligações, árvore, guarda e agenda antes e depois; versão do estado

@@ -89,7 +89,7 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 | 1 Entrada | n8n | Mídia vira texto, buffer junta mensagens em sequência, trava por conversa |
 | 2 Interpretar | LLM (extrator, modelo escolhido por cliente) | Traduz a mensagem atual (com a última fala da IA e a pergunta aberta, sem o histórico) em atos do catálogo, cada um com o trecho literal; JSON estrito no schema da posição. Não julga nem decide |
 | Verificar | código | O trecho está na mensagem? O dado passa no catálogo (dígito verificador, opção da lista)? A resposta está entre os candidatos? A transição é permitida? Não passou → descartado |
-| 3 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o extrator escolhe entre os 8 candidatos ou diz "nenhuma" |
+| 3 Investigar | código + busca | Setor do assunto, dados que faltam, horário e retomada; para dúvidas, **busca híbrida** (palavra, significado e número) nas informações do negócio, com reranker, e o código escolhe entre os 8 candidatos: responde com o que tem, diz o que falta e só pergunta a opção que muda a resposta |
 | 4 Resolver | código | Máquina de estados com regras em ordem fixa: `welcome`, `answer`, `ask`, `clarify`, `transfer`, `close` |
 | 5 Esclarecer | LLM (narrador, modelo escolhido por cliente) | Recebe da máquina uma **orientação** (passos, dado e motivo, opções, resposta da base como conteúdo) e compõe a fala na voz do cliente; nunca recebe frase pronta. A fala passa por um verificador (bastidor, variável, fato ou número fora da orientação); se falhar, a máquina monta a resposta |
 | 6 Transferir e fechar | n8n | Envia, grava campos, escreve a nota, transfere. Nunca finaliza o ticket |
@@ -215,7 +215,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (332 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (350 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 

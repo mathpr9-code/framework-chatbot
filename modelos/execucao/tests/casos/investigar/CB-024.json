@@ -1,0 +1,29 @@
+{
+ "id": "CB-024",
+ "titulo": "Pedido amplo é respondido com o que a base tem, sem devolver lista de opções",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "que produtos vocês têm?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.9,
+      "produtos_nivel": 0.88,
+      "produtos_escada": 0.86,
+      "garantia": 0.4
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena",
+       "produtos_nivel",
+       "produtos_escada"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

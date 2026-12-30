@@ -43,6 +43,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
 5. Escopo, termos, dados e respostas vêm do pacote do cliente; o Investigar escolhe a entrada da busca em código; sem
    assunto ou sem dado, lacuna de cobertura: alerta, aviso honesto e equipe (seções 4.1.1, 8.4, 10, 10.1). Cada fato em
    um lugar, com dono, responsável, data e validade; a máquina só lê por `app/base.py`; vencido não é dito (seção 10.2).
+   Responde com o que tem e diz o que falta; só pergunta a opção que muda a resposta, com o que a base tem; pergunta
+   repetida é explicada de outro jeito e, na terceira vez, transfere (seção 8.4).
 6. Decisão por sinais em três faixas, limiares em `config/faixas.yaml`; a confiança do modelo nunca decide (3.3).
 7. O narrador recebe orientação, nunca frase; variáveis chegam resolvidas; verificador antes de enviar (seção 7.1).
 8. Modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um reserva testada do outro; esforço fixo por

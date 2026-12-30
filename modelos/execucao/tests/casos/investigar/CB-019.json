@@ -1,0 +1,46 @@
+{
+ "id": "CB-019",
+ "titulo": "A resposta muda com a unidade e o cliente não disse qual: pergunta, com as unidades da base, mesmo que a busca só traga uma; a escolha filtra",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "qual o horário?",
+     "ja_disse": [],
+     "busca": {
+      "horario_centro": 0.92
+     },
+     "esperado": {
+      "desfecho": "a_esclarecer",
+      "respostas": [],
+      "opcoes": [
+       "Centro",
+       "Shopping"
+      ]
+     }
+    }
+   ],
+   "passo": "escolher_opcao"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "qual o horário?",
+     "ja_disse": [
+      "Shopping"
+     ],
+     "busca": {
+      "horario_centro": 0.92
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "horario_shopping"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

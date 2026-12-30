@@ -267,7 +267,7 @@ Valores iniciais (limites e prazos) são propostos no plano e aprovados pelo res
 
 | Campo | Sinal independente | Na faixa ambígua |
 |---|---|---|
-| Resposta da base | Escolhida pelo Investigar: nota do reranker, códigos exatos e o atributo pedido no trecho (seção 8.4) | Ponta `a_esclarecer` (pergunta qual das opções da base) ou lacuna de cobertura: "não tenho essa informação" e o assunto vai para a equipe |
+| Resposta da base | Escolhida pelo Investigar: nota do reranker, códigos exatos e o atributo pedido no trecho (seção 8.4) | Lacuna de cobertura: "não tenho essa informação" e o assunto vai para a equipe |
 | Assunto | Âncora: termo do assunto (`termos:` em `### ASSUNTOS`) escrito no trecho (A1) | Marca não conferida (o apontador escolheu na lista fechada): a IA diz o que entendeu ou pergunta ("é sobre a segunda via do boleto?"); não transfere nem coleta até o cliente confirmar |
 | Fora do negócio | Notas contra a base e contra os assuntos | Trata como pergunta sem resposta |
 | Separação de pedidos | Código, pelos conectores da frase | Considera um pedido só |
@@ -513,7 +513,7 @@ Antes de toda rodada paga, o custo estimado é dito ao responsável; acima do li
 |---|---|---|
 | **1 Entrada** | n8n | webhook → mensagem de erro? → token do cliente (banco do helpdesk) → header Authorization → mídia (converte sozinho, com fallback) → buffer |
 | **2 Interpretar** | serviço | Dois passos (seção 8.3). **Traduzir:** regras sem LLM primeiro (seção 8.2: resposta curta pela forma conferida da expectativa, opção, dado do catálogo); se não resolveram, o **extrator** (LLM, JSON estrito no schema único) lê só a mensagem atual e a última fala da IA, sem o estado, e devolve trechos literais com ato e menções; o verificador confere (F4). **Ligar:** o código liga cada trecho à expectativa aberta, a um assunto aberto ou a um assunto do pacote, pelas regras A1 a A5 (termo, opção, forma conferida, pedido de pessoa, "segue" o anterior); o que sobrou o **apontador** aponta na lista fechada do turno (terceira chamada, só quando sobra), e vira marca não conferida (F4b) |
-| **3 Investigar** | serviço | **Árvore por assunto** (seção 8.4), em código: é do escopo? tenho o que fazer? que informação tenho? qual responde ao que foi perguntado (a **busca**, seção 10.1, traz os candidatos e o Investigar escolhe a entrada pela nota, pelo código exato e pelo atributo pedido)? já respondi? o que falta? Qual setor atende, se está no horário e quando volta. Sem tipo ou sem dado: lacuna de cobertura. Sem LLM |
+| **3 Investigar** | serviço | **Árvore por assunto** (seção 8.4), em código: é do escopo? tenho o que fazer? que informação tenho? qual responde ao que foi perguntado (a **busca**, seção 10.1, traz os candidatos e o Investigar escolhe a entrada pela nota, pelo código exato e pelo atributo pedido)? falta parte? muda com algo que o cliente não disse? já respondi? Qual setor atende, se está no horário e quando volta. Sem tipo ou sem dado: lacuna de cobertura. Sem LLM |
 | **4 Resolver** | serviço | **Decisão com guarda** (seção 8.6): aplica o efeito da expectativa com ligação conferida, um assunto ativo por vez, guardas T0 a T8; a posição do assunto ativo segue a tabela de transições (8.1); a ordem fixa da seção 9 escolhe o movimento; monta a orientação; toda pergunta sai do catálogo (8.5) e é gravada como expectativa antes do envio; tudo fica no estado e no registro do turno |
 | **5 Esclarecer** | serviço | **Narrador** (LLM) redige a mensagem a partir de movimento + payload (com só as entradas escolhidas, uma por solicitação respondida) + nome da IA + prompt do cliente; a fala passa pelo verificador de saída antes de sair (seção 3.2) |
 | **6 Transferir e fechar** | n8n | Guarda de envio (mensagem nova ou humano assumiu → não envia); envia a resposta, transfere para o setor (ID), grava a nota interna e os campos personalizados (por ID de campo e de opção), nessa ordem (a mensagem sai antes da transferência), e libera o lock. Nunca finaliza o ticket |
@@ -530,7 +530,7 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | 2 Caminho por regra | código, sem LLM | "sim", "não", "ok" contra pergunta sim/não aberta; "2", "a segunda" contra opções numeradas; CPF, CNPJ, telefone, e-mail, CEP e data pelo parser do catálogo de dados. **Resolveu → o extrator não roda** |
 | 3 Extrator (traduzir) | LLM, só traduz | Roda só quando a regra não resolveu. Recebe a mensagem atual e a última fala, **sem o estado**; devolve **trechos literais** com ato e menções (seção 8.3). Não tem campo de assunto, de resposta, de próximo passo, de setor, de transferência nem de julgamento |
 | 4 Verificador do extrator e ligação | código (+ apontador, só quando sobra) | O verificador lê a **mensagem inteira** por conta própria (normalização, catálogo de atos com negação e embedding) e confere os trechos (F4): literal, sem sobreposição, cobrindo a mensagem; ato que o catálogo vê e o extrator esqueceu é acrescentado. Depois, **ligar** (seção 8.3): A1 termo do assunto, A2 opção ou valor do parser contra a expectativa, A3 forma conferida para o tipo de pergunta, A4 pedido de pessoa com termo, A5 segue o trecho anterior; sobrou → o apontador escolhe na lista fechada (A6), e a ligação é **marca não conferida** (F4b). Cada ligação fica no registro do turno, com a âncora ou a marca |
-| 4b Busca e árvore | código + embedding + reranker | Para cada trecho de pergunta ou pedido ligado a um assunto que responde pela base, a **busca** (seção 10.1) traz as 8 entradas mais próximas, e o **Investigar escolhe** a que responde, pela nota do reranker, pelo código exato e pelo atributo pedido no trecho (seção 8.4). Sem candidato claro: ponta `a_esclarecer` (pergunta qual das opções) ou lacuna de cobertura |
+| 4b Busca e árvore | código + embedding + reranker | Para cada trecho de pergunta ou pedido ligado a um assunto que responde pela base, a **busca** (seção 10.1) traz as 8 entradas mais próximas, e o **Investigar escolhe** a que responde, pela nota do reranker, pelo código exato e pelo atributo pedido no trecho (seção 8.4). Tem parte: responde a parte e diz o que falta. A resposta muda com algo que o cliente não disse: ponta `a_esclarecer`. Sem candidato claro: lacuna de cobertura |
 | 5 Decisão | código | A máquina recebe só a leitura verificada e as ligações, e confere de novo as próprias pré-condições. Aplica primeiro o efeito da expectativa, **só com ligação conferida**; depois as **guardas T0 a T8** (seção 8.6), com um assunto ativo por vez. A posição do assunto ativo vem da **tabela de transições**, nunca do texto do modelo. **Por assunto:** tem entrada → responde com ela; não tem → lacuna de cobertura e "não tenho essa informação". Anuncia a equipe só quando nenhum assunto da IA está aberto e transfere só com o aceite conferido ou o pedido explícito de pessoa (seção 9, regra 3). Cada desfecho fica no estado e no registro do turno (O3) |
 | 6 Saída | código | A máquina monta a **orientação** do narrador (seção 7.1): passos e campos, nunca frase pronta. O narrador recebe **só as entradas escolhidas** (uma por solicitação respondida), o desfecho de cada solicitação e o movimento; nunca a base inteira. A fala passa pelo verificador de saída do narrador (seção 3.2): bastidor, variável sem resolver, mais de uma pergunta, número, valor ou prazo que não está na orientação → nova tentativa e, depois, a resposta montada pela máquina. **Antes de enviar**, o fluxo confere se chegou mensagem nova do cliente durante o turno ou se um humano assumiu o ticket: se sim, não envia, e a mensagem nova entra no turno seguinte |
 
@@ -568,6 +568,14 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | CB-014 | Assunto ligado só pelo apontador (sem termo na mensagem) | Marca não conferida: a IA diz o que entendeu ou pergunta; nada é coletado, fechado nem transferido até o cliente confirmar |
 | CB-015 | Assunto do negócio que não está no pacote | Lacuna de cobertura: alerta, aviso honesto ao cliente e assunto para a equipe |
 | CB-016 | Configuração com o mesmo termo em dois assuntos | Recusada no parser (422), dizendo o termo e os assuntos |
+| CB-017, CB-018 | A base tem só parte do que foi pedido (tem o preço, não tem o prazo) | Diz o que tem, nomeia o que falta e pergunta "posso transferir você?"; o preço de outro produto não entra |
+| CB-019, CB-020, CB-021 | A resposta muda com a unidade | Não disse qual → pergunta, com as unidades da base; já disse → responde direto; as duas têm a mesma resposta → responde sem perguntar |
+| CB-022, CB-023, CB-030 | O cliente repete a pergunta | Segunda vez → explica de outro jeito; terceira → transfere. Outra pergunta que cai na mesma resposta não é repetição; "não entendi" é |
+| CB-024 | Pedido amplo ("que produtos vocês têm?") | Responde com o que a base tem, até três itens; não devolve lista de opções |
+| CB-031 | A melhor resposta da busca não é a que o cliente citou pelo nome ("se quebrar o nível vocês trocam?") | A primeira da busca entra sempre; a citada vem junto |
+| CB-025 | O que falta num bloco está em outro da base | Junta os dois; nada falta |
+| CB-026, CB-027 | Pergunta sem nada na base, com ou sem outra respondida | Com outra → responde, avisa e pergunta se pode transferir; sozinha → avisa e transfere no turno |
+| CB-028, CB-029 | Mais de uma coisa a perguntar | Uma pergunta por vez; a de escolha vem antes da transferência |
 
 Somam-se a eles: ato que o verificador não confirma na mensagem (descartado), mensagem que é só dado lida como irritação (caso real de 02/12/2026: descartado), escolha fora da lista (conta como tentativa), dado pelo parser sem extrator e resposta curta contra cada tipo de pergunta aberta. Mudança neste controle é medida com `rodar_casos.py` antes e depois.
 
@@ -607,7 +615,7 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 | Movimento | Quando | O que a IA recebe no payload |
 |---|---|---|
 | `welcome` | Primeiro turno | O conteúdo mínimo das boas-vindas (nome da assistente, "assistente virtual", empresa); se o cliente já chegou pedindo algo, o passo de entrar no assunto (seção 7.1) |
-| `answer` | O cliente fez uma ou mais perguntas, e ao menos uma tem entrada na tabela de respostas (seção 10) | As solicitações, cada uma com o desfecho e, se respondida, **só a entrada escolhida**; se havia um dado a pedir, o campo também (responde e segue na mesma mensagem); se alguma ficou sem resposta e havia mais de uma, o passo de pedir confirmação da transferência |
+| `answer` | O cliente fez uma ou mais perguntas, e ao menos uma tem entrada na tabela de respostas (seção 10) | As solicitações, cada uma com o desfecho e, se respondida, **só a entrada escolhida**; se havia um dado a pedir, o campo também (responde e segue na mesma mensagem); se faltou uma parte, ou alguma ficou sem resposta e havia mais de uma, o passo de pedir confirmação da transferência |
 | `ask` | Falta um dado do assunto (ou um campo, sem assuntos) | Nome do dado, tipo e, se for opção, a lista de opções permitidas (nomes) |
 | `clarify` | O dado veio inválido, ou o extrator falhou duas vezes | O campo pendente e o motivo (ex.: "a opção não está na lista") |
 | `transfer` | Regra de transferência bateu | Nome do setor (e da pessoa, se pedida); as solicitações sem resposta; o conteúdo mínimo da transferência; fora do horário, a retomada já calculada (seção 7.1) |
@@ -622,13 +630,15 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 
 | Campo da orientação | O que carrega | O que o narrador faz com ele |
 |---|---|---|
-| `passos` | O que a mensagem precisa fazer, na ordem: `boas_vindas`, `responder_duvida`, `fora_do_negocio`, `pedir_dado`, `pedir_de_novo`, `perguntar_assunto`, `acolher_pedido_de_atendente`, `sem_informacao`, `pedir_confirmacao_transferencia`, `transferir`, `oferecer_ajuda`, `encerrar` | Um trecho por passo, na ordem; a pergunta, quando houver, no fim |
+| `passos` | O que a mensagem precisa fazer, na ordem: `boas_vindas`, `responder_duvida`, `explicar_de_novo`, `escolher_opcao`, `fora_do_negocio`, `pedir_dado`, `pedir_de_novo`, `perguntar_assunto`, `acolher_pedido_de_atendente`, `sem_informacao`, `pedir_confirmacao_transferencia`, `transferir`, `oferecer_ajuda`, `encerrar` | Um trecho por passo, na ordem; a pergunta, quando houver, no fim |
 | `o_que_aconteceu` | O fato do turno: o cliente informou X, pediu uma pessoa, o dado veio inválido, a dúvida não tem resposta | Reconhece o que o cliente fez antes de pedir o próximo passo |
 | `dado` + `motivo` | O dado que falta e por que o chatbot precisa dele (ligado ao assunto) | Pede o dado **dizendo o porquê**, com "por favor"; nunca pede sem motivo |
 | `motivo` (em `pedir_de_novo`) | Por que o dado anterior não serviu ("faltou um dígito", "a opção não está na lista") | Explica sem culpar e pede de novo |
 | `opcoes` | Lista numerada com os nomes exatos | Apresenta as opções com os nomes exatos, numeradas, como pergunta única |
 | `resposta_da_base` | A entrada escolhida da tabela de respostas (seção 10) | **É conteúdo, não frase a copiar:** o narrador responde só com os fatos dela, no tom da persona, sem acrescentar fato nenhum |
-| `solicitacoes` | Cada pergunta ou pedido da mensagem, com o desfecho (respondida, com a sua `resposta_da_base`; sem resposta; fora do negócio) | Responde as respondidas na ordem do cliente, recusa com cordialidade as fora do negócio e avisa as sem resposta ("sobre X, não tenho essa informação aqui"), tudo em até 2 bolhas; com `pedir_confirmacao_transferencia`, a única pergunta da fala é "posso transferir você?" |
+| `falta` | O que o cliente pediu e a base não tem, pelo nome ("prazo", "garantia") | Diz primeiro o que tem; depois, que aquela parte não tem aqui e a equipe pode responder. Nunca estima nem aproxima |
+| `repetida` (com `explicar_de_novo`) | O cliente repetiu a pergunta; a `resposta_da_base` é a mesma | Explica **de outro jeito** (outra ordem, um exemplo com os mesmos fatos, frases mais curtas), sem dizer que já respondeu, e pergunta com cordialidade se ficou alguma dúvida |
+| `solicitacoes` | Cada pergunta ou pedido da mensagem, com o desfecho (respondida, com a sua `resposta_da_base`; parcial, com a `falta`; sem resposta; fora do negócio) | Responde as respondidas na ordem do cliente, recusa com cordialidade as fora do negócio e avisa as sem resposta ("sobre X, não tenho essa informação aqui"), tudo em até 2 bolhas; com `pedir_confirmacao_transferencia`, a única pergunta da fala é "posso transferir você?" |
 | `conteudo_minimo` (boas-vindas, transferência, fora do horário, encerramento) | O que a mensagem precisa carregar: nome da assistente, "assistente virtual" (O1), setor, retomada, "você não precisará repetir" | Constrói a frase; **as variáveis já chegam resolvidas pela máquina** (`{cliente}`, `{setor}`, `{retomada}` nunca vão ao modelo) |
 | `setor`, `retomada`, `fora_do_horario`, `assuntos` | Dados de apoio dos passos | Usa onde o passo pede |
 
@@ -660,7 +670,7 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 }
 ```
 
-Situações do assunto: `aberto` → `ativo` → `resolvido`; desvios `aguardando_cliente` (há expectativa aberta nele) e `para_equipe` (assunto de transferência, lacuna de cobertura, limite de esclarecimento ou pedido de pessoa). Situações da ponta: `aberta` → `respondida`; desvios `a_esclarecer` (pedido amplo) e `sem_dado` (lacuna). Expectativa: `aberta` → `cumprida`; desvios `substituida` (o cliente trouxe outra coisa) e `expirada`.
+Situações do assunto: `aberto` → `ativo` → `resolvido`; desvios `aguardando_cliente` (há expectativa aberta nele) e `para_equipe` (assunto de transferência, lacuna de cobertura, limite de esclarecimento ou pedido de pessoa). Situações da ponta: `aberta` → `respondida`; desvios `a_esclarecer` (a resposta muda com algo que o cliente não disse) e `sem_dado` (lacuna, ou parte que falta). Expectativa: `aberta` → `cumprida`; desvios `substituida` (o cliente trouxe outra coisa) e `expirada`.
 
 De-para da 2.12: `posicao` → posição do assunto ativo; `pergunta_aberta` → `expectativa`; `solicitacoes` → assuntos e pontas (cada solicitação é uma ponta do assunto a que foi ligada); `ultima_resposta` → `fatos_ditos` do assunto; `assunto` → assuntos com `tipo`.
 
@@ -672,8 +682,8 @@ Colunas da 2.12, uma linha por ticket, em Postgres (`chatbot_estado`):
 | `chatbot_id` | configuração usada |
 | `posicao` | Posição na máquina (lista fechada abaixo). Substitui a antiga `fase` |
 | `pergunta_aberta` (jsonb) | A pergunta que o chatbot fez e espera resposta: `{ "id", "tipo", "sobre", "opcoes" }`. Tipos: `dado`, `sim_nao`, `opcoes`, `assunto`, `mais_algo` ("posso ajudar em algo mais?"). Sem pergunta aberta, resposta curta não dispara ação (O12) |
-| `solicitacoes` (jsonb) | Cada pergunta ou pedido do cliente e o desfecho, decidido pela máquina: `[{ "texto", "desfecho", "entrada_id", "turno" }]`, com desfecho `respondida`, `sem_resposta`, `fora_do_negocio`, `assunto`, `aguardando_confirmacao` ou `transferida`. É o que a máquina sabe a cada turno: o que já respondeu, o que não respondeu e o que falta. Vai inteira para a nota na transferência (03/12/2026) |
-| `ultima_resposta` (jsonb) | Entrada da tabela de respostas usada no último turno: `{ "entrada_id", "turno" }`, derivada de `solicitacoes`. Serve para não repetir a mesma resposta |
+| `solicitacoes` (jsonb) | Cada pergunta ou pedido do cliente e o desfecho, decidido pela máquina: `[{ "texto", "desfecho", "entrada_id", "turno" }]`, com desfecho `respondida`, `parcial` (com o que falta), `sem_resposta`, `fora_do_negocio`, `assunto`, `aguardando_confirmacao` ou `transferida`. É o que a máquina sabe a cada turno: o que já respondeu, o que não respondeu e o que falta. Vai inteira para a nota na transferência (03/12/2026) |
+| `ultima_resposta` (jsonb) | Entrada da tabela de respostas usada no último turno: `{ "entrada_id", "turno" }`, derivada de `solicitacoes`. A repetição é contada em `fatos_ditos` do assunto: a pergunta, a resposta e quantas vezes (seção 8.4) |
 | `humano_atendendo` (bool) | Um atendente assumiu o ticket. Com `true`, nada sai do chatbot |
 | `campos` (jsonb) | `{ "<id_campo>": valor }` — para opção, o valor é o ID da opção (lista de IDs em múltipla opção) |
 | `campo_pendente` | ID do campo perguntado e ainda não respondido |
@@ -695,7 +705,7 @@ O índice da busca (entradas, vetores e a versão das informações, seção 10.
 | `abertura` | Primeira fala; dizer o que precisa | nenhuma | existe |
 | `identificando_assunto` | Dizer o assunto, quando não ficou claro | `assunto` | existe |
 | `coletando_dado` | O dado da pergunta aberta | `dado` | existe |
-| `escolhendo_opcao` | Uma das opções numeradas (campo de opção) | `opcoes` | existe |
+| `escolhendo_opcao` | Uma das opções numeradas (campo de opção, ou a unidade ou o tipo que muda a resposta) | `opcoes` | existe |
 | `aguardando_confirmacao` | Sim ou não: quando o assunto pede confirmação dos dados (passo 0.5), ou quando a IA pergunta "posso transferir você?" porque alguma solicitação ficou sem resposta (03/12/2026) | `sim_nao` (com o `sobre` dizendo o que se confirma) | existe (confirmação da transferência); a confirmação dos dados do passo 0.5 fica para quando um caso pedir |
 | `oferecendo_ajuda` | Responder "posso ajudar em algo mais?": depois de uma dúvida respondida, com a coleta do assunto concluída (antes de transferir) ou quando o cliente nega a transferência | `mais_algo` | existe |
 | `transferida` | Nada; o ticket é da equipe | nenhuma | existe |
@@ -723,7 +733,10 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | `oferecendo_ajuda` | não precisa de mais nada (lido no contexto: "não", "só isso", "pode passar", "obrigado"…) | com o assunto coletado: `transferida` para o setor do assunto, com a nota; sem assunto em andamento: `encerrada` (despedida e nota, sem transferir) |
 | qualquer, menos `aguardando_confirmacao` (seção 8.2) | mudou de assunto | os dados já dados ficam; segue para o próximo dado do assunto novo (assunto novo sem dados: `oferecendo_ajuda`) |
 | qualquer | fez uma dúvida **com** entrada na tabela de respostas | **mesma posição**: responde pela entrada e mantém a pergunta aberta; se a coleta já terminou, responde e pergunta se pode ajudar em algo mais (`oferecendo_ajuda`) |
-| qualquer | uma solicitação só, **sem** entrada (ou a mesma entrada respondida no turno anterior) | `transferida`, com a dúvida na fala e na nota (O3) |
+| qualquer | repetiu uma pergunta já respondida | segunda vez → **mesma posição**: explica de outro jeito e pergunta se ficou dúvida; terceira → `transferida` (30/12/2026) |
+| qualquer | a resposta muda com algo que ele não disse (a unidade, o tipo) | `escolhendo_opcao`: pergunta, com as opções da base; a escolha volta à dúvida (30/12/2026) |
+| qualquer viva | uma solicitação respondida **em parte** (30/12/2026) | `aguardando_confirmacao`: diz o que tem, nomeia o que falta e pergunta "posso transferir você?" |
+| qualquer | uma solicitação só, **sem** entrada | `transferida`, com a dúvida na fala e na nota (O3) |
 | qualquer viva | mais de uma solicitação, e alguma sem entrada (`solicitacoes_parciais`, 03/12/2026) | `aguardando_confirmacao`: responde as que sabe, avisa as outras e pergunta "posso transferir você?" |
 | `aguardando_confirmacao` (sobre a transferência) | confirmou | `transferida` para o setor do assunto em andamento (ou da pessoa pedida, ou o geral), com todas as solicitações na nota |
 | `aguardando_confirmacao` (sobre a transferência) | negou | `oferecendo_ajuda`; as solicitações sem resposta ficam no estado e vão à nota do fim |
@@ -784,7 +797,7 @@ A ligação é o segundo passo do Interpretar e é código. Recebe os trechos co
 
 **O que a marca não conferida pode e não pode** (regra de corte): pode abrir ponta e responder, com a fala dizendo o que foi entendido ("sobre a segunda via do boleto, …"), para o cliente corrigir; **nunca fecha assunto, nunca transfere, nunca coleta dado de assunto não confirmado, nunca executa**. Trecho de pedido ou pergunta que ficou em nenhum é lacuna de cobertura (8.4). Marca que o cliente confirmou no turno seguinte vai para a fila de revisão; aprovada, a palavra entra nos termos do assunto.
 
-### 8.4 A árvore por assunto (Investigar, decisão de 28/12/2026)
+### 8.4 A árvore por assunto (Investigar, decisão de 28/12/2026; responder com o que tem, 30/12/2026)
 
 O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os fatos ditos. É código e trabalha como uma árvore: um nó por assunto, uma ponta por coisa a resolver dentro dele. Para cada assunto, nesta ordem:
 
@@ -793,9 +806,22 @@ O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os
 | É do meu escopo? | O assunto está em `### ASSUNTOS`, ou o trecho é pergunta sobre o negócio | Pergunta de fora do negócio: recusa curta (O3) |
 | Tenho o que fazer com ele? | A linha do assunto: responder pela base, coletar (`pedir:`) e transferir ao setor | **Lacuna de cobertura**: alerta e assunto `para_equipe` |
 | Que informação eu tenho? | A **busca** (seção 10.1) nas respostas em dia da base (seção 10.2), com o trecho da pergunta. Resposta vencida não é candidata | Sem candidato: lacuna de cobertura (`sem_dado`) |
-| Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). Uma entrada clara → ela; duas parecidas → ponta `a_esclarecer`, com as duas opções | Nenhuma clara: lacuna de cobertura |
-| Já respondi isso? | `fatos_ditos` do assunto | Não repete; sobra outra entrada, usa; não sobra, a ponta fecha |
+| Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). A primeira da busca entra sempre; outra, só se o cliente a citou pelo nome ou pediu o bloco inteiro | Nenhuma clara: lacuna de cobertura |
+| Tenho tudo o que foi pedido? | O atributo pedido (preço, prazo, horário, endereço, telefone, garantia, pagamento) contra o texto da entrada; se falta, um bloco próprio da base ("Garantia") | **Parcial:** diz o que tem, nomeia o que falta e pergunta se pode transferir |
+| A resposta muda com algo que ele não disse? | As entradas do mesmo tema, com o parêntese do título ("Horário (Centro)", "Horário (Shopping)"), contra o que o cliente já disse na conversa | Ponta `a_esclarecer`: pergunta, com as opções que a base tem |
+| Já respondi isso? | `fatos_ditos` do assunto: a mesma pergunta com a mesma resposta | Segunda vez: a mesma resposta, marcada para ser explicada de outro jeito. Terceira: o assunto vai para a equipe |
 | O que falta neste assunto? | Pontas abertas (dados do `pedir:` ainda vazios, dúvidas) | O assunto continua ativo |
+
+O Investigar pergunta à base o que existe sobre o assunto e cruza com o que o cliente pediu; não pergunta só se o dado pedido existe.
+
+**Responder com o que tem (decisão de 30/12/2026).** Substitui duas regras: "não repete" (28/12) e "mesma entrada do turno anterior: transfere" (03/12).
+- **Falta uma parte.** "Qual o preço e o prazo da trena?", e a base só tem o preço: o chatbot diz o preço, diz que o prazo não tem aqui e pergunta se pode transferir. A parte que falta é lacuna de cobertura e vai na nota.
+- **Pergunta de opção só quando muda a resposta.** Se o que o cliente não disse não muda nada, ou se ele já disse, responde direto. As opções saem da **base em dia**, nunca do que a busca trouxe: se a busca só achou o horário do Centro, o do Shopping existe do mesmo jeito. Opção sem dado não é oferecida. Uma pergunta por vez.
+- **Pedido amplo vira resposta,** com até três itens; o resto sai quando ele perguntar. O chatbot não devolve uma lista perguntando o que ele quer saber.
+- **Pergunta repetida.** Quem repete provavelmente não entendeu a primeira explicação; não é lacuna. É repetida a pergunta com o mesmo pedido e a mesma resposta, ainda que com outras palavras do mesmo atributo ("quanto custa", "qual o valor"). "Abre sábado?" e depois "e domingo?" são duas perguntas, mesmo que a resposta seja o mesmo bloco.
+- **Nada é dito fora da base:** nem o preço parecido, nem o prazo "de costume", nem o próximo passo que não está escrito.
+
+O código pronto está em `modelos/execucao/app/investigar.py`, com um caso por situação em `tests/casos/investigar/` (CB-017 a CB-031).
 
 Regras:
 - **Só um assunto fica ativo**; os outros ficam abertos, na ordem do cliente, e são anunciados ("depois vejo o cancelamento com você"). Dúvida no meio do assunto ativo vira ponta nele.
@@ -812,7 +838,7 @@ Toda pergunta que sai para o cliente, de qualquer autor (narrador, atendente pel
 |---|---|---|---|
 | `coleta` | Pedir um dado do `pedir:` | valor do parser → preenche a ponta; "não sei", "não tenho" → opcional pula, obrigatório explica por que precisa | o parser do dado; "nao sei", "nao tenho", "agora nao" |
 | `escolha` | Opções numeradas (campo de opção, assunto, ponta `a_esclarecer`) | opção → abre ou preenche | número, ordinal ("a segunda"), texto exato, abreviação única |
-| `check_de_fechamento` | "Posso ajudar em algo mais?" ao fim de um assunto | `nada_mais` → fecha o assunto (e anuncia a equipe, se ele é dela); `faltou_algo` → pergunta o que faltou | `nada_mais`: "nao", "so isso", "era isso", "obrigado", "ok", "pode passar"; `faltou_algo`: "faltou", "tem mais", "e tambem" |
+| `check_de_fechamento` | "Posso ajudar em algo mais?" ao fim de um assunto; "ficou alguma dúvida?" depois de explicar de novo | `nada_mais` → fecha o assunto (e anuncia a equipe, se ele é dela); `faltou_algo` → pergunta o que faltou | `nada_mais`: "nao", "so isso", "era isso", "obrigado", "ok", "pode passar"; `faltou_algo`: "sim", "faltou", "tem mais", "e tambem" |
 | `confirmacao_transferencia` | "Posso transferir você?" | `aceitou` → transfere; `recusou` → mantém e volta ao check | `aceitou`: "sim", "pode", "ok", "tudo bem", "pode sim", "claro"; `recusou`: "nao", "ainda nao", "espera" |
 | `confirmacao_dados` | Confirmar os dados antes de transferir, quando o assunto pede | `aceitou` → segue; `corrigiu` → refaz a ponta | `aceitou`: "sim", "isso", "correto"; `corrigiu`: valor novo pelo parser |
 | `motivo` | Pedido de pessoa ou reclamação sem motivo | trecho com termo de assunto → abre o assunto; insistiu → transfere para o setor geral | — (ligação pelo A1 ou pelo A4) |
@@ -833,11 +859,11 @@ A guarda é conferida **no estado**, nunca na leitura. As guardas do porte P sã
 |---|---|---|
 | T0 | Cortesia sem expectativa ("obrigado" solto) | Gravada; sem efeito no estado |
 | T1 | Ponta `aberta` → `respondida` | Entrada da base escolhida pelo Investigar, gravada em `fatos_ditos` antes do envio |
-| T2 | Pedido amplo → ponta `a_esclarecer` | Duas ou mais entradas claras; a pergunta de escolha sai do catálogo com as opções da base |
+| T2 | Pergunta → ponta `a_esclarecer` | Duas ou mais entradas do mesmo tema, com respostas diferentes, e o cliente não disse qual; a pergunta de escolha sai do catálogo com as opções da base |
 | T3 | Assunto `ativo` → `resolvido` | Nenhuma ponta aberta **e** `check_de_fechamento` respondido `nada_mais` por ligação conferida; pergunta ou pedido no mesmo turno vence o fecho |
 | T4 | Coleta do assunto | Um dado do `pedir:` por vez; valor só pelo parser; dado corrigido substitui o anterior |
 | T5 | Anúncio da transferência ("posso transferir você?", "vou passar para o Financeiro") | Nenhum assunto da IA aberto e há assunto `para_equipe` |
-| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados |
+| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados; ou não há nada a dizer: solicitação única sem resposta (regra 3 da seção 9) ou terceira vez da mesma pergunta |
 | T7 | Encerramento | Nenhum assunto aberto e nenhum para a equipe |
 | T8 | Limite de esclarecimentos | Três esclarecimentos seguidos sem avanço, ou o 3º dado inválido → para de perguntar e transfere |
 
@@ -873,7 +899,7 @@ Fontes (consultadas em 28/12/2026): [Langfuse — Data model](https://langfuse.c
 Nada vai ao cliente em produção antes de testado e auditado. A ordem:
 1. **Registro e Langfuse primeiro** (O18): o turno passa a gravar a tradução, a leitura e a decisão no formato da seção 8.7, ainda com a máquina antiga.
 2. **Termos e catálogo:** `termos:` em cada linha de `### ASSUNTOS` (seção 4.1.1); o parser aceita e confere (CB-016).
-3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-016 verdes na suíte, com a tradução dada.
+3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-031 verdes na suíte, com a tradução dada.
 4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir.
 5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
 6. **Base de teste, piloto e go-live**, como na Etapa 0.
@@ -886,7 +912,7 @@ A tabela completa, com as 15 regras do Resolver e o que cada nó faz, está em `
 
 1. Cliente pediu uma pessoa (inclusive pelo nome, `### USUARIOS`: o destino é o setor da pessoa, com o usuário) ou reclamou do atendimento (ato com trecho literal, seção 3.2), **com o motivo conhecido** (assunto ou pedido) → `transfer`, com a abertura do tipo certo: padrão para o pedido de pessoa; de reclamação (identifica-se, lamenta, sem "seja bem-vindo") para a reclamação.
 2. O mesmo, **sem o motivo** (dado sozinho não é motivo) → nada transfere na hora: a IA acolhe e pergunta o motivo uma vez ("antes de encaminhar, poderia me dizer do que se trata?"), porque muitas vezes é uma dúvida que ela resolve. Com o motivo → setor do assunto; continuou sem motivo ou insistiu → `transfer` para o setor geral, com o que ele escreveu na nota. Toda configuração tem um setor geral de atendimento. Um assunto marcado `| abertura: reclamacao` pelo implantador usa a abertura de reclamação e transfere direto depois dos dados.
-3. Solicitação sem entrada na tabela de respostas (seção 10), ou com a mesma entrada já respondida no turno anterior (decisão de 03/12/2026, solicitação por solicitação). **Uma solicitação só** → `transfer` (motivo `duvida_sem_resposta`): a IA avisa que não tem essa informação, nomeando o assunto, e passa para quem pode ajudar. **Mais de uma, e alguma sem resposta** → a IA responde as que sabe, avisa as outras e pergunta "posso transferir você?" (`aguardando_confirmacao`); sim → `transfer` para o setor do assunto em andamento ou o geral, com todas as solicitações na nota; não → "posso ajudar em algo mais?". O extrator só aponta a entrada de cada pergunta (ou "nenhuma"); quem confere, decide e transfere é a máquina, e o estado guarda o desfecho de cada solicitação.
+3. Solicitação sem entrada na tabela de respostas (seção 10), respondida só em parte, ou repetida pela terceira vez (decisões de 03/12 e 30/12/2026, solicitação por solicitação). **Uma solicitação só, sem nada a responder** → `transfer` (motivo `duvida_sem_resposta`): a IA avisa que não tem essa informação, nomeando o assunto, e passa para quem pode ajudar. **Uma só, respondida em parte, ou mais de uma e alguma sem resposta** → a IA responde o que sabe, avisa o resto e pergunta "posso transferir você?" (`aguardando_confirmacao`); sim → `transfer` para o setor do assunto em andamento ou o geral, com todas as solicitações na nota; não → "posso ajudar em algo mais?". O extrator só aponta a entrada de cada pergunta (ou "nenhuma"); quem confere, decide e transfere é a máquina, e o estado guarda o desfecho de cada solicitação.
 4. Mesmo dado inválido 3 vezes → `transfer` (motivo `campo_invalido`).
 
 A posição de cada passo vem da tabela de transições (seção 8.1), e cada transferência passa pela guarda T6 (seção 8.6): **aceite conferido** do "posso transferir você?", pedido explícito de pessoa ou assunto de reclamação com os dados coletados. Assunto ligado só por marca não conferida não transfere: a IA confirma o assunto antes.
@@ -930,6 +956,7 @@ Regras para quem cola:
 - Preço, prazo e promoção só se o cliente garantir que estão atualizados.
 - Seções vazias podem ser apagadas; seções novas podem ser criadas com `##`.
 - **Catálogo:** uma linha por item, `- Nome | campo | campo`, com o nome primeiro; cada linha vira uma entrada. Código, preço e medida escritos como o cliente digita (`TN-100`, `R$ 299,90`, `5 litros`); nome e código únicos. Lista sem `|` continua sendo uma entrada só.
+- **Resposta que muda com a unidade, o público ou o tipo:** uma linha para cada, com o que muda entre parênteses no fim do título: `## Horário (Centro)` e `## Horário (Shopping)`, `- Limpeza (infantil) | R$ 120,00`. É daí que saem as opções da pergunta (seção 8.4). Dois motivos: separados por vírgula, na mesma ordem, `(Centro, residencial)`.
 - **Linha do dono**, em cada bloco: `Dono: … | Responsável: … | Atualizado: dd/mm/aaaa`, e `| Vale até: dd/mm/aaaa` quando a informação vence (seção 10.2). Informação com outro dono ou outro prazo vai em bloco próprio.
 - Cada informação em um lugar só; informações parecidas com títulos claros e diferentes ("Horário da loja" × "Horário do atendimento online").
 
@@ -968,7 +995,8 @@ Regras da tabela:
 - **Tem entrada:** responde só com ela; o narrador recebe só essa entrada, nunca a base inteira.
 - **Não tem entrada, ou o extrator devolveu "nenhuma":** "não tenho essa informação" nomeando o assunto; se era a única solicitação, transfere com o assunto na nota interna; se havia outras, responde as que sabe e pergunta "posso transferir você?" (seção 9, regra 3) (O3).
 - **Pergunta fora do negócio:** recusa curta, com cordialidade, sem transferir; a conversa segue de onde estava (O3).
-- **Mesma entrada já respondida no turno anterior:** não repete o texto; transfere.
+- **Entrada que responde só uma parte:** diz a parte, nomeia o que falta e pergunta se pode transferir (seção 8.4).
+- **Pergunta repetida:** na segunda vez, a mesma entrada, explicada de outro jeito; na terceira, transfere (30/12/2026).
 - **Número, valor ou prazo que não está na entrada:** vale a resposta montada pela máquina (seção 5.1).
 
 Ninguém recebe a tabela inteira: a busca (seção 10.1) traz as 8 entradas mais próximas de cada pergunta, e **o Investigar escolhe**, em código, a que responde (seção 8.4; decisão de 28/12/2026, no lugar do extrator escolher). Só as entradas escolhidas vão para o narrador. A tabela de respostas é parte do **pacote do cliente**, junto com os assuntos e os termos (4.1.1), o catálogo de perguntas (8.5) e a persona.
@@ -984,7 +1012,7 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | Indexar | código + embedding | Quando as informações mudam (o código compara a "impressão digital" do texto a cada turno), cada entrada é gravada com o texto, as palavras em português sem acento, os números e códigos que ela traz e o vetor de significado. Só as entradas novas pagam embedding |
 | Buscar | código + embedding | Só nos turnos que vão ao extrator, uma vez por pergunta da mensagem (03/12/2026). Cada pergunta, com o dado pessoal mascarado, é buscada de três jeitos, na base daquela empresa: por significado (20 mais próximas), por palavra (20) e por número ou código (exata). As três listas são juntadas (RRF) |
 | Reordenar | reranker | As 20 recebem uma nota de relevância; as **8 melhores** são os candidatos |
-| Escolher | código (Investigar) | Para cada pergunta, escolhe um dos candidatos pela nota do reranker, pelo código ou número exato e pelo atributo pedido no trecho; duas entradas parecidas → ponta `a_esclarecer`; nenhuma clara → lacuna de cobertura (seção 8.4; 28/12/2026, no lugar do extrator) |
+| Escolher | código (Investigar) | Para cada pergunta, escolhe um dos candidatos pela nota do reranker, pelo código ou número exato e pelo atributo pedido no trecho; responde com o que tem e só pergunta a opção que muda a resposta (seção 8.4); nenhuma clara → lacuna de cobertura (28/12/2026, no lugar do extrator) |
 | Decidir | código | Só vale entrada que estava entre os candidatos; o resto é lacuna de cobertura (O3). Embedding e reranker só ordenam; o limiar da escolha fica em `config/faixas.yaml` e é calibrado com as perguntas-ouro (seção 3.3) |
 
 **Reservas** (O5, O6, O13), sempre marcadas no diagnóstico: embedding fora do ar ou acima de 2 s → busca por palavra e código; reranker fora do ar ou acima de 2 s → os 8 primeiros da lista juntada; banco da busca fora do ar → a tabela inteira (cabe pelo limite de tamanho). O cliente nunca fica sem resposta.
@@ -1030,7 +1058,7 @@ O implantador continua escrevendo **num lugar só**, o campo de prompt. A máqui
 
 **Troca da base.** Mudou o campo de prompt, a base daquele chatbot é trocada inteira, numa transação. Se o banco recusa uma linha, fica a base anterior.
 
-**Teste de alcance.** `python -m app.base clientes/<slug>` lê o `campo-prompt.txt` e o `perguntas-ouro.jsonl` e lista o que falta: resposta sem dono, responsável ou data; vencida; repetida; pergunta que aponta resposta inexistente; resposta sem pergunta; campo que ninguém preenche; `respostas.yaml` desatualizado. Roda no gate da Etapa 0 e a cada mudança do campo de prompt. Não roda dentro do `pytest`, porque uma promoção que vence não pode travar o commit de outra coisa.
+**Teste de alcance.** `python -m app.base clientes/<slug>` lê o `campo-prompt.txt` e o `perguntas-ouro.jsonl` e lista o que falta: resposta sem dono, responsável ou data; vencida; repetida; que não diz para quem vale quando outra do mesmo título diz; pergunta que aponta resposta inexistente; resposta sem pergunta; campo que ninguém preenche; `respostas.yaml` desatualizado. Roda no gate da Etapa 0 e a cada mudança do campo de prompt. Não roda dentro do `pytest`, porque uma promoção que vence não pode travar o commit de outra coisa.
 
 Fontes, conferidas em 30/12/2026: [PostgreSQL, Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html); [dbt, Add data tests to your DAG](https://docs.getdbt.com/docs/build/data-tests) (fornecedor). O modelo pronto está em `modelos/execucao/` (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`).
 
@@ -1452,7 +1480,7 @@ Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o 
 - [ ] Teste de mesa anotado com a agenda antes e depois, a ligação de cada trecho (âncora ou marca) e a guarda de cada turno; nenhum turno fora da tabela de transições
 - [ ] Pacote do cliente: todo assunto com termos (seção 4.1.1), nenhum termo genérico nem repetido; nas mensagens do teste de mesa, a ligação do assunto sai com âncora; toda pergunta da fala vem do catálogo (8.5)
 - [ ] Langfuse Cloud do cliente (O18): sessão, trace, observações por etapa, `agente_id` e os oito scores vistos num turno do teste fumaça; prompts por rótulo `production` com reserva no repositório
-- [ ] Casos TUR-001 a TUR-010 e CB-001 a CB-016 verdes na versão do serviço (seção 5.1)
+- [ ] Casos TUR-001 a TUR-010 e CB-001 a CB-031 verdes na versão do serviço (seção 5.1)
 - [ ] Verificador de entrada e de saída de cada LLM conferido com os casos do cliente; nenhum campo de julgamento ou decisão no schema do extrator (seção 3.2, O17)
 - [ ] Obrigatórios O1 a O18 verdes na versão do serviço que vai atender o cliente (seção 3.1)
 - [ ] Decisões de julgamento por sinais em três faixas, com limiares calibrados nos conjuntos-ouro e o caminho seguro de cada campo; estabilidade de pelo menos 99% em cinco passagens (seção 3.3)
@@ -1648,7 +1676,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (332 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (350 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 

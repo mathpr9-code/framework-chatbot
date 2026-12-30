@@ -29,6 +29,7 @@ MIGRACOES = Path(__file__).resolve().parents[1] / "db" / "migrations"
 SEM_RESPOSTA = {"nenhuma", "fora_do_negocio"}      # o esperado das perguntas-ouro que não têm resposta na base
 CATALOGO = {"cnpj", "cpf", "nome", "telefone", "e mail", "email", "cep", "data", "pedido", "texto"}  # seção 4.1
 ROTEAMENTO = "quem atende o que"                   # descreve os assuntos; não é resposta
+PARA_QUEM = re.compile(r"\s*\(([^()]+)\)\s*$")     # o que faz a mesma pergunta ter mais de uma resposta (seção 8.4)
 MARCAS = {"dono": "dono", "responsavel": "responsavel", "atualizado": "atualizado_em", "vale ate": "valido_ate"}
 OPCIONAIS = {"resposta": {"dono", "responsavel", "atualizado_em", "valido_ate"}, "campo": {"dado"}, "coleta": {"opcao"}}
 
@@ -46,6 +47,17 @@ class Resposta:
     responsavel: str = ""
     atualizado_em: str = ""
     valido_ate: str = ""              # "" = vale até ser trocada
+
+    @property
+    def tema(self) -> str:
+        """O título sem o parêntese: "Horário (Centro)" e "Horário (Shopping)" são o mesmo tema."""
+        return PARA_QUEM.sub("", self.titulo).strip()
+
+    @property
+    def para(self) -> tuple[str, ...]:
+        """Para quem ou para quê a resposta vale: "Instalação (Centro, comercial)" -> ("Centro", "comercial")."""
+        achado = PARA_QUEM.search(self.titulo)
+        return tuple(p.strip() for p in achado.group(1).split(",")) if achado else ()
 
 
 @dataclass(frozen=True)
@@ -293,11 +305,13 @@ def _repetidas(respostas: list[Resposta]) -> list[str]:
         primeira: dict[str, str] = {}
         for r in respostas:
             valor = normal(getattr(r, o_que))
-            if valor in primeira:
+            if valor in primeira and not (o_que == "texto" and r.para):   # duas unidades podem ter a mesma resposta
                 nome = "título" if o_que == "titulo" else o_que
                 problemas.append(f"{primeira[valor]} e {r.id}: mesmo {nome}; a informação fica em um lugar só")
             primeira.setdefault(valor, r.id)
-    return problemas
+    com_opcao = {normal(r.tema): r.id for r in respostas if r.para}
+    return problemas + [f"{r.id}: não diz para quem vale, e {com_opcao[normal(r.tema)]} diz (escreva entre parênteses no título)"
+                        for r in respostas if not r.para and normal(r.tema) in com_opcao]
 
 
 def conferir_alcance(con: sqlite3.Connection, empresa: int, chatbot: int, perguntas: list[dict], hoje: date) -> list[str]:

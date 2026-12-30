@@ -32,6 +32,7 @@ Regras para quem cola:
 - Preço, prazo e promoção só se o cliente garantir que estão atualizados.
 - Seções vazias podem ser apagadas; seções novas podem ser criadas com `##`.
 - **Catálogo:** uma linha por item, `- Nome | campo | campo`, com o nome primeiro; cada linha vira uma entrada. Código, preço e medida escritos como o cliente digita (`TN-100`, `R$ 299,90`, `5 litros`); nome e código únicos. Lista sem `|` continua sendo uma entrada só.
+- **Resposta que muda com a unidade, o público ou o tipo:** uma linha para cada, com o que muda entre parênteses no fim do título: `## Horário (Centro)` e `## Horário (Shopping)`, `- Limpeza (infantil) | R$ 120,00`. É daí que saem as opções da pergunta (seção 8.4). Dois motivos: separados por vírgula, na mesma ordem, `(Centro, residencial)`.
 - **Linha do dono**, em cada bloco: `Dono: … | Responsável: … | Atualizado: dd/mm/aaaa`, e `| Vale até: dd/mm/aaaa` quando a informação vence (seção 10.2). Informação com outro dono ou outro prazo vai em bloco próprio.
 - Cada informação em um lugar só; informações parecidas com títulos claros e diferentes ("Horário da loja" × "Horário do atendimento online").
 
@@ -70,7 +71,8 @@ Regras da tabela:
 - **Tem entrada:** responde só com ela; o narrador recebe só essa entrada, nunca a base inteira.
 - **Não tem entrada, ou o extrator devolveu "nenhuma":** "não tenho essa informação" nomeando o assunto; se era a única solicitação, transfere com o assunto na nota interna; se havia outras, responde as que sabe e pergunta "posso transferir você?" (seção 9, regra 3) (O3).
 - **Pergunta fora do negócio:** recusa curta, com cordialidade, sem transferir; a conversa segue de onde estava (O3).
-- **Mesma entrada já respondida no turno anterior:** não repete o texto; transfere.
+- **Entrada que responde só uma parte:** diz a parte, nomeia o que falta e pergunta se pode transferir (seção 8.4).
+- **Pergunta repetida:** na segunda vez, a mesma entrada, explicada de outro jeito; na terceira, transfere (30/12/2026).
 - **Número, valor ou prazo que não está na entrada:** vale a resposta montada pela máquina (seção 5.1).
 
 Ninguém recebe a tabela inteira: a busca (seção 10.1) traz as 8 entradas mais próximas de cada pergunta, e **o Investigar escolhe**, em código, a que responde (seção 8.4; decisão de 28/12/2026, no lugar do extrator escolher). Só as entradas escolhidas vão para o narrador. A tabela de respostas é parte do **pacote do cliente**, junto com os assuntos e os termos (4.1.1), o catálogo de perguntas (8.5) e a persona.
@@ -86,7 +88,7 @@ Vale para todo chatbot, do menor ao maior, igual para todos os clientes.
 | Indexar | código + embedding | Quando as informações mudam (o código compara a "impressão digital" do texto a cada turno), cada entrada é gravada com o texto, as palavras em português sem acento, os números e códigos que ela traz e o vetor de significado. Só as entradas novas pagam embedding |
 | Buscar | código + embedding | Só nos turnos que vão ao extrator, uma vez por pergunta da mensagem (03/12/2026). Cada pergunta, com o dado pessoal mascarado, é buscada de três jeitos, na base daquela empresa: por significado (20 mais próximas), por palavra (20) e por número ou código (exata). As três listas são juntadas (RRF) |
 | Reordenar | reranker | As 20 recebem uma nota de relevância; as **8 melhores** são os candidatos |
-| Escolher | código (Investigar) | Para cada pergunta, escolhe um dos candidatos pela nota do reranker, pelo código ou número exato e pelo atributo pedido no trecho; duas entradas parecidas → ponta `a_esclarecer`; nenhuma clara → lacuna de cobertura (seção 8.4; 28/12/2026, no lugar do extrator) |
+| Escolher | código (Investigar) | Para cada pergunta, escolhe um dos candidatos pela nota do reranker, pelo código ou número exato e pelo atributo pedido no trecho; responde com o que tem e só pergunta a opção que muda a resposta (seção 8.4); nenhuma clara → lacuna de cobertura (28/12/2026, no lugar do extrator) |
 | Decidir | código | Só vale entrada que estava entre os candidatos; o resto é lacuna de cobertura (O3). Embedding e reranker só ordenam; o limiar da escolha fica em `config/faixas.yaml` e é calibrado com as perguntas-ouro (seção 3.3) |
 
 **Reservas** (O5, O6, O13), sempre marcadas no diagnóstico: embedding fora do ar ou acima de 2 s → busca por palavra e código; reranker fora do ar ou acima de 2 s → os 8 primeiros da lista juntada; banco da busca fora do ar → a tabela inteira (cabe pelo limite de tamanho). O cliente nunca fica sem resposta.
@@ -132,7 +134,7 @@ O implantador continua escrevendo **num lugar só**, o campo de prompt. A máqui
 
 **Troca da base.** Mudou o campo de prompt, a base daquele chatbot é trocada inteira, numa transação. Se o banco recusa uma linha, fica a base anterior.
 
-**Teste de alcance.** `python -m app.base clientes/<slug>` lê o `campo-prompt.txt` e o `perguntas-ouro.jsonl` e lista o que falta: resposta sem dono, responsável ou data; vencida; repetida; pergunta que aponta resposta inexistente; resposta sem pergunta; campo que ninguém preenche; `respostas.yaml` desatualizado. Roda no gate da Etapa 0 e a cada mudança do campo de prompt. Não roda dentro do `pytest`, porque uma promoção que vence não pode travar o commit de outra coisa.
+**Teste de alcance.** `python -m app.base clientes/<slug>` lê o `campo-prompt.txt` e o `perguntas-ouro.jsonl` e lista o que falta: resposta sem dono, responsável ou data; vencida; repetida; que não diz para quem vale quando outra do mesmo título diz; pergunta que aponta resposta inexistente; resposta sem pergunta; campo que ninguém preenche; `respostas.yaml` desatualizado. Roda no gate da Etapa 0 e a cada mudança do campo de prompt. Não roda dentro do `pytest`, porque uma promoção que vence não pode travar o commit de outra coisa.
 
 Fontes, conferidas em 30/12/2026: [PostgreSQL, Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html); [dbt, Add data tests to your DAG](https://docs.getdbt.com/docs/build/data-tests) (fornecedor). O modelo pronto está em `modelos/execucao/` (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`).
 

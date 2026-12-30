@@ -1,0 +1,24 @@
+{
+ "id": "CB-021",
+ "titulo": "As opções dão a mesma resposta: não pergunta",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "tem estacionamento?",
+     "ja_disse": [],
+     "busca": {
+      "estacionamento_centro": 0.9
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "estacionamento_centro"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

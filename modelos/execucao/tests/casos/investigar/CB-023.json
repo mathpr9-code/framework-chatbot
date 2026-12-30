@@ -1,0 +1,66 @@
+{
+ "id": "CB-023",
+ "titulo": "Outra pergunta que cai na mesma resposta não é repetição",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "vocês abrem sábado?",
+     "ja_disse": [
+      "Centro"
+     ],
+     "busca": {
+      "horario_centro": 0.9
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "horario_centro"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "e domingo, abre?",
+     "ja_disse": [
+      "Centro"
+     ],
+     "busca": {
+      "horario_centro": 0.9
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "horario_centro"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "e no feriado, abre?",
+     "ja_disse": [
+      "Centro"
+     ],
+     "busca": {
+      "horario_centro": 0.9
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "horario_centro"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

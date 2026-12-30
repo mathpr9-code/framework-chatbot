@@ -18,7 +18,7 @@
 }
 ```
 
-Situações do assunto: `aberto` → `ativo` → `resolvido`; desvios `aguardando_cliente` (há expectativa aberta nele) e `para_equipe` (assunto de transferência, lacuna de cobertura, limite de esclarecimento ou pedido de pessoa). Situações da ponta: `aberta` → `respondida`; desvios `a_esclarecer` (pedido amplo) e `sem_dado` (lacuna). Expectativa: `aberta` → `cumprida`; desvios `substituida` (o cliente trouxe outra coisa) e `expirada`.
+Situações do assunto: `aberto` → `ativo` → `resolvido`; desvios `aguardando_cliente` (há expectativa aberta nele) e `para_equipe` (assunto de transferência, lacuna de cobertura, limite de esclarecimento ou pedido de pessoa). Situações da ponta: `aberta` → `respondida`; desvios `a_esclarecer` (a resposta muda com algo que o cliente não disse) e `sem_dado` (lacuna, ou parte que falta). Expectativa: `aberta` → `cumprida`; desvios `substituida` (o cliente trouxe outra coisa) e `expirada`.
 
 De-para da 2.12: `posicao` → posição do assunto ativo; `pergunta_aberta` → `expectativa`; `solicitacoes` → assuntos e pontas (cada solicitação é uma ponta do assunto a que foi ligada); `ultima_resposta` → `fatos_ditos` do assunto; `assunto` → assuntos com `tipo`.
 
@@ -30,8 +30,8 @@ Colunas da 2.12, uma linha por ticket, em Postgres (`chatbot_estado`):
 | `chatbot_id` | configuração usada |
 | `posicao` | Posição na máquina (lista fechada abaixo). Substitui a antiga `fase` |
 | `pergunta_aberta` (jsonb) | A pergunta que o chatbot fez e espera resposta: `{ "id", "tipo", "sobre", "opcoes" }`. Tipos: `dado`, `sim_nao`, `opcoes`, `assunto`, `mais_algo` ("posso ajudar em algo mais?"). Sem pergunta aberta, resposta curta não dispara ação (O12) |
-| `solicitacoes` (jsonb) | Cada pergunta ou pedido do cliente e o desfecho, decidido pela máquina: `[{ "texto", "desfecho", "entrada_id", "turno" }]`, com desfecho `respondida`, `sem_resposta`, `fora_do_negocio`, `assunto`, `aguardando_confirmacao` ou `transferida`. É o que a máquina sabe a cada turno: o que já respondeu, o que não respondeu e o que falta. Vai inteira para a nota na transferência (03/12/2026) |
-| `ultima_resposta` (jsonb) | Entrada da tabela de respostas usada no último turno: `{ "entrada_id", "turno" }`, derivada de `solicitacoes`. Serve para não repetir a mesma resposta |
+| `solicitacoes` (jsonb) | Cada pergunta ou pedido do cliente e o desfecho, decidido pela máquina: `[{ "texto", "desfecho", "entrada_id", "turno" }]`, com desfecho `respondida`, `parcial` (com o que falta), `sem_resposta`, `fora_do_negocio`, `assunto`, `aguardando_confirmacao` ou `transferida`. É o que a máquina sabe a cada turno: o que já respondeu, o que não respondeu e o que falta. Vai inteira para a nota na transferência (03/12/2026) |
+| `ultima_resposta` (jsonb) | Entrada da tabela de respostas usada no último turno: `{ "entrada_id", "turno" }`, derivada de `solicitacoes`. A repetição é contada em `fatos_ditos` do assunto: a pergunta, a resposta e quantas vezes (seção 8.4) |
 | `humano_atendendo` (bool) | Um atendente assumiu o ticket. Com `true`, nada sai do chatbot |
 | `campos` (jsonb) | `{ "<id_campo>": valor }` — para opção, o valor é o ID da opção (lista de IDs em múltipla opção) |
 | `campo_pendente` | ID do campo perguntado e ainda não respondido |
@@ -53,7 +53,7 @@ O índice da busca (entradas, vetores e a versão das informações, seção 10.
 | `abertura` | Primeira fala; dizer o que precisa | nenhuma | existe |
 | `identificando_assunto` | Dizer o assunto, quando não ficou claro | `assunto` | existe |
 | `coletando_dado` | O dado da pergunta aberta | `dado` | existe |
-| `escolhendo_opcao` | Uma das opções numeradas (campo de opção) | `opcoes` | existe |
+| `escolhendo_opcao` | Uma das opções numeradas (campo de opção, ou a unidade ou o tipo que muda a resposta) | `opcoes` | existe |
 | `aguardando_confirmacao` | Sim ou não: quando o assunto pede confirmação dos dados (passo 0.5), ou quando a IA pergunta "posso transferir você?" porque alguma solicitação ficou sem resposta (03/12/2026) | `sim_nao` (com o `sobre` dizendo o que se confirma) | existe (confirmação da transferência); a confirmação dos dados do passo 0.5 fica para quando um caso pedir |
 | `oferecendo_ajuda` | Responder "posso ajudar em algo mais?": depois de uma dúvida respondida, com a coleta do assunto concluída (antes de transferir) ou quando o cliente nega a transferência | `mais_algo` | existe |
 | `transferida` | Nada; o ticket é da equipe | nenhuma | existe |
@@ -81,7 +81,10 @@ A posição só muda por evento aceito nesta tabela. Evento fora da tabela é re
 | `oferecendo_ajuda` | não precisa de mais nada (lido no contexto: "não", "só isso", "pode passar", "obrigado"…) | com o assunto coletado: `transferida` para o setor do assunto, com a nota; sem assunto em andamento: `encerrada` (despedida e nota, sem transferir) |
 | qualquer, menos `aguardando_confirmacao` (seção 8.2) | mudou de assunto | os dados já dados ficam; segue para o próximo dado do assunto novo (assunto novo sem dados: `oferecendo_ajuda`) |
 | qualquer | fez uma dúvida **com** entrada na tabela de respostas | **mesma posição**: responde pela entrada e mantém a pergunta aberta; se a coleta já terminou, responde e pergunta se pode ajudar em algo mais (`oferecendo_ajuda`) |
-| qualquer | uma solicitação só, **sem** entrada (ou a mesma entrada respondida no turno anterior) | `transferida`, com a dúvida na fala e na nota (O3) |
+| qualquer | repetiu uma pergunta já respondida | segunda vez → **mesma posição**: explica de outro jeito e pergunta se ficou dúvida; terceira → `transferida` (30/12/2026) |
+| qualquer | a resposta muda com algo que ele não disse (a unidade, o tipo) | `escolhendo_opcao`: pergunta, com as opções da base; a escolha volta à dúvida (30/12/2026) |
+| qualquer viva | uma solicitação respondida **em parte** (30/12/2026) | `aguardando_confirmacao`: diz o que tem, nomeia o que falta e pergunta "posso transferir você?" |
+| qualquer | uma solicitação só, **sem** entrada | `transferida`, com a dúvida na fala e na nota (O3) |
 | qualquer viva | mais de uma solicitação, e alguma sem entrada (`solicitacoes_parciais`, 03/12/2026) | `aguardando_confirmacao`: responde as que sabe, avisa as outras e pergunta "posso transferir você?" |
 | `aguardando_confirmacao` (sobre a transferência) | confirmou | `transferida` para o setor do assunto em andamento (ou da pessoa pedida, ou o geral), com todas as solicitações na nota |
 | `aguardando_confirmacao` (sobre a transferência) | negou | `oferecendo_ajuda`; as solicitações sem resposta ficam no estado e vão à nota do fim |
@@ -142,7 +145,7 @@ A ligação é o segundo passo do Interpretar e é código. Recebe os trechos co
 
 **O que a marca não conferida pode e não pode** (regra de corte): pode abrir ponta e responder, com a fala dizendo o que foi entendido ("sobre a segunda via do boleto, …"), para o cliente corrigir; **nunca fecha assunto, nunca transfere, nunca coleta dado de assunto não confirmado, nunca executa**. Trecho de pedido ou pergunta que ficou em nenhum é lacuna de cobertura (8.4). Marca que o cliente confirmou no turno seguinte vai para a fila de revisão; aprovada, a palavra entra nos termos do assunto.
 
-### 8.4 A árvore por assunto (Investigar, decisão de 28/12/2026)
+### 8.4 A árvore por assunto (Investigar, decisão de 28/12/2026; responder com o que tem, 30/12/2026)
 
 O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os fatos ditos. É código e trabalha como uma árvore: um nó por assunto, uma ponta por coisa a resolver dentro dele. Para cada assunto, nesta ordem:
 
@@ -151,9 +154,22 @@ O Investigar recebe os trechos ligados e, do estado, os assuntos, as pontas e os
 | É do meu escopo? | O assunto está em `### ASSUNTOS`, ou o trecho é pergunta sobre o negócio | Pergunta de fora do negócio: recusa curta (O3) |
 | Tenho o que fazer com ele? | A linha do assunto: responder pela base, coletar (`pedir:`) e transferir ao setor | **Lacuna de cobertura**: alerta e assunto `para_equipe` |
 | Que informação eu tenho? | A **busca** (seção 10.1) nas respostas em dia da base (seção 10.2), com o trecho da pergunta. Resposta vencida não é candidata | Sem candidato: lacuna de cobertura (`sem_dado`) |
-| Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). Uma entrada clara → ela; duas parecidas → ponta `a_esclarecer`, com as duas opções | Nenhuma clara: lacuna de cobertura |
-| Já respondi isso? | `fatos_ditos` do assunto | Não repete; sobra outra entrada, usa; não sobra, a ponta fecha |
+| Qual responde ao que foi perguntado? | O **Investigar escolhe**: nota do reranker, código ou número exato, atributo pedido no trecho (horário, preço, prazo). A primeira da busca entra sempre; outra, só se o cliente a citou pelo nome ou pediu o bloco inteiro | Nenhuma clara: lacuna de cobertura |
+| Tenho tudo o que foi pedido? | O atributo pedido (preço, prazo, horário, endereço, telefone, garantia, pagamento) contra o texto da entrada; se falta, um bloco próprio da base ("Garantia") | **Parcial:** diz o que tem, nomeia o que falta e pergunta se pode transferir |
+| A resposta muda com algo que ele não disse? | As entradas do mesmo tema, com o parêntese do título ("Horário (Centro)", "Horário (Shopping)"), contra o que o cliente já disse na conversa | Ponta `a_esclarecer`: pergunta, com as opções que a base tem |
+| Já respondi isso? | `fatos_ditos` do assunto: a mesma pergunta com a mesma resposta | Segunda vez: a mesma resposta, marcada para ser explicada de outro jeito. Terceira: o assunto vai para a equipe |
 | O que falta neste assunto? | Pontas abertas (dados do `pedir:` ainda vazios, dúvidas) | O assunto continua ativo |
+
+O Investigar pergunta à base o que existe sobre o assunto e cruza com o que o cliente pediu; não pergunta só se o dado pedido existe.
+
+**Responder com o que tem (decisão de 30/12/2026).** Substitui duas regras: "não repete" (28/12) e "mesma entrada do turno anterior: transfere" (03/12).
+- **Falta uma parte.** "Qual o preço e o prazo da trena?", e a base só tem o preço: o chatbot diz o preço, diz que o prazo não tem aqui e pergunta se pode transferir. A parte que falta é lacuna de cobertura e vai na nota.
+- **Pergunta de opção só quando muda a resposta.** Se o que o cliente não disse não muda nada, ou se ele já disse, responde direto. As opções saem da **base em dia**, nunca do que a busca trouxe: se a busca só achou o horário do Centro, o do Shopping existe do mesmo jeito. Opção sem dado não é oferecida. Uma pergunta por vez.
+- **Pedido amplo vira resposta,** com até três itens; o resto sai quando ele perguntar. O chatbot não devolve uma lista perguntando o que ele quer saber.
+- **Pergunta repetida.** Quem repete provavelmente não entendeu a primeira explicação; não é lacuna. É repetida a pergunta com o mesmo pedido e a mesma resposta, ainda que com outras palavras do mesmo atributo ("quanto custa", "qual o valor"). "Abre sábado?" e depois "e domingo?" são duas perguntas, mesmo que a resposta seja o mesmo bloco.
+- **Nada é dito fora da base:** nem o preço parecido, nem o prazo "de costume", nem o próximo passo que não está escrito.
+
+O código pronto está em `modelos/execucao/app/investigar.py`, com um caso por situação em `tests/casos/investigar/` (CB-017 a CB-031).
 
 Regras:
 - **Só um assunto fica ativo**; os outros ficam abertos, na ordem do cliente, e são anunciados ("depois vejo o cancelamento com você"). Dúvida no meio do assunto ativo vira ponta nele.
@@ -170,7 +186,7 @@ Toda pergunta que sai para o cliente, de qualquer autor (narrador, atendente pel
 |---|---|---|---|
 | `coleta` | Pedir um dado do `pedir:` | valor do parser → preenche a ponta; "não sei", "não tenho" → opcional pula, obrigatório explica por que precisa | o parser do dado; "nao sei", "nao tenho", "agora nao" |
 | `escolha` | Opções numeradas (campo de opção, assunto, ponta `a_esclarecer`) | opção → abre ou preenche | número, ordinal ("a segunda"), texto exato, abreviação única |
-| `check_de_fechamento` | "Posso ajudar em algo mais?" ao fim de um assunto | `nada_mais` → fecha o assunto (e anuncia a equipe, se ele é dela); `faltou_algo` → pergunta o que faltou | `nada_mais`: "nao", "so isso", "era isso", "obrigado", "ok", "pode passar"; `faltou_algo`: "faltou", "tem mais", "e tambem" |
+| `check_de_fechamento` | "Posso ajudar em algo mais?" ao fim de um assunto; "ficou alguma dúvida?" depois de explicar de novo | `nada_mais` → fecha o assunto (e anuncia a equipe, se ele é dela); `faltou_algo` → pergunta o que faltou | `nada_mais`: "nao", "so isso", "era isso", "obrigado", "ok", "pode passar"; `faltou_algo`: "sim", "faltou", "tem mais", "e tambem" |
 | `confirmacao_transferencia` | "Posso transferir você?" | `aceitou` → transfere; `recusou` → mantém e volta ao check | `aceitou`: "sim", "pode", "ok", "tudo bem", "pode sim", "claro"; `recusou`: "nao", "ainda nao", "espera" |
 | `confirmacao_dados` | Confirmar os dados antes de transferir, quando o assunto pede | `aceitou` → segue; `corrigiu` → refaz a ponta | `aceitou`: "sim", "isso", "correto"; `corrigiu`: valor novo pelo parser |
 | `motivo` | Pedido de pessoa ou reclamação sem motivo | trecho com termo de assunto → abre o assunto; insistiu → transfere para o setor geral | — (ligação pelo A1 ou pelo A4) |
@@ -191,11 +207,11 @@ A guarda é conferida **no estado**, nunca na leitura. As guardas do porte P sã
 |---|---|---|
 | T0 | Cortesia sem expectativa ("obrigado" solto) | Gravada; sem efeito no estado |
 | T1 | Ponta `aberta` → `respondida` | Entrada da base escolhida pelo Investigar, gravada em `fatos_ditos` antes do envio |
-| T2 | Pedido amplo → ponta `a_esclarecer` | Duas ou mais entradas claras; a pergunta de escolha sai do catálogo com as opções da base |
+| T2 | Pergunta → ponta `a_esclarecer` | Duas ou mais entradas do mesmo tema, com respostas diferentes, e o cliente não disse qual; a pergunta de escolha sai do catálogo com as opções da base |
 | T3 | Assunto `ativo` → `resolvido` | Nenhuma ponta aberta **e** `check_de_fechamento` respondido `nada_mais` por ligação conferida; pergunta ou pedido no mesmo turno vence o fecho |
 | T4 | Coleta do assunto | Um dado do `pedir:` por vez; valor só pelo parser; dado corrigido substitui o anterior |
 | T5 | Anúncio da transferência ("posso transferir você?", "vou passar para o Financeiro") | Nenhum assunto da IA aberto e há assunto `para_equipe` |
-| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados |
+| T6 | Transferência | Aceite registrado na expectativa `confirmacao_transferencia` por ligação conferida; ou T6b: pedido explícito de pessoa (A4), com o motivo da regra 2 da seção 9; ou assunto marcado `abertura: reclamacao` com os dados coletados; ou não há nada a dizer: solicitação única sem resposta (regra 3 da seção 9) ou terceira vez da mesma pergunta |
 | T7 | Encerramento | Nenhum assunto aberto e nenhum para a equipe |
 | T8 | Limite de esclarecimentos | Três esclarecimentos seguidos sem avanço, ou o 3º dado inválido → para de perguntar e transfere |
 
@@ -231,7 +247,7 @@ Fontes (consultadas em 28/12/2026): [Langfuse — Data model](https://langfuse.c
 Nada vai ao cliente em produção antes de testado e auditado. A ordem:
 1. **Registro e Langfuse primeiro** (O18): o turno passa a gravar a tradução, a leitura e a decisão no formato da seção 8.7, ainda com a máquina antiga.
 2. **Termos e catálogo:** `termos:` em cada linha de `### ASSUNTOS` (seção 4.1.1); o parser aceita e confere (CB-016).
-3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-016 verdes na suíte, com a tradução dada.
+3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-031 verdes na suíte, com a tradução dada.
 4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir.
 5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
 6. **Base de teste, piloto e go-live**, como na Etapa 0.

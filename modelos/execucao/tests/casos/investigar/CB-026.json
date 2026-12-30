@@ -1,0 +1,35 @@
+{
+ "id": "CB-026",
+ "titulo": "Duas perguntas, uma sem resposta: responde a que sabe e pede para transferir (regra de 03/12)",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "quanto custa a trena?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.95
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena"
+      ]
+     }
+    },
+    {
+     "cliente": "vocês alugam?",
+     "ja_disse": [],
+     "busca": {
+      "garantia": 0.2
+     },
+     "esperado": {
+      "desfecho": "sem_resposta",
+      "respostas": []
+     }
+    }
+   ],
+   "passo": "pedir_confirmacao_transferencia"
+  }
+ ]
+}

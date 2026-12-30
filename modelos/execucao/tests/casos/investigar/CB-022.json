@@ -1,0 +1,59 @@
+{
+ "id": "CB-022",
+ "titulo": "Pergunta repetida: na segunda vez explica de outro jeito, na terceira transfere",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "quanto custa a trena?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.95
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "mas qual o valor da trena mesmo?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.95
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena"
+      ],
+      "repetida": true
+     }
+    }
+   ],
+   "passo": "explicar_de_novo"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "não entendi, quanto é a trena?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.95
+     },
+     "esperado": {
+      "desfecho": "insistiu",
+      "respostas": []
+     }
+    }
+   ],
+   "passo": "transferir"
+  }
+ ]
+}

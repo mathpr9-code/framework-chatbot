@@ -206,8 +206,9 @@ Cada uma é investigada sozinha no SOBRE e recebe um **desfecho**, decidido pelo
 
 | Desfecho | Quando (código) | O que a máquina faz |
 |---|---|---|
-| `respondida` | o extrator apontou uma entrada entre os candidatos **daquela pergunta** e o verificador confirmou; não é a mesma entrada do turno anterior | responde com a entrada |
-| `sem_resposta` | "nenhuma", id fora dos candidatos, ou a mesma entrada respondida no turno anterior; e a solicitação não é um assunto configurado | avisa que a equipe trata; leva à transferência (regra abaixo) |
+| `respondida` | o extrator apontou uma entrada entre os candidatos **daquela pergunta** e o verificador confirmou | responde com a entrada; pergunta repetida: na segunda vez explica de outro jeito, na terceira transfere (30/12/2026, framework 8.4) |
+| `parcial` | a base tem só uma parte do que foi pedido (30/12/2026) | diz o que tem, nomeia o que falta e pergunta "posso te transferir?" |
+| `sem_resposta` | "nenhuma", id fora dos candidatos, ou a mesma pergunta pela terceira vez; e a solicitação não é um assunto configurado | avisa que a equipe trata; leva à transferência (regra abaixo) |
 | `fora_do_negocio` | `fora_do_negocio` | recusa curta, cordial; não transfere por causa dela |
 | `assunto` | a solicitação é um assunto de `### ASSUNTOS` e não tem entrada no SOBRE | segue o assunto como hoje (pede os dados dele, "algo mais?", transfere ao setor dele) |
 | `aguardando_confirmacao` | sem resposta, e a IA perguntou "posso te transferir?" | espera o sim ou o não |
@@ -218,7 +219,7 @@ Cada uma é investigada sozinha no SOBRE e recebe um **desfecho**, decidido pelo
    a posição e a pergunta aberta continuam como hoje.
 2. **Uma solicitação só, sem resposta:** "não tenho essa informação", nomeando o assunto, e transfere no mesmo turno
    (como hoje), com a dúvida **no payload do narrador** (hoje ela só vai à nota: bug do `_transferir`) e na nota.
-3. **Mais de uma, e alguma sem resposta:** responde as que sabe, avisa que as outras a equipe trata, e pergunta
+3. **Uma respondida em parte, ou mais de uma e alguma sem resposta:** responde as que sabe, avisa que as outras a equipe trata, e pergunta
    "posso te transferir?" (pergunta aberta `sim_nao`, posição `aguardando_confirmacao`). Sim → `transferida` para o
    setor do assunto em andamento, ou o setor geral; a nota lista todas as solicitações e o desfecho de cada uma. Não →
    `oferecendo_ajuda` ("posso ajudar em algo mais?"), e as sem resposta ficam registradas para a nota do fim.

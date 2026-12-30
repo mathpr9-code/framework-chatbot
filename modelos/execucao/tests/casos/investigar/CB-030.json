@@ -1,0 +1,41 @@
+{
+ "id": "CB-030",
+ "titulo": "O cliente só diz que não entendeu: explica de outro jeito a última resposta",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "quanto custa a trena?",
+     "ja_disse": [],
+     "busca": {
+      "produtos_trena": 0.95
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  },
+  {
+   "perguntas": [
+    {
+     "cliente": "não entendi",
+     "ja_disse": [],
+     "busca": {},
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "produtos_trena"
+      ],
+      "repetida": true
+     }
+    }
+   ],
+   "passo": "explicar_de_novo"
+  }
+ ]
+}

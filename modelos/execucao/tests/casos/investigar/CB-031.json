@@ -1,0 +1,26 @@
+{
+ "id": "CB-031",
+ "titulo": "A primeira da busca nunca sai, mesmo que o cliente cite outra resposta pelo nome (erro achado na contraprova de 30/12)",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "se quebrar o nível vocês trocam?",
+     "ja_disse": [],
+     "busca": {
+      "garantia": 0.95,
+      "produtos_nivel": 0.85
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "garantia",
+       "produtos_nivel"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

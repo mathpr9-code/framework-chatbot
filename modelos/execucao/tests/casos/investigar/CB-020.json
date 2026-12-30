@@ -1,0 +1,25 @@
+{
+ "id": "CB-020",
+ "titulo": "O cliente já disse a unidade: responde direto, sem perguntar",
+ "turnos": [
+  {
+   "perguntas": [
+    {
+     "cliente": "que horas abre no centro?",
+     "ja_disse": [],
+     "busca": {
+      "horario_centro": 0.92,
+      "horario_shopping": 0.9
+     },
+     "esperado": {
+      "desfecho": "respondida",
+      "respostas": [
+       "horario_centro"
+      ]
+     }
+    }
+   ],
+   "passo": "responder_duvida"
+  }
+ ]
+}

@@ -119,7 +119,7 @@ Valores iniciais (limites e prazos) são propostos no plano e aprovados pelo res
 
 | Campo | Sinal independente | Na faixa ambígua |
 |---|---|---|
-| Resposta da base | Escolhida pelo Investigar: nota do reranker, códigos exatos e o atributo pedido no trecho (seção 8.4) | Ponta `a_esclarecer` (pergunta qual das opções da base) ou lacuna de cobertura: "não tenho essa informação" e o assunto vai para a equipe |
+| Resposta da base | Escolhida pelo Investigar: nota do reranker, códigos exatos e o atributo pedido no trecho (seção 8.4) | Lacuna de cobertura: "não tenho essa informação" e o assunto vai para a equipe |
 | Assunto | Âncora: termo do assunto (`termos:` em `### ASSUNTOS`) escrito no trecho (A1) | Marca não conferida (o apontador escolheu na lista fechada): a IA diz o que entendeu ou pergunta ("é sobre a segunda via do boleto?"); não transfere nem coleta até o cliente confirmar |
 | Fora do negócio | Notas contra a base e contra os assuntos | Trata como pergunta sem resposta |
 | Separação de pedidos | Código, pelos conectores da frase | Considera um pedido só |
