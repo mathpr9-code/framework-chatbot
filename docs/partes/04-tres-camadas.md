@@ -194,7 +194,11 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 
 1. **Medição da tradução** (`scripts/medir_traducao.py`): roda o extrator N vezes (padrão 5) sobre cada item do gold set e compara trecho a trecho com o que a pessoa marcou. Mede acerto exato (todos os trechos e atos iguais), acerto por trecho, cobertura da mensagem e estabilidade entre as passagens. Quem chama o modelo é uma função do projeto; o resultado vai para `clientes/<slug>/medicoes/<data>/` e para o experimento do Langfuse (seção 8.7). Serve para escolher o modelo do extrator e para provar mudança no prompt dele.
 2. **Medição da ligação:** sobre o mesmo gold set, quantas ligações saem com âncora, quantas como marca não conferida e quantas no assunto errado. Marca não conferida demais → faltam termos (4.1.1); assunto errado → termo genérico ou repetido. Meta de partida: assunto errado com âncora em no máximo 1% das mensagens.
-3. **Replay das conversas registradas** (`scripts/replay.py`): passa conversas já registradas (a tradução e os apontamentos guardados no registro do turno) de novo pelo núcleo, fora do ar e sem modelo, e lista onde o movimento, a guarda ou a ligação mudou. **Vem antes de qualquer mudança em produção:** cada divergência é explicada e vira caso na suíte antes de a mudança subir.
+3. **Replay das conversas registradas** (`scripts/replay.py`): passa conversas já registradas (a tradução e os apontamentos guardados no registro do turno) de novo pelo núcleo, fora do ar e sem modelo, e lista onde o movimento, a guarda ou a ligação mudou. **Vem antes de qualquer mudança em produção:** cada divergência é explicada e vira caso na suíte antes de a mudança subir. Regras da rodada (decisão de 30/12/2026):
+   - **Em lote, com registro.** Roda todas as conversas da pasta e grava em `docs/evals/rodadas/` o commit, a base (com a soma), os turnos lidos, rodados e pulados e as divergências. Rodada sem registro não conta.
+   - **Turno pulado reprova,** com o motivo. Sem a tradução da época, o turno não roda, e o resto daquela conversa também sai como pulado, porque o estado já não é o mesmo. Rodada que não comparou nada também reprova.
+   - **As conversas são do projeto,** em `clientes/<slug>/replay/`, no repositório privado dele, com o dado pessoal trocado por um fictício válido (CPF com dígito certo: `***` o parser recusaria). O framework traz só o mecanismo, o formato (`docs/evals/FORMATO.md`) e um exemplo inventado. A mensagem do cliente não vai para o registro da rodada.
+   - **O núcleo é do projeto:** uma função `(estado, turno) → (estado, decisão)`. Projeto sem conversa registrada começa pela suíte de casos e passa a ter replay quando o registro do turno estiver no ar.
 4. **Formato de partida do gold set**, um item por turno:
 
    ```json
@@ -212,6 +216,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 python -m pytest -q                                                   # sem IA, a cada mudança de código
 python scripts/rodar_casos.py                                         # com os modelos reais
 python scripts/rodar_casos.py --narrador=<modelo> --raciocinio=low    # comparar um papel
+python scripts/replay.py clientes/<slug>/replay --nucleo app.maquina:replay   # conversas registradas, sem modelo
 python scripts/medir_rag.py --limite=30                               # amostra da busca
 python scripts/medir_rag.py                                           # etapa 1 completa
 python scripts/medir_rag.py --embeddings=<a>,<b> --rerankers= --extrator=<a>:sem,<a>:<reranker>   # etapa 2

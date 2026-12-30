@@ -1,0 +1,4 @@
+{"conversa": "c1", "mensagem": "quero a segunda via do boleto", "traducao": [{"trecho": "quero a segunda via do boleto", "ato": "pedido"}], "movimento": "ask", "guarda": "T5", "ligacoes": ["Segunda via"]}
+{"conversa": "c2", "mensagem": "vocês abrem sábado?", "traducao": [{"trecho": "vocês abrem sábado?", "ato": "pergunta"}], "movimento": "answer"}
+{"conversa": "c1", "autor": "equipe", "mensagem": "Pode me passar o CPF, por favor?"}
+{"conversa": "c1", "mensagem": "529.982.247-25", "traducao": [], "movimento": "transfer", "guarda": "T3", "ligacoes": ["Segunda via"]}

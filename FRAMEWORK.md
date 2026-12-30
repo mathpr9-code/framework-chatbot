@@ -480,7 +480,11 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 
 1. **Medição da tradução** (`scripts/medir_traducao.py`): roda o extrator N vezes (padrão 5) sobre cada item do gold set e compara trecho a trecho com o que a pessoa marcou. Mede acerto exato (todos os trechos e atos iguais), acerto por trecho, cobertura da mensagem e estabilidade entre as passagens. Quem chama o modelo é uma função do projeto; o resultado vai para `clientes/<slug>/medicoes/<data>/` e para o experimento do Langfuse (seção 8.7). Serve para escolher o modelo do extrator e para provar mudança no prompt dele.
 2. **Medição da ligação:** sobre o mesmo gold set, quantas ligações saem com âncora, quantas como marca não conferida e quantas no assunto errado. Marca não conferida demais → faltam termos (4.1.1); assunto errado → termo genérico ou repetido. Meta de partida: assunto errado com âncora em no máximo 1% das mensagens.
-3. **Replay das conversas registradas** (`scripts/replay.py`): passa conversas já registradas (a tradução e os apontamentos guardados no registro do turno) de novo pelo núcleo, fora do ar e sem modelo, e lista onde o movimento, a guarda ou a ligação mudou. **Vem antes de qualquer mudança em produção:** cada divergência é explicada e vira caso na suíte antes de a mudança subir.
+3. **Replay das conversas registradas** (`scripts/replay.py`): passa conversas já registradas (a tradução e os apontamentos guardados no registro do turno) de novo pelo núcleo, fora do ar e sem modelo, e lista onde o movimento, a guarda ou a ligação mudou. **Vem antes de qualquer mudança em produção:** cada divergência é explicada e vira caso na suíte antes de a mudança subir. Regras da rodada (decisão de 30/12/2026):
+   - **Em lote, com registro.** Roda todas as conversas da pasta e grava em `docs/evals/rodadas/` o commit, a base (com a soma), os turnos lidos, rodados e pulados e as divergências. Rodada sem registro não conta.
+   - **Turno pulado reprova,** com o motivo. Sem a tradução da época, o turno não roda, e o resto daquela conversa também sai como pulado, porque o estado já não é o mesmo. Rodada que não comparou nada também reprova.
+   - **As conversas são do projeto,** em `clientes/<slug>/replay/`, no repositório privado dele, com o dado pessoal trocado por um fictício válido (CPF com dígito certo: `***` o parser recusaria). O framework traz só o mecanismo, o formato (`docs/evals/FORMATO.md`) e um exemplo inventado. A mensagem do cliente não vai para o registro da rodada.
+   - **O núcleo é do projeto:** uma função `(estado, turno) → (estado, decisão)`. Projeto sem conversa registrada começa pela suíte de casos e passa a ter replay quando o registro do turno estiver no ar.
 4. **Formato de partida do gold set**, um item por turno:
 
    ```json
@@ -498,6 +502,7 @@ Este anexo é o "como fazer" de quem vai rodar a medição num cliente novo ou t
 python -m pytest -q                                                   # sem IA, a cada mudança de código
 python scripts/rodar_casos.py                                         # com os modelos reais
 python scripts/rodar_casos.py --narrador=<modelo> --raciocinio=low    # comparar um papel
+python scripts/replay.py clientes/<slug>/replay --nucleo app.maquina:replay   # conversas registradas, sem modelo
 python scripts/medir_rag.py --limite=30                               # amostra da busca
 python scripts/medir_rag.py                                           # etapa 1 completa
 python scripts/medir_rag.py --embeddings=<a>,<b> --rerankers= --extrator=<a>:sem,<a>:<reranker>   # etapa 2
@@ -900,7 +905,7 @@ Nada vai ao cliente em produção antes de testado e auditado. A ordem:
 1. **Registro e Langfuse primeiro** (O18): o turno passa a gravar a tradução, a leitura e a decisão no formato da seção 8.7, ainda com a máquina antiga.
 2. **Termos e catálogo:** `termos:` em cada linha de `### ASSUNTOS` (seção 4.1.1); o parser aceita e confere (CB-016).
 3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-031 verdes na suíte, com a tradução dada.
-4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir.
+4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir, e turno pulado reprova (anexo 4.4.1 D).
 5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
 6. **Base de teste, piloto e go-live**, como na Etapa 0.
 
@@ -1318,6 +1323,7 @@ chatbot-service/   (repositório do serviço)
 │   ├── perguntas-ouro.jsonl      perguntas reais do público, com a entrada certa (seções 10.1 e 11.2)
 │   ├── referencia/               conversas anonimizadas e padrao-de-tom.md (seção 11.2)
 │   ├── medicoes/<data>/          cada rodada: critério, comando e resultado (seção 4.4)
+│   ├── replay/*.jsonl            conversas registradas, com dado fictício (anexo 4.4.1 D)
 │   ├── parametros.md             parâmetros dos blocos (imagem, buffer, fila de falha)
 │   ├── canvas-chatbot.excalidraw.json   cópia do quadro, preenchida
 │   └── gate-0.md                 checklist assinado e onde a sessão parou
@@ -1676,7 +1682,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (350 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (364 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), o replay em lote (`scripts/replay.py`, `docs/evals/FORMATO.md`, `tests/test_replay.py`; anexo 4.4.1 D), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 
@@ -1753,7 +1759,7 @@ de segurança e arquivo solto são onde o remendo se esconde. É a árvore do fr
 │   ├── plano-ativo.json, historico.md, pendencias.md
 │   ├── plans/, decisoes/, architecture/, blocks/, contratos/, agents/
 │   ├── data/                           modelo de dados
-│   ├── evals/rodadas/                  registro de cada rodada de medição do serviço
+│   ├── evals/                          FORMATO.md; rodadas/: registro de cada rodada de medição e de replay
 │   ├── auditorias/                     registro da auditoria antes do deploy
 │   └── framework/                      o framework, para consulta
 ├── scripts/

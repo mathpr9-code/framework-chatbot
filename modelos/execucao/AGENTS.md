@@ -54,7 +54,7 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
     a 11.3; skill `.claude/skills/hospitalidade-conversacional/`).
 11. Todo erro vira caso da suíte antes da correção; nada sai com a suíte vermelha. Langfuse Cloud em todo turno
     (sessão, trace, observações, `agente_id`, oito scores, prompts por rótulo); replay das conversas registradas antes
-    de mudança em produção (O18, seção 8.7, anexo 4.4.1).
+    de mudança em produção, com registro da rodada; turno pulado reprova (O18, seção 8.7, anexo 4.4.1).
 12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
 13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
     verdes; publicação só no estado `autorizado` (seção 15).
@@ -86,6 +86,7 @@ python .claude/hooks/trava.py conferir-passo .     # proposta, causa e remendo (
 python .claude/hooks/trava.py conferir .           # plano, instruções e referências
 python scripts/conferir_arvore.py                  # cada coisa no seu lugar (seção 15.8)
 python -m app.base clientes/<slug>                 # alcance: toda pergunta chega a uma resposta em dia (10.2)
+python scripts/replay.py clientes/<slug>/replay --nucleo app.maquina:replay   # conversas registradas (4.4.1 D)
 python scripts/trazer_framework.py --conferir      # a cópia do framework é a original
 git config core.hooksPath .githooks                # uma vez por clone: liga a trava do Git
 ```

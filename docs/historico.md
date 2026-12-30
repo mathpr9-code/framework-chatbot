@@ -51,3 +51,7 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Casos CB-017 a CB-031, escritos antes do código (`modelos/execucao/tests/casos/investigar/`).
   - Prova: 350 provas verdes (antes, 332).
   - Contraprova com 834 perguntas-ouro das três empresas fictícias do serviço, com a resposta certa em primeiro na busca e três vizinhas de nota alta: a primeira versão deixava a certa de fora em 82; virou o caso CB-031 e, corrigida na causa, deixa em 1 (código de produto numa pergunta sobre a ficha dele). Nenhuma "falta" inventada.
+- **30/12/2026, D6: replay em lote com registro da rodada.**
+  - Decisão: `docs/decisoes/2026-12-30-replay-em-lote.md`; texto: anexo 4.4.1 D, seções 8.8, 12.2 e 15.8.
+  - Prova: 364 provas verdes (antes, 350), com conversa inventada: rodada completa aprovada; turno pulado, divergência, linha ilegível e rodada vazia reprovadas.
+  - Contraprova: os 141 turnos da suíte do serviço passaram pela máquina dele com este script, sem pulado nem divergência; com um movimento trocado de propósito, a rodada reprovou e apontou o turno.

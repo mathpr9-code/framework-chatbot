@@ -44,6 +44,7 @@ chatbot-service/   (repositório do serviço)
 │   ├── perguntas-ouro.jsonl      perguntas reais do público, com a entrada certa (seções 10.1 e 11.2)
 │   ├── referencia/               conversas anonimizadas e padrao-de-tom.md (seção 11.2)
 │   ├── medicoes/<data>/          cada rodada: critério, comando e resultado (seção 4.4)
+│   ├── replay/*.jsonl            conversas registradas, com dado fictício (anexo 4.4.1 D)
 │   ├── parametros.md             parâmetros dos blocos (imagem, buffer, fila de falha)
 │   ├── canvas-chatbot.excalidraw.json   cópia do quadro, preenchida
 │   └── gate-0.md                 checklist assinado e onde a sessão parou
