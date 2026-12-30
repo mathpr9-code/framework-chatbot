@@ -907,7 +907,7 @@ Nada vai ao cliente em produção antes de testado e auditado. A ordem:
 3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-031 verdes na suíte, com a tradução dada.
 4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir, e turno pulado reprova (anexo 4.4.1 D).
 5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
-6. **Base de teste, piloto e go-live**, como na Etapa 0.
+6. **Base de teste, piloto e go-live**, como na Etapa 0, com a auditoria do commit aprovada (seção 15.3).
 
 ## 9. Regras de transferência (ordem fixa; vale a primeira)
 
@@ -1490,7 +1490,7 @@ Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o 
 - [ ] Verificador de entrada e de saída de cada LLM conferido com os casos do cliente; nenhum campo de julgamento ou decisão no schema do extrator (seção 3.2, O17)
 - [ ] Obrigatórios O1 a O18 verdes na versão do serviço que vai atender o cliente (seção 3.1)
 - [ ] Decisões de julgamento por sinais em três faixas, com limiares calibrados nos conjuntos-ouro e o caminho seguro de cada campo; estabilidade de pelo menos 99% em cinco passagens (seção 3.3)
-- [ ] Execução com CLAUDE.md curto, plano ativo e travas T1 a T5 instaladas e provadas; o passo de go-live no estado `autorizado` (seção 15)
+- [ ] Execução com CLAUDE.md curto, plano ativo e travas T1 a T5 instaladas e provadas; auditoria aprovada no commit que vai subir (`python scripts/auditar.py`) e o passo de go-live no estado `autorizado` (seção 15)
 - [ ] Decisões do cliente tomadas no quadro e registradas (seção 4.3): conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados
 - [ ] Prazo de guarda dos dados combinado com o cliente (O10)
 - [ ] Segredos e credenciais fora do Git (dotenvx), sem dado pessoal real nos arquivos do cliente
@@ -1587,7 +1587,7 @@ Cada passo tem: `id`, `titulo`, `tipo`, `proposta`, `arquivos_permitidos` (padr�
 | `ferramentas_permitidas` | Nomes das ferramentas que agem fora do repositório (MCP que muda, banco, n8n, envio por HTTP), com `*` se preciso | Opcional; sem listar, a T2 bloqueia |
 | `causa` | `etapa` (onde o erro nasceu: etapa 1 a 6 do turno ou passo 1 a 8 da máquina), `fronteira` (F3, F4, F4b, F5, F8, F9), `rastro` (id do trace no Langfuse ou do registro do turno) | Passo `correcao`; o commit precisa trazer caso novo ou alterado em `tests/casos/` ou `tests/` |
 
-O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verde), `exigem_autorizacao` (comandos de publicação), `comandos_proibidos` (textos que nenhum comando pode citar, como um script antigo de autorização), `protegidos_do_projeto` (arquivos que só o responsável muda, além dos da T2) e `mudancas` (cada troca de plano, com data, qual substituiu qual e quem aprovou).
+O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verde), `exigem_autorizacao` (comandos de publicação), `exigem_auditoria` (comandos de go-live, que pedem também a auditoria do commit), `replay` (onde estão as conversas registradas e qual função é o núcleo, ou `null` quando não há), `comandos_proibidos` (textos que nenhum comando pode citar, como um script antigo de autorização), `protegidos_do_projeto` (arquivos que só o responsável muda, além dos da T2) e `mudancas` (cada troca de plano, com data, qual substituiu qual e quem aprovou).
 
 **Estados de um passo:**
 
@@ -1596,7 +1596,7 @@ O plano tem ainda `passo_ativo`, `verificacao` (o comando que precisa ficar verd
 | `planejado` | Aprovado no plano. Quando é o `passo_ativo`, o agente pode editar os arquivos dele | Responsável (estado e `passo_ativo`) |
 | `implementado` | Código feito e testes unitários verdes | Responsável, ao ver a evidência |
 | `validado` | Robustez, replay e estabilidade aprovados | Responsável, ao ver a evidência |
-| `autorizado` | Documentação atualizada e aprovação expressa para publicar | Responsável |
+| `autorizado` | Auditoria aprovada, documentação atualizada e aprovação expressa para publicar | Responsável, ao ler o registro da auditoria |
 
 Os estados são os mesmos do framework de IA (unificados em 09/12/2026). Só o responsável muda o estado e o `passo_ativo`; o agente mostra a evidência e para. Isso impede que testes verdes sejam lidos como autorização para publicar. Um passo ativo por vez; passo implementado só volta a ser editado se o responsável o devolver a `planejado`.
 
@@ -1616,10 +1616,18 @@ Os estados são os mesmos do framework de IA (unificados em 09/12/2026). Só o r
 | Trava | Onde | O que bloqueia |
 |---|---|---|
 | **T1** Plano ativo | `docs/plano-ativo.json` | É a fonte de cada trava: sem passo ativo no estado `planejado`, nada se edita; plano ilegível, tudo para |
-| **T2** Hooks do Claude Code | `.claude/settings.json`, `.claude/hooks/trava.py` (a regra) e `.claude/hooks/leitor.py` (lê o comando) | Edição sem o `autorizo` no passo ou fora dos arquivos dele; qualquer edição no plano, no AGENTS.md, no CLAUDE.md, nas próprias travas e em `.git/`; o mesmo pelo terminal, em Bash, PowerShell e Monitor: comando que escreve passa pela mesma regra da edição; ferramenta que age fora do repositório (MCP que muda, banco, n8n, envio por HTTP) que não esteja em `ferramentas_permitidas` do passo; comandos que contornam trava (`--no-verify`, `git commit -n`, `core.hooksPath`, `disableAllHooks`, push forçado, `reset --hard`); `.env.keys` em comando, leitura ou busca, também quando o comando chega a ele sem citar o nome (curinga, lista da pasta, laço, `find`); publicação (todo `git push`, deploy) sem o passo `autorizado` |
+| **T2** Hooks do Claude Code | `.claude/settings.json`, `.claude/hooks/trava.py` (a regra) e `.claude/hooks/leitor.py` (lê o comando) | Edição sem o `autorizo` no passo ou fora dos arquivos dele; qualquer edição no plano, no AGENTS.md, no CLAUDE.md, nas próprias travas e em `.git/`; o mesmo pelo terminal, em Bash, PowerShell e Monitor: comando que escreve passa pela mesma regra da edição; ferramenta que age fora do repositório (MCP que muda, banco, n8n, envio por HTTP) que não esteja em `ferramentas_permitidas` do passo; comandos que contornam trava (`--no-verify`, `git commit -n`, `core.hooksPath`, `disableAllHooks`, push forçado, `reset --hard`); `.env.keys` em comando, leitura ou busca, também quando o comando chega a ele sem citar o nome (curinga, lista da pasta, laço, `find`); publicação (todo `git push`, deploy) sem o passo `autorizado`; go-live (deploy) sem a auditoria aprovada do commit; escrita à mão em `docs/auditorias/` |
 | **T3** Hooks do Git | `.githooks/` (`git config core.hooksPath .githooks`) | Commit com a verificação vermelha, com arquivo fora do passo, sem a linha `Passo: <id>` na mensagem, ou com co-autoria que não seja a do próprio autor (uma linha `Co-Authored-By` com o nome e o e-mail do autor; nenhuma do agente, sem link de sessão nem assinatura de ferramenta). Pela regra 16: `ruff check` sujo (regras no `pyproject.toml`); e, pelo `trava.py conferir-passo --staged`, passo ativo sem `proposta` completa ou sem o `autorizo`, passo `correcao` sem `causa` ou sem caso novo ou alterado em `tests/casos/` ou `tests/`, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, workaround, gambiarra) ou `except …: pass` em `app/` ou `src/` |
 | **T4** Testes das travas | `tests/test_travas.py` e `tests/test_comandos.py` | Prova, com a entrada real que o Claude Code manda ao hook, que cada trava bloqueia o que deve e deixa passar o resto; confere o plano e o tamanho do CLAUDE.md. Testes de arquitetura do projeto (por exemplo, nenhum campo de julgamento no schema do extrator) entram aqui também |
 | **T5** CI no GitHub | `.github/workflows/travas.yml` | Repete a conferência, a regra 16 (com os arquivos do último commit), o `ruff` e os testes a cada push, fora do alcance do agente; com proteção de branch (quando o plano da conta permite), nada entra na principal com a T5 vermelha |
+
+**Auditoria antes do go-live (decisão de 30/12/2026).** Cada conferência existia sozinha, e nada impedia publicar sem ter rodado todas. Agora é um comando só, `python scripts/auditar.py`, com os critérios em `docs/auditorias/CRITERIOS.md`:
+
+- **O que confere:** tudo no commit; bibliotecas instaladas iguais ao `requirements.txt` e compatíveis entre si; nenhuma com vulnerabilidade conhecida (`pip-audit`); suíte inteira; `ruff`; Bandit; plano e instruções; passo ativo; árvore; teste de alcance de cada cliente (10.2); replay das conversas registradas (anexo 4.4.1 D).
+- **Registro por commit.** Com tudo verde, grava `docs/auditorias/AAAA-MM-DD-<commit>.json`. Um item vermelho e nada é gravado. O comando não tem opção para pular item. O agente roda a auditoria, mas não escreve o registro à mão.
+- **O go-live exige os dois:** a auditoria aprovada daquele commit e o passo `autorizado` pelo responsável, que o marca depois de ler o registro. Mudou um arquivo além dos registros e do plano, audita-se de novo.
+- **Onde trava:** a T2 recusa ao agente os comandos de `exigem_auditoria`; e o script de deploy começa por `python3 scripts/auditar.py --conferir || exit 1`, que vale também para o responsável, no servidor. `--conferir` só usa o Python e o Git.
+- **O que ela não prova:** o modelo, que se mede nas rodadas (seção 4.4), e o gate do cliente (12.7), que tem leitura humana.
 
 **Regra central:** mudança de escopo, passo novo ou plano novo depende de aprovação do responsável e entra como plano substituto (15.2), anotado em `mudancas`. O agente propõe na conversa; não tem como editar o plano.
 
@@ -1682,7 +1690,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (364 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), o replay em lote (`scripts/replay.py`, `docs/evals/FORMATO.md`, `tests/test_replay.py`; anexo 4.4.1 D), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (387 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), o replay em lote (`scripts/replay.py`, `docs/evals/FORMATO.md`, `tests/test_replay.py`; anexo 4.4.1 D), a auditoria (`scripts/auditar.py`, `docs/auditorias/CRITERIOS.md`, `tests/test_auditar.py`; seção 15.3), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 
@@ -1725,7 +1733,7 @@ saiba onde está cada coisa.
 | **pytest** | Suíte obrigatória: casos do turno, verificadores, travas (T4) e arquitetura. Verde antes de todo commit |
 | **Bandit** | Análise de segurança do código Python, no editor (extensão) e no CI (T5) |
 | **ruff** | Código limpo (regra 16), com as regras fixadas no `pyproject.toml`, iguais às do framework de IA; no pre-commit (T3) e no CI (T5) |
-| **`requirements.txt`** | Sempre presente, com versão fixa (`==`) em cada dependência; `pytest`, `bandit` e `ruff` sempre estão nele. Dependência nova entra no mesmo commit em que entra no código. O CI instala dele |
+| **`requirements.txt`** | Sempre presente, com versão fixa (`==`) em cada dependência; `pytest`, `bandit`, `ruff` e `pip-audit` (vulnerabilidade conhecida, na auditoria) sempre estão nele. Dependência nova entra no mesmo commit em que entra no código. O CI instala dele |
 | **`AGENTS.md`** e **`CLAUDE.md`** | Na raiz: o AGENTS.md com as regras de toda sessão e o mapa; o CLAUDE.md com `@AGENTS.md` na primeira linha. Juntos, até 200 linhas (15.1) |
 | **`docs/plans/`**, **`docs/decisoes/`**, **`docs/architecture/decisions/`**, **`docs/historico.md`**, **`docs/pendencias.md`** | Planos aprovados e handoff, decisões, ADR, passos concluídos e o que está em aberto (15.1) |
 | **`config/faixas.yaml`** | Limiares das três faixas por campo (3.3), calibrados e versionados |
@@ -1760,7 +1768,7 @@ de segurança e arquivo solto são onde o remendo se esconde. É a árvore do fr
 │   ├── plans/, decisoes/, architecture/, blocks/, contratos/, agents/
 │   ├── data/                           modelo de dados
 │   ├── evals/                          FORMATO.md; rodadas/: registro de cada rodada de medição e de replay
-│   ├── auditorias/                     registro da auditoria antes do deploy
+│   ├── auditorias/                     CRITERIOS.md e o registro de cada auditoria aprovada, por commit
 │   └── framework/                      o framework, para consulta
 ├── scripts/
 └── tests/casos/                        a suíte de erros (tests/error_suite/cases/ no framework de IA)

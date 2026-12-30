@@ -336,10 +336,17 @@ def test_copia_do_framework_e_protegida(projeto):
 
 
 def test_sessao_diz_onde_esta_o_framework_e_a_versao(projeto):
-    (projeto / "docs/framework").mkdir()
+    (projeto / "docs/framework").mkdir(exist_ok=True)      # no projeto real a cópia já está lá
     (projeto / "docs/framework/VERSAO").write_text("framework-chatbot " + "a" * 40 + "\n", encoding="utf-8")
     texto = contexto_da_sessao(projeto)
     assert "docs/framework/" in texto and "aaaaaaa" in texto
+
+
+def test_auditoria_roda_pelo_agente_e_nao_se_escreve_a_mao(projeto):
+    assert comando(projeto, "python scripts/auditar.py").returncode == 0
+    for caminho in ["scripts/auditar.py", "docs/auditorias/CRITERIOS.md", "docs/auditorias/2026-12-30-abc1234.json"]:
+        assert "protegido" in editar(projeto, caminho).stderr, caminho
+        assert comando(projeto, f"echo x > {caminho}").returncode == 2, caminho
 
 
 def test_registro_editavel_em_qualquer_passo_autorizado(projeto):
@@ -436,6 +443,15 @@ MSG = f"Ajuste\n\nPasso: 1\n\n{COAUTOR}"
 
 def test_passo_sem_proposta_recusa_o_commit(repo):
     passo_ativo_do(repo, proposta={"o_que": "algo", "por_que": "", "verificado": "", "testado": "", "impacto": ""})
+    assert commit(repo, "app/servico.py", MSG) != 0
+
+
+@pytest.mark.parametrize("registro", ["docs/auditorias/2026-12-30-abc1234.json", "docs/evals/rodadas/2026-12-30-replay-x.json"])
+def test_registro_de_auditoria_e_de_rodada_entra_em_qualquer_passo(repo, registro):
+    """O comando grava o registro depois do commit do código; numa correção, ele não traz caso novo."""
+    assert commit(repo, registro, MSG, conteudo="{}\n") == 0
+    passo_ativo_do(repo, tipo="correcao", causa=CAUSA)
+    assert commit(repo, registro, MSG, conteudo="{ }\n") == 0
     assert commit(repo, "app/servico.py", MSG) != 0
 
 

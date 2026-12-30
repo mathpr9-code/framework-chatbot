@@ -55,3 +55,8 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Decisão: `docs/decisoes/2026-12-30-replay-em-lote.md`; texto: anexo 4.4.1 D, seções 8.8, 12.2 e 15.8.
   - Prova: 364 provas verdes (antes, 350), com conversa inventada: rodada completa aprovada; turno pulado, divergência, linha ilegível e rodada vazia reprovadas.
   - Contraprova: os 141 turnos da suíte do serviço passaram pela máquina dele com este script, sem pulado nem divergência; com um movimento trocado de propósito, a rodada reprovou e apontou o turno.
+- **30/12/2026, D7: auditoria antes do go-live.**
+  - Decisão: `docs/decisoes/2026-12-30-auditoria-antes-do-go-live.md`; texto: seções 8.8, 12.7, 15.2, 15.3, 15.6 e 15.8.
+  - Prova: 387 provas verdes (antes, 364); cada item quebrado de propósito reprova sozinho.
+  - Auditoria inteira rodada num projeto limpo, com o `requirements.txt` instalado: aprovada, e o go-live só passou com ela e com o passo `autorizado`. O `pip-audit` reprovou uma biblioteca com vulnerabilidade conhecida.
+  - Defeito nosso achado por ela: num projeto com a cópia do framework (D3), um teste das travas quebrava. Corrigido.

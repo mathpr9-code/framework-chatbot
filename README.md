@@ -206,16 +206,18 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 | Trava | O que bloqueia |
 |---|---|
 | T1 Plano ativo | Sem passo em execução, nada se edita; plano ilegível, tudo para. Plano que muda é substituído em arquivo novo, nunca editado. No início da sessão, diz qual plano vale e avisa se o local está atrás do GitHub ou tem commits não enviados |
-| T2 Hooks do Claude Code | Edição sem o `autorizo` ou fora do passo, também pelo terminal, em Bash e em PowerShell (redirecionamento, `sed -i`, `cp`, `rm`, heredoc, `Set-Content`); ferramenta externa fora do passo (MCP que muda, banco, envio por HTTP); leitura das chaves; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar (todo `git push`, deploy) sem o passo `autorizado` |
+| T2 Hooks do Claude Code | Edição sem o `autorizo` ou fora do passo, também pelo terminal, em Bash e em PowerShell (redirecionamento, `sed -i`, `cp`, `rm`, heredoc, `Set-Content`); ferramenta externa fora do passo (MCP que muda, banco, envio por HTTP); leitura das chaves; mudança no plano, no CLAUDE.md e nas travas; `--no-verify`, `core.hooksPath`, push forçado; publicar (todo `git push`, deploy) sem o passo `autorizado`; go-live sem a auditoria aprovada do commit |
 | T3 Hooks do Git | Commit com testes vermelhos, com arquivo fora do passo, sem `Passo: <id>` na mensagem ou com co-autoria que não seja a do autor; e, pela regra 16, com `ruff` sujo, passo sem proposta ou sem o `autorizo`, correção sem causa ou sem caso novo na suíte, ou marcador de remendo (`TODO`, `FIXME`, `HACK`, `XXX`, gambiarra, `except …: pass`) no código |
 | T4 Testes das travas | Prova que cada trava bloqueia de verdade, com a entrada real do hook |
 | T5 CI no GitHub | Repete tudo fora do alcance do agente |
+
+**Auditoria antes do go-live** (seção 15.3): `python scripts/auditar.py` roda todas as conferências num comando e grava o registro do commit só com tudo verde; sem ele, o deploy é recusado.
 
 **Stack e estrutura padrão** (seção 15.8): Python, `pytest` obrigatório, Bandit (segurança do código, no editor e no CI), `ruff` (código limpo, regras no `pyproject.toml`) e `requirements.txt` com versão fixa; `CLAUDE.md` e `.claude/` (settings e hooks) na raiz, com `docs/plano-ativo.json`, `.githooks/`, `.github/workflows/`, `.vscode/` e `.gitignore`. O `tests/test_arquitetura.py` confere tudo isso.
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (364 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (387 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
 
 ## 8. O que tem aqui
 

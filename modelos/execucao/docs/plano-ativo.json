@@ -9,6 +9,11 @@
     "\\bdeploy\\b",
     "docker\\s+compose\\b.*\\bup\\b"
   ],
+  "exigem_auditoria": [
+    "\\bdeploy\\b",
+    "docker\\s+compose\\b.*\\bup\\b"
+  ],
+  "replay": null,
   "campos_do_passo": {
     "tipo": "construcao | correcao | medicao",
     "proposta": "obrigatória em todo passo: o_que, por_que, verificado, testado, impacto (regra 16; a T3 recusa commit sem ela)",
@@ -17,6 +22,8 @@
     "causa": "obrigatória em passo correcao: etapa (onde o erro nasceu: etapa 1 a 6 do turno ou passo 1 a 8 da máquina), fronteira (F3, F4, F4b, F5, F8, F9), rastro (id do trace no Langfuse ou do registro do turno); a T3 exige caso novo ou alterado em tests/casos/ ou tests/"
   },
   "campos_do_plano": {
+    "exigem_auditoria": "comandos de go-live: a T2 só os deixa passar com python scripts/auditar.py --conferir verde",
+    "replay": "obrigatório para a auditoria: base (pasta das conversas registradas) e nucleo (modulo:funcao), ou null quando não há conversas",
     "comandos_proibidos": "opcional: textos que nenhum comando pode citar (ex.: um script antigo de autorização)",
     "protegidos_do_projeto": "opcional: arquivos que só o responsável muda, além dos protegidos da T2",
     "mudancas": "cada troca de plano: em, o_que (qual plano substituiu qual, e a decisão) e aprovado_por; plano que muda é substituído em arquivo novo, nunca editado",

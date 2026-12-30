@@ -32,7 +32,9 @@ def comando_da_verificacao(cmd: str) -> list[str]:
 R = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False).stdout.strip())
 PROTEGIDOS = ["docs/plano-ativo.json", "CLAUDE.md", "AGENTS.md", "docs/plans/**", ".claude/**", ".githooks/**",
               ".github/workflows/**", "scripts/conferir_arvore.py",
-              "docs/framework/**", "scripts/trazer_framework.py"]
+              "docs/framework/**", "scripts/trazer_framework.py", "scripts/auditar.py",
+              "docs/auditorias/**"]
+RODADAS = ["docs/evals/rodadas/**"]  # gravadas pelo replay e pelas medições: entram no commit de qualquer passo
 
 
 def falha(motivo: str) -> None:
@@ -57,7 +59,7 @@ def pre_commit() -> None:
     p, ativo = plano()
     nomes = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRD"],
                            cwd=R, capture_output=True, text=True, check=False).stdout.split()
-    livres = ativo["arquivos_permitidos"] + p.get("sempre_editaveis", [])
+    livres = ativo["arquivos_permitidos"] + p.get("sempre_editaveis", []) + RODADAS
     fora = [n for n in nomes if not casa(n, livres) and not casa(n, PROTEGIDOS)]
     if fora:
         falha(f"arquivos fora do passo {ativo['id']}: {', '.join(fora)}")

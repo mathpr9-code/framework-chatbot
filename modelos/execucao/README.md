@@ -25,8 +25,9 @@ e as travas bloqueiam o que foge dele.
 | `app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py` | T4 | A base do cliente (seção 10.2): do campo de prompt para as tabelas, a leitura única e o teste de alcance (`python -m app.base clientes/<slug>`) |
 | `app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/` | T4 | Responder com o que tem (seção 8.4): parte que falta, opção que muda a resposta, pergunta repetida; um caso por situação, CB-017 a CB-031 |
 | `scripts/replay.py`, `docs/evals/FORMATO.md`, `tests/test_replay.py` | T4 | Replay em lote (anexo 4.4.1 D): as conversas registradas do projeto passam de novo pelo núcleo, sem modelo; grava o registro da rodada; turno pulado ou divergência reprova. O exemplo em `tests/casos/replay/` é inventado |
-| `docs/evals/rodadas/`, `docs/auditorias/`, `tests/casos/` | — | Pastas que todo projeto tem, com um `.gitkeep` até receberem conteúdo |
-| `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit` e `ruff` sempre |
+| `scripts/auditar.py`, `docs/auditorias/CRITERIOS.md`, `tests/test_auditar.py` | T2, T4 | Auditoria antes do go-live (seção 15.3): todas as conferências num comando; grava o registro do commit só com tudo verde. `--conferir` é a primeira linha do script de deploy |
+| `docs/evals/rodadas/`, `tests/casos/` | — | Pastas que todo projeto tem, com um `.gitkeep` até receberem conteúdo |
+| `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit`, `ruff` e `pip-audit` sempre |
 | `pyproject.toml` | T3 | Configuração do `pytest` e regras do `ruff`, as mesmas da referência do framework de IA |
 | `.gitignore` | — | Segredos (`.env*`, menos o `.env.example`) e o `.claude/settings.local.json` fora do Git |
 | `.gitattributes` | T3 | Mantém o fim de linha dos hooks do commit no Windows; sem ele, o shell não os roda |
@@ -47,7 +48,8 @@ e as travas bloqueiam o que foge dele.
 
 `planejado` → `implementado` → `validado` → `autorizado` (os mesmos do framework de IA).
 Só o responsável muda o estado e o `passo_ativo`, no `docs/plano-ativo.json`. O agente só edita no passo ativo com
-estado `planejado` e só publica (comandos de `exigem_autorizacao`) com o passo `autorizado`. Passo implementado só volta
+estado `planejado` e só publica (comandos de `exigem_autorizacao`) com o passo `autorizado`; go-live
+(`exigem_auditoria`), também com a auditoria aprovada do commit. Passo implementado só volta
 a ser editado se o responsável o devolver a `planejado`.
 
 ## Limites conhecidos

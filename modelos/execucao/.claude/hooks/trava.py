@@ -44,7 +44,9 @@ PLANO = "docs/plano-ativo.json"
 LIVRES = ["docs/plans/handoff.md"]  # dentro de docs/plans/, mas é o agente quem atualiza ao fim da sessão
 PROTEGIDOS = [PLANO, "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md", "*/AGENTS.md", ".env.keys", "*/.env.keys", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
               ".github/workflows/*", ".github/workflows/**", "scripts/conferir_arvore.py",
-              "docs/framework/*", "docs/framework/**", "scripts/trazer_framework.py", ".git/*", ".git/**"]
+              "docs/framework/*", "docs/framework/**", "scripts/trazer_framework.py",
+              "scripts/auditar.py", "docs/auditorias/*", "docs/auditorias/**", ".git/*", ".git/**"]
+REGISTROS = ("docs/auditorias/", "docs/evals/rodadas/")  # gravados pela auditoria e pelas rodadas, não à mão
 ESTADOS = ["planejado", "implementado", "validado", "autorizado"]  # os mesmos do framework de IA
 LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
 
@@ -321,6 +323,13 @@ def comando() -> None:
             if publica and (p is None or p["estado"] != "autorizado"):
                 bloquear(f"'{publica}' exige o passo no estado 'autorizado' (hoje: "
                          f"{p['estado'] if p else 'sem passo ativo'}). Testes verdes não autorizam publicar.")
+        for padrao in plano.get("exigem_auditoria", []):
+            publica = next((c for c in e.rodados if re.search(padrao, c)), None)
+            if publica:
+                conferida = subprocess.run([sys.executable, str(r / "scripts/auditar.py"), "--conferir"], cwd=r,
+                                           capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+                if conferida.returncode != 0:
+                    bloquear(f"'{publica}' exige a auditoria aprovada deste commit. {conferida.stderr.strip()[-600:]}")
         if e.externos:
             exigir_autorizo(p)
             soltas = [x for x in e.externos if not casa(x, (p or {}).get("ferramentas_permitidas", []))]
@@ -466,7 +475,8 @@ def conferir_causa(ativo: dict, staged: list[str]) -> list[str]:
     if vazias:
         problemas.append(f"passo {ativo['id']}: correção sem causa ({', '.join(vazias)}); siga o rastro do turno até a "
                          "etapa onde o erro nasceu")
-    if not any(a.replace("\\", "/").startswith(PASTAS_DE_CASO) for a in staged):
+    so_registro = staged and all(a.replace("\\", "/").startswith(REGISTROS) for a in staged)
+    if not so_registro and not any(a.replace("\\", "/").startswith(PASTAS_DE_CASO) for a in staged):
         problemas.append(f"passo {ativo['id']}: correção sem caso novo ou alterado em tests/casos/ ou tests/ "
                          "(erro vira caso antes da correção)")
     return problemas

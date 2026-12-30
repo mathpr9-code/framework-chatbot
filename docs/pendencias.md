@@ -11,3 +11,7 @@ O que está em aberto no Framework Chatbot, com responsável.
 - **Validade e responsável no serviço** (D12): até lá, `Vale até` não tira a resposta do ar no `mp-chatbot-service`.
 - **Replay no serviço** (D12): o `mp-chatbot-service` já tem um `scripts/replay.py`, que refaz um turno pelo id. O de lote entra
   ao lado dele, com outro nome ou como opção, sem apagar o que existe.
+- **Gate do modelo de cliente** (D10): `modelos/cliente/gate-0.md` ficou atrás da seção 12.7 (diz sete conversas, TUR-001 a TUR-008 e
+  O1 a O16). Alinhar na releitura do D10.
+- **Auditoria no serviço** (D12): `deploy/compose.sh` do `mp-chatbot-service` passa a começar por `auditar.py --conferir`. Até lá, o
+  deploy de hoje não muda.

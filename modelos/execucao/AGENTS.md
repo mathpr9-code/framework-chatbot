@@ -57,8 +57,8 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
     de mudança em produção, com registro da rodada; turno pulado reprova (O18, seção 8.7, anexo 4.4.1).
 12. Saída de modelo que vai para nota, campo, página ou banco é codificada para o destino (seção 3.2).
 13. Travas: só o passo ativo de `docs/plano-ativo.json`, no estado `planejado`; commit só com pytest e bandit
-    verdes; publicação só no estado `autorizado` (seção 15).
-14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, `ruff`, depuração no VS Code (seções 15.7 e 15.8).
+    verdes; publicação só no estado `autorizado`; go-live só com a auditoria aprovada do commit (seção 15.3).
+14. Stack Python: `requirements.txt` fixo, `pytest`, `bandit`, `ruff`, `pip-audit`, depuração no VS Code (seções 15.7 e 15.8).
     Arquivo e pasta só onde a árvore prevê; o que é só do projeto, o responsável declara em `arvore_do_projeto`.
 15. Instruções em três camadas, até 200 linhas no que carrega sempre (seção 15.1).
 16. Perguntar com contexto, corrigir na causa, sem remendo: nada fora do passo ativo sem proposta (o quê, por quê,
@@ -87,6 +87,7 @@ python .claude/hooks/trava.py conferir .           # plano, instruções e refer
 python scripts/conferir_arvore.py                  # cada coisa no seu lugar (seção 15.8)
 python -m app.base clientes/<slug>                 # alcance: toda pergunta chega a uma resposta em dia (10.2)
 python scripts/replay.py clientes/<slug>/replay --nucleo app.maquina:replay   # conversas registradas (4.4.1 D)
+python scripts/auditar.py                          # tudo isto, antes do go-live; grava o registro do commit (15.3)
 python scripts/trazer_framework.py --conferir      # a cópia do framework é a original
 git config core.hooksPath .githooks                # uma vez por clone: liga a trava do Git
 ```

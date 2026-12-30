@@ -22,6 +22,7 @@ Checklist da seção 12.7 do `FRAMEWORK.md`. Assinado por: <nome> em <data>.
 - [ ] Prazo de guarda dos dados combinado (O10)
 - [ ] Segredos fora do Git; nenhum dado pessoal real nos arquivos
 - [ ] Pendências com responsável
+- [ ] Auditoria aprovada no commit que vai subir (`python scripts/auditar.py`, seção 15.3)
 - [ ] Plano de go-live: conta de teste, piloto de uma semana com revisão diária
 
 ## Onde a sessão parou

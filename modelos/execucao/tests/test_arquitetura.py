@@ -34,7 +34,8 @@ ESTRUTURA = ["AGENTS.md", "CLAUDE.md", "docs/plans/README.md", "docs/plans/hando
              "docs/historico.md", "docs/pendencias.md", ".claude/settings.json", ".claude/hooks/trava.py", "docs/plano-ativo.json",
              "requirements.txt", ".gitignore", ".githooks/pre-commit", ".githooks/commit-msg",
              ".github/workflows/travas.yml", ".vscode/settings.json", ".vscode/launch.json",
-             ".vscode/extensions.json", "scripts/conferir_arvore.py", "scripts/trazer_framework.py"]
+             ".vscode/extensions.json", "scripts/conferir_arvore.py", "scripts/trazer_framework.py",
+             "scripts/auditar.py", "docs/auditorias/CRITERIOS.md"]
 
 
 def test_estrutura_padrao_do_repositorio():
@@ -45,7 +46,7 @@ def test_estrutura_padrao_do_repositorio():
 def test_requirements_com_pytest_bandit_e_versoes_fixas():
     linhas = [linha.split("#")[0].strip() for linha in (RAIZ / "requirements.txt").read_text(encoding="utf-8").splitlines()]
     linhas = [linha for linha in linhas if linha and not linha.startswith("-")]
-    for pacote in ("pytest", "bandit", "ruff"):
+    for pacote in ("pytest", "bandit", "ruff", "pip-audit"):
         assert any(linha.startswith(pacote + "==") for linha in linhas), f"{pacote} precisa estar no requirements.txt"
     soltas = [linha for linha in linhas if "==" not in linha]
     assert not soltas, "Dependência sem versão fixa (use ==): " + ", ".join(soltas)

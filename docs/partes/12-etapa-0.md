@@ -211,7 +211,7 @@ Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o 
 - [ ] Verificador de entrada e de saída de cada LLM conferido com os casos do cliente; nenhum campo de julgamento ou decisão no schema do extrator (seção 3.2, O17)
 - [ ] Obrigatórios O1 a O18 verdes na versão do serviço que vai atender o cliente (seção 3.1)
 - [ ] Decisões de julgamento por sinais em três faixas, com limiares calibrados nos conjuntos-ouro e o caminho seguro de cada campo; estabilidade de pelo menos 99% em cinco passagens (seção 3.3)
-- [ ] Execução com CLAUDE.md curto, plano ativo e travas T1 a T5 instaladas e provadas; o passo de go-live no estado `autorizado` (seção 15)
+- [ ] Execução com CLAUDE.md curto, plano ativo e travas T1 a T5 instaladas e provadas; auditoria aprovada no commit que vai subir (`python scripts/auditar.py`) e o passo de go-live no estado `autorizado` (seção 15)
 - [ ] Decisões do cliente tomadas no quadro e registradas (seção 4.3): conexão e janela, fora do horário, expiração do estado, mídia, buffer, setor regulado, guarda dos dados
 - [ ] Prazo de guarda dos dados combinado com o cliente (O10)
 - [ ] Segredos e credenciais fora do Git (dotenvx), sem dado pessoal real nos arquivos do cliente
