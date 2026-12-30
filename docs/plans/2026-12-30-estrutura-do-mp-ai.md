@@ -1,6 +1,6 @@
 # Estrutura do MP-AI de 30/12 no Framework Chatbot (D1 a D12)
 
-Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`. Ponto de partida: `9434924`. Origem: MP-AI
+Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`. Ponto de partida: `28b1a38`. Origem: MP-AI
 `95750a2`. Um passo por vez, na ordem; cada passo começa com o `autorizo` do Matheus e para no fim, para conferência.
 
 | Passo | O que entra | Prova | Estado |

@@ -4,10 +4,10 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
 
 - **28/12/2026, Framework 2.13: conversa gerenciada por assuntos e Langfuse Cloud obrigatório.**
   - Decisão: `docs/decisoes/2026-12-28-gerenciamento-da-conversa.md`; plano: `docs/plans/2026-12-28-gerenciamento-da-conversa.md`.
-  - Commits: `5796469` aqui e `55ffcf8` no serviço.
+  - Commits: `1cefa07` aqui e `55ffcf8` no serviço.
 - **28/12/2026, regra 16 como trava: perguntar com contexto, corrigir na causa, sem remendo.**
   - Decisão: `docs/decisoes/2026-12-28-regra-16-perguntar-causa-sem-remendo.md`.
-  - Lint mecânico do modelo em commit separado (`fcdd8cc`): 15 PLW1510, 4 E741 e 1 RUF005.
+  - Lint mecânico do modelo em commit separado (`cd597dc`): 15 PLW1510, 4 E741 e 1 RUF005.
   - Novos no modelo: `trava.py conferir-passo`, `ruff` no pre-commit e no CI, `pyproject.toml`, e os campos `tipo`, `proposta` e `causa` no `plano-ativo.json`.
   - Prova:
     - pytest do modelo com 65 provas (antes, 56);
@@ -38,3 +38,7 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Novos: `scripts/dividir_framework.py`, `docs/partes/` e `modelos/execucao/scripts/trazer_framework.py`.
   - Três nomes de tabela do helpdesk que ainda estavam em `blocos/` saíram do texto público, e também dois nomes de cliente.
   - Prova: 306 provas verdes (antes, 292); com a conferência desligada de propósito, as provas dela falham.
+- **30/12/2026, histórico do Git reescrito.**
+  - Pedido do Matheus às 16h46: tirar de todos os commits dois nomes de cliente e nomes de tabela do helpdesk, que estavam em `blocos/`.
+  - Os commits de 04/12/2026 em diante mudaram de número; as citações foram atualizadas. Conteúdo final, títulos, autores e datas não mudaram.
+  - Clone feito antes de 30/12/2026 é apagado e clonado de novo: enviar a partir dele traria os nomes de volta.

@@ -1,7 +1,7 @@
 # Gerenciamento da conversa e Langfuse Cloud no Framework Chatbot (2.13)
 
 Estado: **concluído em 28/12/2026 (C1 a C7)**. A decisão está em `docs/decisoes/2026-12-28-gerenciamento-da-conversa.md`.
-O ponto de partida é o commit `c33867f`. A fonte é o MP-AI no `main` (`9c9a567`).
+O ponto de partida é o commit `1ecaf84`. A fonte é o MP-AI no `main` (`9c9a567`).
 
 O texto-fonte é `mp-chatbot-service/docs/framework-chatbot.md`. Ele é publicado aqui com `scripts/publicar_framework.py`,
 e cada passo leva um commit nos dois repositórios no mesmo dia.

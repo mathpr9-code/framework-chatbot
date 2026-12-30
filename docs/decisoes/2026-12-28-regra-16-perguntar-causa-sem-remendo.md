@@ -75,7 +75,7 @@ Decidido por Matheus Pereira Ribeiro. Origem: MP-AI, commit `771eeca`.
   `AGENTS.md`, em `docs/plans/`, em `.git/hooks` e em qualquer arquivo fora do passo.
 - **Registro também depende do `autorizo`** (decisão do Matheus, 28/12/2026, 18h32: "tudo depende da minha
   permissão", igual ao MP-AI). Decisões, histórico, pendências e handoff dispensam estar na lista de arquivos do
-  passo, mas não a palavra. A versão das 18h29 (`01f7f0c`) os deixava livres e foi corrigida no mesmo dia.
+  passo, mas não a palavra. A versão das 18h29 (`c844c0a`) os deixava livres e foi corrigida no mesmo dia.
 - **Diferença de implementação:** o `trava.py` separa o comando como o shell, em vez de procurar `>` e nomes no texto.
   O hook do MP-AI, testado antes, bloqueia o próprio commit com `Co-Authored-By: Nome <e-mail>` e bloqueia `2>/dev/null`.
 
