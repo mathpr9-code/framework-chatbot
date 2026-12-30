@@ -219,7 +219,7 @@ Regras: um assunto ativo por vez; assunto `aberto` → `ativo` só sem outro ati
 
 ### 8.7 Registro do turno e Langfuse Cloud (decisão de 28/12/2026; O18)
 
-**Registro do turno, só de acréscimo.** Cada turno grava uma linha, nunca reescrita: a mensagem, a tradução bruta e a verificação F4, as ligações (trecho, alvo, âncora ou marca), o efeito da expectativa, a árvore por assunto (o que a busca trouxe e o que o Investigar escolheu), a guarda que decidiu, a agenda antes e depois, a orientação, a fala enviada e a expectativa gravada. O turno é uma função: estado anterior mais mensagem (com a tradução e os apontamentos gravados) dá o estado novo; por isso o **replay** refaz a decisão sem chamar modelo. Cada evento leva a versão esperada do estado; versão diferente da lida no início do turno não grava nem envia (F5). Os mesmos `conversa_id` (o ticket) e `turno_id` estão no banco, no Langfuse e na tabela de alertas.
+**Registro do turno, só de acréscimo.** Cada turno grava uma linha, nunca reescrita: a mensagem, a tradução bruta e a verificação F4, as ligações (trecho, alvo, âncora ou marca), o efeito da expectativa, a árvore por assunto (o que a busca trouxe e o que o Investigar escolheu), a guarda que decidiu, a agenda antes e depois, a orientação, a fala enviada (com `fala_de`: narrador, cache ou reserva; `chave_da_fala` e `custo_da_fala`, seção 7.2) e a expectativa gravada. O turno é uma função: estado anterior mais mensagem (com a tradução e os apontamentos gravados) dá o estado novo; por isso o **replay** refaz a decisão sem chamar modelo. Cada evento leva a versão esperada do estado; versão diferente da lida no início do turno não grava nem envia (F5). Os mesmos `conversa_id` (o ticket) e `turno_id` estão no banco, no Langfuse e na tabela de alertas.
 
 **Langfuse Cloud, obrigatório** (não self-hosted; um projeto por cliente; plano conforme o volume):
 
@@ -247,7 +247,7 @@ Fontes (consultadas em 28/12/2026): [Langfuse — Data model](https://langfuse.c
 Nada vai ao cliente em produção antes de testado e auditado. A ordem:
 1. **Registro e Langfuse primeiro** (O18): o turno passa a gravar a tradução, a leitura e a decisão no formato da seção 8.7, ainda com a máquina antiga.
 2. **Termos e catálogo:** `termos:` em cada linha de `### ASSUNTOS` (seção 4.1.1); o parser aceita e confere (CB-016).
-3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-031 verdes na suíte, com a tradução dada.
+3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-041 verdes na suíte, com a tradução dada.
 4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir, e turno pulado reprova (anexo 4.4.1 D).
 5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
 6. **Base de teste, piloto e go-live**, como na Etapa 0, com a auditoria do commit aprovada (seção 15.3).

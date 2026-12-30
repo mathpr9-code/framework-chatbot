@@ -107,6 +107,8 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 **Máquina de estados fixa, igual para todos os clientes.** A conversa tem posições fechadas (abertura, identificando o assunto, coletando dado, escolhendo opção, aguardando confirmação, oferecendo ajuda, transferida, encerrada) e uma tabela de transições: a posição só muda por evento aceito nela ([`FRAMEWORK.md`, seções 8 a 8.2](FRAMEWORK.md)). Por cliente muda só a tabela de respostas e a ordem dos dados.
 
+**A mesma dúvida não paga outra geração.** Quando a pergunta e a informação da base são as mesmas, a fala já aprovada é reaproveitada (seção 7.2). A chave leva tudo o que o narrador recebe; nada é comparado por semelhança.
+
 **Medir antes de escolher.** Nenhum modelo, prompt ou peça da busca entra em produção sem uma rodada de teste no nosso caso, com o critério escrito antes de rodar e o resultado guardado: o teste de conversa (turno a turno, com os modelos reais) escolhe extrator e narrador; a medição da busca (centenas de perguntas-ouro escritas como o cliente escreve, com erro perigoso limitado a 1%) escolhe embedding e reranker. O teste mostra as opções lado a lado; quem decide é o arquiteto, olhando qualidade, custo e budget ([`FRAMEWORK.md`, seção 4.4](FRAMEWORK.md)).
 
 **Tom aprendido das conversas reais, sem fine-tuning.** De 10 a 30 conversas do atendimento humano, anonimizadas, saem o padrão de tom (como comportamento, nunca como frase), as perguntas reais do público e o vocabulário do negócio. Quatro evals provam o resultado: decisão, busca, tom pela régua e uma leitura humana cega em que pessoas do cliente não sabem qual fala é da IA ([`FRAMEWORK.md`, seção 11.2](FRAMEWORK.md)). Por baixo do tom de cada cliente há um **piso de hospitalidade** igual para todos: responder primeiro, não perguntar de novo o que o cliente já disse, variar a fala, ler o momento (pressa, irritação, dúvida) e fechar com a porta aberta, conferido em código por portões e regras de forma ([`FRAMEWORK.md`, seção 11.3](FRAMEWORK.md)).
@@ -219,7 +221,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (393 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
+Modelos prontos e testados (415 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
 
 ## 8. O que tem aqui
 

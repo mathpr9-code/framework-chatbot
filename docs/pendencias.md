@@ -17,3 +17,5 @@ O que está em aberto no Framework Chatbot, com responsável.
   deploy de hoje não muda.
 - **Ambiente e versões do serviço** (D12): o `requirements.txt` do `mp-chatbot-service` está sem versão fixa (`>=`), e o CLAUDE.md dele
   traz comandos em PowerShell. O prompt fixa as versões com a suíte antes e depois e passa os comandos para o WSL.
+- **Cache no serviço** (D12): primeiro o registro do turno grava a chave e o custo, com o cache desligado; ligar é decisão do Matheus, com
+  o número na mão. Hoje o narrador do serviço recebe a conversa; tirá-la dos turnos com chave é mudança de prompt, com rodada antes e depois.

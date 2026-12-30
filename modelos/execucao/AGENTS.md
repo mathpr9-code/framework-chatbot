@@ -47,6 +47,7 @@ Chatbot de pré-atendimento do cliente <cliente>, feito com o Framework Chatbot 
    repetida é explicada de outro jeito e, na terceira vez, transfere (seção 8.4).
 6. Decisão por sinais em três faixas, limiares em `config/faixas.yaml`; a confiança do modelo nunca decide (3.3).
 7. O narrador recebe orientação, nunca frase; variáveis chegam resolvidas; verificador antes de enviar (seção 7.1).
+   Fala reaproveitada só com chave exata, feita de tudo o que o narrador recebe (`app/cache.py`, seção 7.2).
 8. Modelos de texto: Claude Haiku 5.5 e Gemini 3.5 Flash-Lite, um reserva testada do outro; esforço fixo por
    chamada; nada de temperatura nem prefill; material da página de Skills antes de prompt ou parâmetro (seção 4.2).
 9. Medir antes de escolher: critério escrito antes, rodada guardada, escolha em ADR (seção 4.4).

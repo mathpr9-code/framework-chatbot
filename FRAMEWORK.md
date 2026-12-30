@@ -578,6 +578,7 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | CB-022, CB-023, CB-030 | O cliente repete a pergunta | Segunda vez → explica de outro jeito; terceira → transfere. Outra pergunta que cai na mesma resposta não é repetição; "não entendi" é |
 | CB-024 | Pedido amplo ("que produtos vocês têm?") | Responde com o que a base tem, até três itens; não devolve lista de opções |
 | CB-031 | A melhor resposta da busca não é a que o cliente citou pelo nome ("se quebrar o nível vocês trocam?") | A primeira da busca entra sempre; a citada vem junto |
+| CB-032 a CB-041 | A mesma pergunta, de outro cliente, com a mesma informação na base | A fala já aprovada é reaproveitada, sem chamar o narrador (seção 7.2); mudou a pergunta, a informação ou a orientação, gera de novo |
 | CB-025 | O que falta num bloco está em outro da base | Junta os dois; nada falta |
 | CB-026, CB-027 | Pergunta sem nada na base, com ou sem outra respondida | Com outra → responde, avisa e pergunta se pode transferir; sozinha → avisa e transfere no turno |
 | CB-028, CB-029 | Mais de uma coisa a perguntar | Uma pergunta por vez; a de escolha vem antes da transferência |
@@ -656,6 +657,34 @@ O que o framework de IA pede para a próxima versão da Entrada padrão também 
 **Variação e garantia.** O narrador varia as palavras pela orientação e pelos exemplos variados; o conteúdo é garantido pelo verificador de saída (seção 3.2). Temperatura não é parâmetro do narrador (seção 3.2).
 
 **Prova.** Na rodada da seção 4.4: cópia de frase perto de zero, tom na régua, movimento 100%; e, no teste de mesa da Etapa 0, a mesma orientação com dois `### PROMPT` diferentes produz falas diferentes no tom e iguais no conteúdo (regra 3 da seção 11).
+
+### 7.2 Cache da fala: a mesma dúvida não paga outra geração (decisão de 30/12/2026)
+
+Num atendimento, boa parte das mensagens é a mesma dúvida, e no porte P toda resposta de FAQ passa pelo narrador. Quando a pergunta e a informação são as mesmas, a fala que já foi aprovada é reaproveitada.
+
+**Onde fica.** Entre a orientação e o narrador. A leitura, a busca e o Investigar continuam rodando em todo turno: o cache não decide a resposta, só evita redigir de novo.
+
+**A regra é uma só: tudo o que o narrador recebe está na chave.** A mensagem do cliente (sem acento, maiúscula e pontuação), a resposta da base, os passos, qualquer outro campo da orientação, a empresa e o chatbot, o modelo, o prompt e a persona. Mudou um deles, a chave é outra, e a fala antiga não sai mais. Campo novo na orientação entra na chave sem ninguém precisar lembrar.
+
+| Situação | O que acontece |
+|---|---|
+| Outro cliente faz a mesma pergunta | Fala do cache |
+| Pergunta diferente que cai no mesmo bloco ("abrem sábado?", "qual o horário?") | Gera: "Sim, abrimos" não responde à segunda |
+| A informação mudou na base, mesmo que a data não tenha sido trocada | Gera: a chave leva o texto da resposta |
+| Resposta parcial, opção, dado a pedir, transferência, boas-vindas, encerramento | Nunca entra |
+| O mesmo cliente repete a pergunta | Nunca entra: a segunda explicação sai diferente (seção 8.4) |
+| Dado pessoal na mensagem, ou nome do cliente na orientação | Nunca entra |
+| O verificador do narrador reprova a fala guardada | Descarta e gera |
+
+- **Sem a conversa.** Fala que depende do que foi dito antes não serve a outro cliente. No turno que pode usar o cache, o narrador recebe a mensagem e a orientação, sem o histórico; turno com histórico na entrada não tem chave.
+- **Sem semelhança.** O cache semântico reaproveita a resposta de uma pergunta parecida, e um falso positivo devolve a resposta errada; na chave exata, o cache não acrescenta risco de erro ([Redis, LangCache concepts](https://redis.io/docs/latest/develop/ai/langcache/concepts/index.html.md)). O preço é acertar menos: "vcs abrem sábado?" e "abrem no sábado?" são chaves diferentes.
+- **Prazo** de 24 horas, como rede de segurança. Quem invalida é a chave.
+- **Separado por empresa** no banco, como o resto do estado. A mensagem não fica no cache, só a soma dela.
+- **O que não muda:** o verificador do narrador (F8) e a guarda antes do envio (F9) valem para a fala do cache.
+
+**Medir antes de ligar.** O registro do turno grava a chave mesmo com o cache desligado. `python -m app.cache turnos.jsonl` diz quantas chaves se repetem no prazo, quantos acertos houve e quanto se pouparia por mil turnos. Se a repetição for pequena, o cache não entra. Depois de ligado, a mesma conta mostra o acerto real, e uma amostra das falas servidas passa pela rubrica de hospitalidade. Cada projeto mede com os turnos dele (seção 4.4).
+
+O código pronto está em `modelos/execucao/app/cache.py`, com os casos em `tests/test_cache.py` (CB-032 a CB-041). Ali as falas ficam em memória; no projeto, a mesma interface fala com o banco.
 
 ## 8. Estado da conversa, por assunto (revisto em 28/12/2026)
 
@@ -876,7 +905,7 @@ Regras: um assunto ativo por vez; assunto `aberto` → `ativo` só sem outro ati
 
 ### 8.7 Registro do turno e Langfuse Cloud (decisão de 28/12/2026; O18)
 
-**Registro do turno, só de acréscimo.** Cada turno grava uma linha, nunca reescrita: a mensagem, a tradução bruta e a verificação F4, as ligações (trecho, alvo, âncora ou marca), o efeito da expectativa, a árvore por assunto (o que a busca trouxe e o que o Investigar escolheu), a guarda que decidiu, a agenda antes e depois, a orientação, a fala enviada e a expectativa gravada. O turno é uma função: estado anterior mais mensagem (com a tradução e os apontamentos gravados) dá o estado novo; por isso o **replay** refaz a decisão sem chamar modelo. Cada evento leva a versão esperada do estado; versão diferente da lida no início do turno não grava nem envia (F5). Os mesmos `conversa_id` (o ticket) e `turno_id` estão no banco, no Langfuse e na tabela de alertas.
+**Registro do turno, só de acréscimo.** Cada turno grava uma linha, nunca reescrita: a mensagem, a tradução bruta e a verificação F4, as ligações (trecho, alvo, âncora ou marca), o efeito da expectativa, a árvore por assunto (o que a busca trouxe e o que o Investigar escolheu), a guarda que decidiu, a agenda antes e depois, a orientação, a fala enviada (com `fala_de`: narrador, cache ou reserva; `chave_da_fala` e `custo_da_fala`, seção 7.2) e a expectativa gravada. O turno é uma função: estado anterior mais mensagem (com a tradução e os apontamentos gravados) dá o estado novo; por isso o **replay** refaz a decisão sem chamar modelo. Cada evento leva a versão esperada do estado; versão diferente da lida no início do turno não grava nem envia (F5). Os mesmos `conversa_id` (o ticket) e `turno_id` estão no banco, no Langfuse e na tabela de alertas.
 
 **Langfuse Cloud, obrigatório** (não self-hosted; um projeto por cliente; plano conforme o volume):
 
@@ -904,7 +933,7 @@ Fontes (consultadas em 28/12/2026): [Langfuse — Data model](https://langfuse.c
 Nada vai ao cliente em produção antes de testado e auditado. A ordem:
 1. **Registro e Langfuse primeiro** (O18): o turno passa a gravar a tradução, a leitura e a decisão no formato da seção 8.7, ainda com a máquina antiga.
 2. **Termos e catálogo:** `termos:` em cada linha de `### ASSUNTOS` (seção 4.1.1); o parser aceita e confere (CB-016).
-3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-031 verdes na suíte, com a tradução dada.
+3. **Núcleo novo sem modelo:** estado por assunto, ligação, árvore, catálogo e guardas, com os casos TUR e CB-010 a CB-041 verdes na suíte, com a tradução dada.
 4. **Replay:** as conversas registradas do cliente passam de novo pelo núcleo novo, fora do ar e sem modelo; cada movimento que mudou vira caso antes de seguir, e turno pulado reprova (anexo 4.4.1 D).
 5. **Extrator e apontador novos**, com rodada antes e depois (seção 4.4) e medição da tradução (anexo 4.4.1).
 6. **Base de teste, piloto e go-live**, como na Etapa 0, com a auditoria do commit aprovada (seção 15.3).
@@ -1486,7 +1515,7 @@ Para cada turno: a agenda antes (assuntos, assunto ativo, expectativa); o que o 
 - [ ] Teste de mesa anotado com a agenda antes e depois, a ligação de cada trecho (âncora ou marca) e a guarda de cada turno; nenhum turno fora da tabela de transições
 - [ ] Pacote do cliente: todo assunto com termos (seção 4.1.1), nenhum termo genérico nem repetido; nas mensagens do teste de mesa, a ligação do assunto sai com âncora; toda pergunta da fala vem do catálogo (8.5)
 - [ ] Langfuse Cloud do cliente (O18): sessão, trace, observações por etapa, `agente_id` e os oito scores vistos num turno do teste fumaça; prompts por rótulo `production` com reserva no repositório
-- [ ] Casos TUR-001 a TUR-010 e CB-001 a CB-031 verdes na versão do serviço (seção 5.1)
+- [ ] Casos TUR-001 a TUR-010 e CB-001 a CB-041 verdes na versão do serviço (seção 5.1)
 - [ ] Verificador de entrada e de saída de cada LLM conferido com os casos do cliente; nenhum campo de julgamento ou decisão no schema do extrator (seção 3.2, O17)
 - [ ] Obrigatórios O1 a O18 verdes na versão do serviço que vai atender o cliente (seção 3.1)
 - [ ] Decisões de julgamento por sinais em três faixas, com limiares calibrados nos conjuntos-ouro e o caminho seguro de cada campo; estabilidade de pelo menos 99% em cinco passagens (seção 3.3)
@@ -1690,7 +1719,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (393 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), o replay em lote (`scripts/replay.py`, `docs/evals/FORMATO.md`, `tests/test_replay.py`; anexo 4.4.1 D), a auditoria (`scripts/auditar.py`, `docs/auditorias/CRITERIOS.md`, `tests/test_auditar.py`; seção 15.3), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (415 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, a base do cliente (`app/base.py`, `db/migrations/`, `docs/data/modelo.md`, `tests/test_base.py`; seção 10.2), o Investigar (`app/investigar.py`, `tests/test_investigar.py`, `tests/casos/investigar/`; seção 8.4), o replay em lote (`scripts/replay.py`, `docs/evals/FORMATO.md`, `tests/test_replay.py`; anexo 4.4.1 D), a auditoria (`scripts/auditar.py`, `docs/auditorias/CRITERIOS.md`, `tests/test_auditar.py`; seção 15.3), o cache da fala (`app/cache.py`, `tests/test_cache.py`; seção 7.2), as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 

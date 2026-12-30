@@ -42,3 +42,31 @@
 
 **Prova.** Na rodada da seção 4.4: cópia de frase perto de zero, tom na régua, movimento 100%; e, no teste de mesa da Etapa 0, a mesma orientação com dois `### PROMPT` diferentes produz falas diferentes no tom e iguais no conteúdo (regra 3 da seção 11).
 
+### 7.2 Cache da fala: a mesma dúvida não paga outra geração (decisão de 30/12/2026)
+
+Num atendimento, boa parte das mensagens é a mesma dúvida, e no porte P toda resposta de FAQ passa pelo narrador. Quando a pergunta e a informação são as mesmas, a fala que já foi aprovada é reaproveitada.
+
+**Onde fica.** Entre a orientação e o narrador. A leitura, a busca e o Investigar continuam rodando em todo turno: o cache não decide a resposta, só evita redigir de novo.
+
+**A regra é uma só: tudo o que o narrador recebe está na chave.** A mensagem do cliente (sem acento, maiúscula e pontuação), a resposta da base, os passos, qualquer outro campo da orientação, a empresa e o chatbot, o modelo, o prompt e a persona. Mudou um deles, a chave é outra, e a fala antiga não sai mais. Campo novo na orientação entra na chave sem ninguém precisar lembrar.
+
+| Situação | O que acontece |
+|---|---|
+| Outro cliente faz a mesma pergunta | Fala do cache |
+| Pergunta diferente que cai no mesmo bloco ("abrem sábado?", "qual o horário?") | Gera: "Sim, abrimos" não responde à segunda |
+| A informação mudou na base, mesmo que a data não tenha sido trocada | Gera: a chave leva o texto da resposta |
+| Resposta parcial, opção, dado a pedir, transferência, boas-vindas, encerramento | Nunca entra |
+| O mesmo cliente repete a pergunta | Nunca entra: a segunda explicação sai diferente (seção 8.4) |
+| Dado pessoal na mensagem, ou nome do cliente na orientação | Nunca entra |
+| O verificador do narrador reprova a fala guardada | Descarta e gera |
+
+- **Sem a conversa.** Fala que depende do que foi dito antes não serve a outro cliente. No turno que pode usar o cache, o narrador recebe a mensagem e a orientação, sem o histórico; turno com histórico na entrada não tem chave.
+- **Sem semelhança.** O cache semântico reaproveita a resposta de uma pergunta parecida, e um falso positivo devolve a resposta errada; na chave exata, o cache não acrescenta risco de erro ([Redis, LangCache concepts](https://redis.io/docs/latest/develop/ai/langcache/concepts/index.html.md)). O preço é acertar menos: "vcs abrem sábado?" e "abrem no sábado?" são chaves diferentes.
+- **Prazo** de 24 horas, como rede de segurança. Quem invalida é a chave.
+- **Separado por empresa** no banco, como o resto do estado. A mensagem não fica no cache, só a soma dela.
+- **O que não muda:** o verificador do narrador (F8) e a guarda antes do envio (F9) valem para a fala do cache.
+
+**Medir antes de ligar.** O registro do turno grava a chave mesmo com o cache desligado. `python -m app.cache turnos.jsonl` diz quantas chaves se repetem no prazo, quantos acertos houve e quanto se pouparia por mil turnos. Se a repetição for pequena, o cache não entra. Depois de ligado, a mesma conta mostra o acerto real, e uma amostra das falas servidas passa pela rubrica de hospitalidade. Cada projeto mede com os turnos dele (seção 4.4).
+
+O código pronto está em `modelos/execucao/app/cache.py`, com os casos em `tests/test_cache.py` (CB-032 a CB-041). Ali as falas ficam em memória; no projeto, a mesma interface fala com o banco.
+

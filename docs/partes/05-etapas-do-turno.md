@@ -66,6 +66,7 @@ O problema que esta seção resolve: o sistema responder algo que não tem a ver
 | CB-022, CB-023, CB-030 | O cliente repete a pergunta | Segunda vez → explica de outro jeito; terceira → transfere. Outra pergunta que cai na mesma resposta não é repetição; "não entendi" é |
 | CB-024 | Pedido amplo ("que produtos vocês têm?") | Responde com o que a base tem, até três itens; não devolve lista de opções |
 | CB-031 | A melhor resposta da busca não é a que o cliente citou pelo nome ("se quebrar o nível vocês trocam?") | A primeira da busca entra sempre; a citada vem junto |
+| CB-032 a CB-041 | A mesma pergunta, de outro cliente, com a mesma informação na base | A fala já aprovada é reaproveitada, sem chamar o narrador (seção 7.2); mudou a pergunta, a informação ou a orientação, gera de novo |
 | CB-025 | O que falta num bloco está em outro da base | Junta os dois; nada falta |
 | CB-026, CB-027 | Pergunta sem nada na base, com ou sem outra respondida | Com outra → responde, avisa e pergunta se pode transferir; sozinha → avisa e transfere no turno |
 | CB-028, CB-029 | Mais de uma coisa a perguntar | Uma pergunta por vez; a de escolha vem antes da transferência |

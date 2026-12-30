@@ -65,3 +65,6 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - `ruff` de 0.16.9 para 0.17.8; `pytest`, `bandit` e `pip-audit` já eram os mais recentes (PyPI, 30/12/2026).
   - Defeito achado: os hooks chamavam `python`, que o Ubuntu não tem fora do `.venv`; a trava bloquearia tudo. Passaram a `python3`.
   - Prova: 393 provas verdes (antes, 387) e auditoria inteira aprovada com as versões novas.
+- **30/12/2026, D9: cache da fala.**
+  - Decisão: `docs/decisoes/2026-12-30-cache-da-fala.md`; texto: seções 5.1, 7.2 e 8.7.
+  - Casos CB-032 a CB-041, escritos antes do código. Prova: 415 provas verdes (antes, 393).
