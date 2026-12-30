@@ -16,22 +16,22 @@
   },
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" sessao" } ] }
+      { "hooks": [ { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" sessao" } ] }
     ],
     "PreToolUse": [
       {
         "matcher": "^(Edit|Write|MultiEdit|NotebookEdit)$",
         "hooks": [ { "type": "command", "timeout": 30, "onFailure": "block",
-                     "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" editar" } ]
+                     "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" editar" } ]
       },
       {
         "matcher": "^(Bash|PowerShell|Monitor|Read|Grep|Glob)$|^mcp__",
         "hooks": [ { "type": "command", "timeout": 30, "onFailure": "block",
-                     "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" comando" } ]
+                     "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" comando" } ]
       }
     ],
     "Stop": [
-      { "hooks": [ { "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" parar" } ] }
+      { "hooks": [ { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" parar" } ] }
     ]
   }
 }

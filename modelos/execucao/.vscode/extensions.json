@@ -2,6 +2,7 @@
   "recommendations": [
     "ms-python.python",
     "ms-python.debugpy",
-    "pycqa.bandit-pycqa"
+    "pycqa.bandit-pycqa",
+    "ms-vscode-remote.remote-wsl"
   ]
 }

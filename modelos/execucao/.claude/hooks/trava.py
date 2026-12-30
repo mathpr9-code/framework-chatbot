@@ -194,6 +194,26 @@ def sincronia(r: Path) -> str:
     return "\n".join(avisos)
 
 
+def fora_do_linux(pasta: str, windows: bool) -> str:
+    """O ambiente de trabalho é o Linux; no Windows, o WSL, com o projeto na pasta do Linux (framework, seção 15.8)."""
+    if windows:
+        return "AMBIENTE: esta sessão roda no Windows. O projeto fica no WSL, e os comandos rodam lá. Avise o responsável."
+    if re.match(r"/mnt/[a-z]/", pasta):
+        return "AMBIENTE: o projeto está no disco do Windows (/mnt/). Ele fica na pasta do Linux, em /home, dentro do WSL. Avise o responsável."
+    return ""
+
+
+def bibliotecas(r: Path) -> str:
+    """As bibliotecas instaladas contra o requirements.txt, com a mesma conferência da auditoria. Só avisa."""
+    if not (r / "scripts/auditar.py").is_file() or not (r / "requirements.txt").is_file():
+        return ""
+    sys.path.insert(0, str(r / "scripts"))
+    import auditar
+    certo, detalhe = auditar.bibliotecas(r)
+    return "" if certo else (f"AMBIENTE diferente do requirements.txt, e os testes não valem até corrigir: {detalhe}. Ative o .venv antes de "
+                             "abrir o Claude Code (source .venv/bin/activate) ou rode python -m pip install -r requirements.txt.")
+
+
 def sessao() -> None:
     try:
         entrada = entrada_do_hook()
@@ -227,9 +247,10 @@ def sessao() -> None:
     except Exception as e:  # sessão só informa; não bloqueia a abertura
         texto = f"ATENÇÃO: {PLANO} ilegível ({e}). As edições ficarão bloqueadas até o plano ser corrigido."
     try:
-        aviso = sincronia(raiz({}))
-    except Exception:
-        aviso = ""
+        r = raiz({})
+        aviso = "\n".join(a for a in (fora_do_linux(r.as_posix(), os.name == "nt"), bibliotecas(r), sincronia(r)) if a)
+    except Exception as e:
+        aviso = f"AMBIENTE: não deu para conferir ({type(e).__name__})."
     if aviso:
         texto = aviso + "\n\n" + texto
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": texto}},

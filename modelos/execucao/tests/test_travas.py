@@ -342,6 +342,30 @@ def test_sessao_diz_onde_esta_o_framework_e_a_versao(projeto):
     assert "docs/framework/" in texto and "aaaaaaa" in texto
 
 
+def test_sessao_avisa_ambiente_diferente_do_requirements(projeto):
+    (projeto / "scripts").mkdir()
+    shutil.copy(RAIZ / "scripts/auditar.py", projeto / "scripts")
+    (projeto / "requirements.txt").write_text("pytest==0.0.1\n", encoding="utf-8")
+    texto = contexto_da_sessao(projeto)
+    assert "AMBIENTE" in texto and "requirements.txt pede 0.0.1" in texto and "PASSO ATIVO" in texto
+    (projeto / "requirements.txt").write_text(f"pytest=={pytest.__version__}\n", encoding="utf-8")
+    assert "AMBIENTE" not in contexto_da_sessao(projeto)
+
+
+@pytest.mark.parametrize("pasta, windows, avisa", [
+    ("/home/nome/projeto", False, False), ("/mnt/c/Users/nome/projeto", False, True), ("/mnt/dados/projeto", False, False), ("C:/projeto", True, True)])
+def test_sessao_avisa_projeto_fora_do_linux(pasta, windows, avisa):
+    codigo = f"import sys; sys.path.insert(0, {str(RAIZ / '.claude/hooks')!r}); import trava; print(trava.fora_do_linux({pasta!r}, {windows}))"
+    saida = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True, check=True).stdout
+    assert ("WSL" in saida) is avisa
+
+
+def test_hooks_chamam_python3_que_todo_linux_tem():
+    """No Ubuntu não há `python` fora do .venv; com onFailure block, a trava bloquearia tudo por não achar o programa."""
+    texto = (RAIZ / ".claude/settings.json").read_text(encoding="utf-8")
+    assert texto.count('"command": "python3 ') == 4 and '"command": "python ' not in texto
+
+
 def test_auditoria_roda_pelo_agente_e_nao_se_escreve_a_mao(projeto):
     assert comando(projeto, "python scripts/auditar.py").returncode == 0
     for caminho in ["scripts/auditar.py", "docs/auditorias/CRITERIOS.md", "docs/auditorias/2026-12-30-abc1234.json"]:

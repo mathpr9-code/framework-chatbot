@@ -72,12 +72,13 @@ O como de cada regra, para a parte do código em que ela vale, está em `.claude
 ## Stack (framework, seção 15.8)
 
 - Python, `pytest` como suíte, Bandit na segurança do código, `ruff` no código limpo (regras no `pyproject.toml`) e
-  `requirements.txt` com versão fixa (`==`).
+  `requirements.txt` com versão fixa (`==`), a mais recente do PyPI ao fixar.
   Dependência nova entra no `requirements.txt` no mesmo commit em que entra no código.
 
-## Comandos
+## Comandos (Linux; no Windows, terminal do WSL)
 
 ```
+python3 -m venv .venv && source .venv/bin/activate  # uma vez; depois, só ativar, antes de abrir o Claude Code
 python -m pip install -r requirements.txt          # dependências
 python -m bandit -q -ll -r . -x ./tests,./.venv    # segurança do código
 python -m ruff check .                             # código limpo (regra 16)

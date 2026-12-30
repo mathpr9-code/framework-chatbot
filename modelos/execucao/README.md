@@ -39,7 +39,7 @@ e as travas bloqueiam o que foge dele.
    `docs/plano-ativo.json`.
 2. Traga o framework: `python scripts/trazer_framework.py <pasta do clone do framework-chatbot>`. Ele grava `docs/framework/`,
    que ninguém edita; para atualizar, rode de novo com o clone em dia.
-3. Instale as dependências: `python -m pip install -r requirements.txt`. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
+3. No Linux ou no WSL, com o projeto em `/home`, crie o ambiente e instale as dependências: `python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt`. Ative o `.venv` sempre antes de abrir o Claude Code. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
 4. Prove as travas: `python -m pytest -q tests/test_travas.py tests/test_arquitetura.py` (todas verdes) e abra o Claude Code: a primeira
    mensagem do agente deve citar o passo ativo.
 5. No GitHub, se o plano da conta permitir, proteja a branch principal exigindo o job `travas` verde.
@@ -57,7 +57,7 @@ a ser editado se o responsável o devolver a `planejado`.
 - Os hooks valem no Claude Code (terminal e extensões de IDE), não em chats sem esses hooks.
 - A trava de comando reconhece escrita por padrões; um comando escrito para escapar pode passar. Por isso existem a
   T3, a T4 e a T5 depois dela.
-- O Python precisa estar no PATH com o nome `python` (Windows) ou `python3`/`python` (Linux e macOS).
+- Os hooks chamam `python3`. O ambiente é o Linux; no Windows, o WSL (seção 15.8).
 
 ## Depurar no VS Code (framework, seção 15.7)
 

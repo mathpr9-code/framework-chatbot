@@ -15,3 +15,5 @@ O que está em aberto no Framework Chatbot, com responsável.
   O1 a O16). Alinhar na releitura do D10.
 - **Auditoria no serviço** (D12): `deploy/compose.sh` do `mp-chatbot-service` passa a começar por `auditar.py --conferir`. Até lá, o
   deploy de hoje não muda.
+- **Ambiente e versões do serviço** (D12): o `requirements.txt` do `mp-chatbot-service` está sem versão fixa (`>=`), e o CLAUDE.md dele
+  traz comandos em PowerShell. O prompt fixa as versões com a suíte antes e depois e passa os comandos para o WSL.

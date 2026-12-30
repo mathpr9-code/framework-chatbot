@@ -60,3 +60,8 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Prova: 387 provas verdes (antes, 364); cada item quebrado de propósito reprova sozinho.
   - Auditoria inteira rodada num projeto limpo, com o `requirements.txt` instalado: aprovada, e o go-live só passou com ela e com o passo `autorizado`. O `pip-audit` reprovou uma biblioteca com vulnerabilidade conhecida.
   - Defeito nosso achado por ela: num projeto com a cópia do framework (D3), um teste das travas quebrava. Corrigido.
+- **30/12/2026, D8: versão mais recente e ambiente Linux.**
+  - Decisão: `docs/decisoes/2026-12-30-versao-recente-e-linux.md`; texto: seções 15.4, 15.5 e 15.8.
+  - `ruff` de 0.16.9 para 0.17.8; `pytest`, `bandit` e `pip-audit` já eram os mais recentes (PyPI, 30/12/2026).
+  - Defeito achado: os hooks chamavam `python`, que o Ubuntu não tem fora do `.venv`; a trava bloquearia tudo. Passaram a `python3`.
+  - Prova: 393 provas verdes (antes, 387) e auditoria inteira aprovada com as versões novas.

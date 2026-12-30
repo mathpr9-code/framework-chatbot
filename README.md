@@ -215,9 +215,11 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Stack e estrutura padrão** (seção 15.8): Python, `pytest` obrigatório, Bandit (segurança do código, no editor e no CI), `ruff` (código limpo, regras no `pyproject.toml`) e `requirements.txt` com versão fixa; `CLAUDE.md` e `.claude/` (settings e hooks) na raiz, com `docs/plano-ativo.json`, `.githooks/`, `.github/workflows/`, `.vscode/` e `.gitignore`. O `tests/test_arquitetura.py` confere tudo isso.
 
+**Ambiente** (seção 15.8): Linux; no Windows, dentro do WSL 2, com o projeto na pasta do Linux e um `.venv` por projeto. Versão fixa e a mais recente no PyPI; o início da sessão avisa quando o ambiente não bate.
+
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (387 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Windows, Linux e CI).
+Modelos prontos e testados (393 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
 
 ## 8. O que tem aqui
 
