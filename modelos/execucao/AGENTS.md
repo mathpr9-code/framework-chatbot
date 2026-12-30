@@ -82,6 +82,7 @@ python -m pytest -q                                # verificação (precisa esta
 python .claude/hooks/trava.py conferir-passo .     # proposta, causa e remendo (regra 16)
 python .claude/hooks/trava.py conferir .           # plano, instruções e referências
 python scripts/conferir_arvore.py                  # cada coisa no seu lugar (seção 15.8)
+python scripts/trazer_framework.py --conferir      # a cópia do framework é a original
 git config core.hooksPath .githooks                # uma vez por clone: liga a trava do Git
 ```
 
@@ -115,5 +116,6 @@ git config core.hooksPath .githooks                # uma vez por clone: liga a t
 | Limiares das três faixas por campo | `config/faixas.yaml` |
 | Material dos modelos (Haiku 5.5, Gemini 3.5 Flash-Lite) | página de Skills: https://app.notion.com/p/3ec175aaff5280bcb3bcfe6a1bc2a82a |
 | Piso de hospitalidade: como toda fala ouve, responde, lê o momento e fecha | `.claude/skills/hospitalidade-conversacional/` |
+| O framework, em partes, para consulta; não se edita (seção 15.8) | `docs/framework/`, trazido por `scripts/trazer_framework.py` |
 | Regras que valem só para uma parte do código | `.claude/rules/` |
 | As travas e o que cada uma bloqueia | `.claude/hooks/trava.py` |

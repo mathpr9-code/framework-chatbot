@@ -32,7 +32,7 @@ RAIZ_PERMITIDA = {
     ".claude", ".githooks", ".github", ".vscode", "app", "clientes", "config", "db", "deploy", "docs", "scripts", "tests",
 }
 DOCS_PERMITIDO = {
-    "framework-chatbot.md", "maquina.md", "plano-ativo.json", "historico.md", "pendencias.md",
+    "maquina.md", "plano-ativo.json", "historico.md", "pendencias.md",
     "plans", "decisoes", "agents", "architecture", "blocks", "contratos", "data", "evals", "auditorias", "framework",
 }
 PASTAS_OBRIGATORIAS = (
@@ -71,7 +71,8 @@ def conferir(raiz: Path) -> list[str]:
         if partes[0] not in RAIZ_PERMITIDA:
             problemas.add(f"{partes[0]}: fora da árvore do projeto")
         elif partes[0] == "docs" and partes[1] not in DOCS_PERMITIDO:
-            problemas.add(f"docs/{partes[1]}: fora da árvore do projeto")
+            problemas.add(f"docs/{partes[1]}: fora da árvore do projeto" + (
+                "; o framework fica em docs/framework/ (scripts/trazer_framework.py)" if partes[1] == "framework-chatbot.md" else ""))
     problemas |= {f"{a}: arquivo obrigatório ausente" for a in ARQUIVOS_OBRIGATORIOS if a not in arquivos}
     ignorar = raiz / ".gitignore"
     if ignorar.exists() and ".venv" not in ignorar.read_text(encoding="utf-8"):

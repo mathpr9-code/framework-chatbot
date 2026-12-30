@@ -31,7 +31,8 @@ def comando_da_verificacao(cmd: str) -> list[str]:
 
 R = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=False).stdout.strip())
 PROTEGIDOS = ["docs/plano-ativo.json", "CLAUDE.md", "AGENTS.md", "docs/plans/**", ".claude/**", ".githooks/**",
-              ".github/workflows/**", "scripts/conferir_arvore.py"]
+              ".github/workflows/**", "scripts/conferir_arvore.py",
+              "docs/framework/**", "scripts/trazer_framework.py"]
 
 
 def falha(motivo: str) -> None:

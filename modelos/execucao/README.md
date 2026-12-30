@@ -21,6 +21,7 @@ e as travas bloqueiam o que foge dele.
 | `.github/workflows/travas.yml` | T5 | Repete a conferência no GitHub, onde o agente não alcança |
 | `tests/test_arquitetura.py` | T4 | Confere a estrutura padrão, o `requirements.txt` com versões fixas, o `.gitignore` e que nenhum ponto de parada ficou no código |
 | `scripts/conferir_arvore.py` | T4 | Recusa arquivo ou pasta fora da árvore, pasta obrigatória vazia, `.gitignore` sem `.venv` e `pytest.ini` ao lado do `pyproject.toml`. O que é só do projeto entra em `arvore_do_projeto`, no plano ativo |
+| `scripts/trazer_framework.py` | T4 | Traz o framework para `docs/framework/` (partes do texto, blocos e quadros), com o commit de origem em `VERSAO`, e recusa projeto sem a cópia ou com a cópia mudada à mão |
 | `app/`, `db/migrations/`, `docs/data/`, `docs/evals/rodadas/`, `docs/auditorias/`, `tests/casos/` | — | Pastas que todo projeto tem, com um `.gitkeep` até receberem conteúdo |
 | `requirements.txt` | — | Dependências com versão fixa; `pytest`, `bandit` e `ruff` sempre |
 | `pyproject.toml` | T3 | Configuração do `pytest` e regras do `ruff`, as mesmas da referência do framework de IA |
@@ -32,10 +33,12 @@ e as travas bloqueiam o que foge dele.
 
 1. Copie as pastas e arquivos para a raiz do projeto. Ajuste o `AGENTS.md`, escreva o plano em `docs/plans/` e o
    `docs/plano-ativo.json`.
-2. Instale as dependências: `python -m pip install -r requirements.txt`. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
-3. Prove as travas: `python -m pytest -q tests/test_travas.py tests/test_arquitetura.py` (todas verdes) e abra o Claude Code: a primeira
+2. Traga o framework: `python scripts/trazer_framework.py <pasta do clone do framework-chatbot>`. Ele grava `docs/framework/`,
+   que ninguém edita; para atualizar, rode de novo com o clone em dia.
+3. Instale as dependências: `python -m pip install -r requirements.txt`. Ative a trava do Git uma vez por clone: `git config core.hooksPath .githooks`.
+4. Prove as travas: `python -m pytest -q tests/test_travas.py tests/test_arquitetura.py` (todas verdes) e abra o Claude Code: a primeira
    mensagem do agente deve citar o passo ativo.
-4. No GitHub, se o plano da conta permitir, proteja a branch principal exigindo o job `travas` verde.
+5. No GitHub, se o plano da conta permitir, proteja a branch principal exigindo o job `travas` verde.
 
 ## Estados de um passo
 

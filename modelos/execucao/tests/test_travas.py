@@ -325,6 +325,23 @@ def test_agents_md_e_planos_aprovados_sao_protegidos(projeto):
         assert editar(projeto, str(projeto / caminho)).returncode == 2
 
 
+def test_copia_do_framework_e_protegida(projeto):
+    p = plano(projeto)
+    p["passos"][0]["arquivos_permitidos"] = ["**"]
+    p["passos"][1]["arquivos_permitidos"] = ["**"]
+    gravar_plano(projeto, p)
+    for caminho in ["docs/framework/08-estado-da-conversa.md", "docs/framework/VERSAO", "scripts/trazer_framework.py"]:
+        r = editar(projeto, str(projeto / caminho))
+        assert r.returncode == 2 and "responsável" in r.stderr, caminho
+
+
+def test_sessao_diz_onde_esta_o_framework_e_a_versao(projeto):
+    (projeto / "docs/framework").mkdir()
+    (projeto / "docs/framework/VERSAO").write_text("framework-chatbot " + "a" * 40 + "\n", encoding="utf-8")
+    texto = contexto_da_sessao(projeto)
+    assert "docs/framework/" in texto and "aaaaaaa" in texto
+
+
 def test_registro_editavel_em_qualquer_passo_autorizado(projeto):
     plano = json.loads((projeto / "docs/plano-ativo.json").read_text(encoding="utf-8"))
     plano["passo_ativo"] = "2"  # passo sem arquivos permitidos: só o registro se edita, e com o autorizo

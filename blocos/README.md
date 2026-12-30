@@ -12,4 +12,4 @@ Um README por bloco do fluxo desenhado em `diagramas/fluxo-chatbot.excalidraw.js
 
 Cada README tem a linha **Obrigatórios**: os itens da seção 3.1 do framework que o bloco cumpre. Mudar o bloco não pode quebrar nenhum deles.
 
-No repositório do serviço, estes READMEs ficam em `docs/blocks/` e os quadros em `docs/architecture/diagrams/`; por isso os post-its e o `FRAMEWORK.md` citam esses caminhos.
+No projeto, estes READMEs chegam em `docs/framework/blocos/` e os quadros em `docs/framework/diagramas/`, para consulta. O README de cada bloco como está implementado fica em `docs/blocks/`; é para ele que os post-its e o `FRAMEWORK.md` apontam.

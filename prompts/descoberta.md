@@ -4,7 +4,7 @@ Cole no agente de código com o material do cliente. Ele faz uma pergunta por ve
 
 ```txt
 Conduza a descoberta de um chatbot (porte P) para o cliente <nome>, seguindo a seção 12.3
-de docs/framework-chatbot.md. Use /grill-me: uma pergunta por vez, até cada uma fechar.
+do Framework Chatbot (docs/framework/12-etapa-0.md). Use /grill-me: uma pergunta por vez, até cada uma fechar.
 Classifique cada resposta como observada (vi no material), informada (o cliente disse),
 hipótese (deduzi) ou pendente (ninguém sabe ainda). Não preencha lacuna com suposição.
 

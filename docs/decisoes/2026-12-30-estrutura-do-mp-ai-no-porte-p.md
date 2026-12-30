@@ -27,3 +27,13 @@ ganho para o atendimento. Dois textos do framework mantidos em paralelo se separ
 
 `modelos/execucao/` (pastas, `scripts/conferir_arvore.py`, `pyproject.toml`, provas), as seções 12.2, 15.6 e 15.8, o
 README e o Notion. Nenhum chatbot muda: o serviço recebe tudo pelo prompt, no D12.
+
+## Complemento, D3 (`autorizo D3`, 30/12/2026, 16h39)
+
+- **Texto-fonte:** `FRAMEWORK.md`, `blocos/` e `diagramas/`, só neste repositório. `docs/partes/` e `prompts/` são gerados.
+- **Cópia no projeto:** `docs/framework/` recebe as partes, os READMEs dos blocos e os quadros, com `VERSAO` (commit de
+  origem e soma do conteúdo). O MP-AI leva só as partes; aqui vão também blocos e quadros, porque o prompt de partida
+  manda ler os blocos e copiar o quadro.
+- **A cópia não se edita:** a T2 protege a pasta, e a T4 recusa projeto sem a cópia, sem versão ou com a cópia mudada.
+- **O que é da implementação** (nomes de nós, tabelas, estado de cada bloco) fica nos documentos do serviço, que
+  deixa de publicar o texto.

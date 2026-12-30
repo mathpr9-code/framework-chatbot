@@ -33,3 +33,8 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Autorizado pelo Matheus às 16h34; plano: `docs/plans/2026-12-30-estrutura-do-mp-ai.md`.
   - Além da conferência do MP-AI: plano antigo sem a marca "Substituído por" também é recusado.
   - Prova: provas novas vermelhas antes; 292 verdes (antes, 285).
+- **30/12/2026, D3: o texto-fonte mora aqui, e o projeto recebe a cópia com a versão.**
+  - Autorizado pelo Matheus às 16h39; decisão: complemento em `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`.
+  - Novos: `scripts/dividir_framework.py`, `docs/partes/` e `modelos/execucao/scripts/trazer_framework.py`.
+  - Três nomes de tabela do helpdesk que ainda estavam em `blocos/` saíram do texto público, e também dois nomes de cliente.
+  - Prova: 306 provas verdes (antes, 292); com a conferência desligada de propósito, as provas dela falham.

@@ -5,7 +5,7 @@ description: Piso de hospitalidade de toda conversa do agente — escuta, respos
 
 # Hospitalidade conversacional
 
-Fonte: seção 11.3 do Framework Chatbot (`docs/framework-chatbot.md`), que traz para o porte P a seção "Hospitalidade
+Fonte: seção 11.3 do Framework Chatbot (`docs/framework/11-core-persona-e-hospitalidade.md`), que traz para o porte P a seção "Hospitalidade
 conversacional — o piso de toda conversa" do framework de IA (15/12/2026). Se este arquivo e o framework divergirem,
 vale o framework.
 

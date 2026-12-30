@@ -43,7 +43,8 @@ PLANO = "docs/plano-ativo.json"
 # o que só o humano muda: o plano, as travas e as regras do agente
 LIVRES = ["docs/plans/handoff.md"]  # dentro de docs/plans/, mas é o agente quem atualiza ao fim da sessão
 PROTEGIDOS = [PLANO, "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md", "*/AGENTS.md", ".env.keys", "*/.env.keys", "docs/plans/*", "docs/plans/**", ".claude/*", ".claude/**", ".githooks/*", ".githooks/**",
-              ".github/workflows/*", ".github/workflows/**", "scripts/conferir_arvore.py", ".git/*", ".git/**"]
+              ".github/workflows/*", ".github/workflows/**", "scripts/conferir_arvore.py",
+              "docs/framework/*", "docs/framework/**", "scripts/trazer_framework.py", ".git/*", ".git/**"]
 ESTADOS = ["planejado", "implementado", "validado", "autorizado"]  # os mesmos do framework de IA
 LIMITE_CLAUDE_MD = 200  # CLAUDE.md + o que ele importa + regras sem `paths` (tudo carrega na sessão)
 
@@ -210,6 +211,11 @@ def sessao() -> None:
             if substituido_por:
                 vale = (f"PARE: o plano ativo aponta {citado}, que foi substituído por {substituido_por}. Não execute "
                         "nada e avise o responsável.\n")
+            versao = r / "docs/framework/VERSAO"
+            if versao.is_file():
+                achado = re.search(r"^framework-chatbot ([0-9a-f]{7})", versao.read_text(encoding="utf-8"), re.MULTILINE)
+                vale += (f"Framework para consulta: docs/framework/ (versão {achado.group(1) if achado else 'ilegível'}); abra "
+                         "só a parte do assunto.\n")
             texto = (f"{vale}{aviso_sim}PASSO ATIVO {p['id']} ({p['estado']}): {p['titulo']}\n"
                      f"Arquivos permitidos: {', '.join(p['arquivos_permitidos'])}\n"
                      f"Ferramentas externas permitidas: {', '.join(p.get('ferramentas_permitidas', [])) or 'nenhuma'}\n"

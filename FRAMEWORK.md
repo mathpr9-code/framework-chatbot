@@ -1,6 +1,6 @@
 # Framework Chatbot (porte P) — MP AI Platform
 
-Versão 2.13 — 28/12/2026. Este é o texto oficial do framework. O repositório do serviço que implementa a máquina guarda uma cópia em `docs/framework-chatbot.md`.
+Versão 2.13 — 28/12/2026. Este é o texto oficial do framework. Ele mora só no repositório `framework-chatbot`; cada projeto recebe uma cópia para consulta, em `docs/framework/`, com a versão de origem (seção 15.8).
 
 O chatbot é o **porte P** do Framework de Arquitetura Conversacional (v3): um chatbot "esperto", não uma IA. Usa as mesmas seis etapas do turno e os mesmos princípios, mas só as peças que cabem num atendimento de cliente pequeno. A seção 2 diz, peça por peça, o que vem do framework de IA e o que não vem. A seção 12 é a **Etapa 0**, obrigatória para todo chatbot novo.
 
@@ -22,7 +22,7 @@ Novidades da 2.13 (28/12/2026, alinhada ao framework de IA de 28/12): **a conver
 ### Prompt de partida (cole no agente de código, no repositório do serviço)
 
 ```txt
-Vamos implantar um chatbot (porte P) seguindo docs/framework-chatbot.md.
+Vamos implantar um chatbot (porte P) seguindo o Framework Chatbot, em docs/framework/.
 
 Cliente: <nome e o que a empresa faz, em uma frase>
 Canal: WhatsApp via DeskRio
@@ -30,7 +30,7 @@ Contato do cliente: <quem responde pela empresa>
 Material disponível: <site, catálogo, PDF, prints de conversa, lista de setores, campos personalizados>
 
 Regras de trabalho:
-0. Leia o CLAUDE.md, docs/framework-chatbot.md inteiro e o README de cada bloco em docs/blocks/
+0. Leia o CLAUDE.md, todas as partes de docs/framework/ e o README de cada bloco em docs/blocks/
    antes de qualquer passo. Confirme listando as seis etapas do turno e os passos da Etapa 0.
 1. Execute a Etapa 0 na ordem da seção 12, um passo por vez, e me mostre a saída de cada
    passo antes de seguir. Nada de configuração ou teste antes do passo 0.1 (escolha).
@@ -39,7 +39,7 @@ Regras de trabalho:
 3. Use o prompt de descoberta (seção 12.3) com /grill-me. Classifique cada resposta como
    observada, informada, hipótese ou pendente. Não preencha lacuna com suposição.
 4. Crie a pasta clientes/<slug>/ com os arquivos da seção 12.2 e copie o quadro
-   docs/architecture/diagrams/canvas-chatbot.excalidraw.json para ela.
+   docs/framework/diagramas/canvas-chatbot.excalidraw.json para ela.
 5. O quadro é sempre .excalidraw.json (JSON do Excalidraw), versionado no Git.
    Nunca SVG nem imagem no lugar dele.
 6. A arquitetura e o fluxo são os do framework. Se o cliente precisar de algo fora deles,
@@ -1235,11 +1235,11 @@ chatbot-service/   (repositório do serviço)
 ├── CLAUDE.md                     regras e índice (lido pelo agente de código)
 ├── README.md
 ├── docs/
-│   ├── framework-chatbot.md      este framework
+│   ├── framework/                este framework, para consulta (seção 15.8): as partes do texto,
+│   │                             blocos/ e diagramas/, com o template do quadro (nunca editado por cliente)
 │   ├── architecture/diagrams/
-│   │   ├── canvas-chatbot.excalidraw.json   template do quadro (nunca editado por cliente)
-│   │   └── fluxo-chatbot.excalidraw.json    fluxo padrão, com post-it por bloco
-│   ├── blocks/                   um README por bloco do fluxo
+│   │   └── fluxo-chatbot.excalidraw.json    o fluxo como está implementado, com post-it por bloco
+│   ├── blocks/                   um README por bloco do fluxo, como está implementado
 │   ├── contratos/                campo de prompt, /atender
 │   ├── maquina.md                a máquina nó a nó
 │   └── plans/                    planos aprovados; a árvore inteira está na seção 15.8
@@ -1265,7 +1265,7 @@ Cole no agente de código, com o material do cliente anexado ou na pasta. Ele co
 
 ```txt
 Conduza a descoberta de um chatbot (porte P) para o cliente <nome>, seguindo a seção 12.3
-de docs/framework-chatbot.md. Use /grill-me: uma pergunta por vez, até cada uma fechar.
+do Framework Chatbot (docs/framework/12-etapa-0.md). Use /grill-me: uma pergunta por vez, até cada uma fechar.
 Classifique cada resposta como observada (vi no material), informada (o cliente disse),
 hipótese (deduzi) ou pendente (ninguém sabe ainda). Não preencha lacuna com suposição.
 
@@ -1609,7 +1609,7 @@ A trava existe para o agente fazer o que foi planejado, não o que ele quer. Sem
 
 ### 15.6 Modelos prontos
 
-Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (292 provas ao todo), `scripts/conferir_arvore.py`, as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
+Ficam em `modelos/execucao/` no repositório público do framework: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/` (prompts, máquina, testes), `docs/plans/` (com `handoff.md`), `docs/decisoes/`, `docs/architecture/decisions/`, `docs/historico.md`, `docs/pendencias.md`, `docs/plano-ativo.json`, `config/faixas.yaml`, `.claude/settings.json`, `.claude/hooks/trava.py`, `.claude/hooks/leitor.py`, `.githooks/`, `.github/workflows/travas.yml`, `tests/test_travas.py`, `tests/test_comandos.py` e `tests/test_arquitetura.py` (306 provas ao todo), `scripts/conferir_arvore.py`, `scripts/trazer_framework.py`, as pastas da árvore (seção 15.8), `requirements.txt`, `pyproject.toml` (`pytest` e regras do `ruff`), `.gitignore`, `.gitattributes`, `.vscode/` e o README de instalação. Copia-se para a raiz do projeto e ajusta-se o CLAUDE.md e o plano.
 
 **Fontes (conferidas em 04/12/2026):** documentação de hooks e de memória do Claude Code (Anthropic): o hook `PreToolUse` que devolve "deny" bloqueia a ação e mostra o motivo ao modelo; o hook roda antes da conferência de permissões, então vale mesmo com as permissões desligadas; o `Stop` com `decision: "block"` impede o agente de parar; o CLAUDE.md deve ficar abaixo de 200 linhas. Relato público de hook que não bloqueou (repositório do Claude Code, issue 23284). Consultado em 28/12/2026: [hooks](https://code.claude.com/docs/en/hooks) (código 2 bloqueia; `onFailure: "block"` a partir da versão 2.1.295) e [permissões](https://code.claude.com/docs/en/permissions).
 
@@ -1697,4 +1697,14 @@ de segurança e arquivo solto são onde o remendo se esconde. É a árvore do fr
   arquivo versionado (o Git não leva pasta vazia, então ela leva um `.gitkeep`); `.gitignore` sem `.venv`; e `pytest.ini`
   ao lado do `pyproject.toml`. Olha só o que o Git versiona. Roda dentro do `pytest`, no commit e no CI.
 - O que é só de um projeto entra em `arvore_do_projeto`, no `docs/plano-ativo.json`, que só o responsável muda.
+- **O framework dentro do projeto (decisão de 30/12/2026).** O texto-fonte mora num lugar só, o repositório
+  `framework-chatbot`. O projeto recebe a cópia inteira em `docs/framework/`: as partes do texto, uma por seção, os READMEs
+  dos blocos e os quadros. `docs/framework/VERSAO` diz de qual commit ela veio.
+  - `python scripts/trazer_framework.py <pasta do clone>` traz ou atualiza a cópia. Quem roda é o responsável: a pasta é
+    protegida pela T2. Clone com mudança sem commit é recusado, porque a versão não corresponderia ao conteúdo.
+  - A cópia não se edita. `VERSAO` guarda a soma do conteúdo, e `--conferir`, que roda dentro do `pytest`, recusa projeto
+    sem a cópia, cópia sem versão e cópia mudada à mão.
+  - É consulta, não instrução de toda sessão: o agente abre só a parte do assunto. O começo da sessão diz a versão.
+  - O que é da implementação (nomes de nós, tabelas, estado de cada bloco) fica nos documentos do projeto, como
+    `docs/blocks/` e `docs/architecture/`, nunca na cópia.
 - **Projeto aberto:** a árvore vem antes de qualquer melhoria, num passo próprio, com a suíte igual antes e depois.
