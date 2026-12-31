@@ -17,7 +17,7 @@ from scripts import auditar
 
 RAIZ = Path(__file__).resolve().parents[1]
 PLANO = "docs/plano-ativo.json"
-FORA = shutil.ignore_patterns("__pycache__", ".pytest_cache", ".ruff_cache", "tests", "framework", ".venv")
+FORA = shutil.ignore_patterns("__pycache__", ".pytest_cache", ".ruff_cache", "tests", "framework", ".venv", ".git", "clientes")
 
 
 def git(raiz: Path, *args: str) -> str:
@@ -52,7 +52,8 @@ def projeto(tmp_path: Path, monkeypatch) -> Path:
     escrever(raiz, "tests/casos/.gitkeep", "")
     git(raiz, "init", "-q")
     commitar(raiz)
-    pedidas = dict(x.split("==") for x in (raiz / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in x and x[0] != "#")
+    linhas = (raiz / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    pedidas = dict(m.groups() for x in linhas if (m := auditar.FIXA.match(x)))
     monkeypatch.setattr(auditar, "versao_instalada", pedidas.get)
     de_verdade = auditar.rodar
     monkeypatch.setattr(auditar, "rodar", lambda r, *c: (True, "simulado") if {"pip", "pip_audit"} & set(c) else de_verdade(r, *c))

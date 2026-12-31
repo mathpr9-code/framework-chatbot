@@ -512,6 +512,16 @@ def test_remendo_no_codigo_recusa_o_commit(repo, conteudo):
     assert commit(repo, "app/servico.py", MSG, conteudo=conteudo) != 0
 
 
+def test_verificacao_do_commit_roda_sem_as_variaveis_do_git(repo):
+    """Com GIT_INDEX_FILE do gancho, um teste que cria repositório mexeria no índice deste commit e ficaria vermelho só aqui."""
+    (repo / "tests").mkdir(exist_ok=True)
+    (repo / "tests/ambiente.py").write_text("import os\nimport sys\n\nsys.exit(any(k.startswith('GIT_') for k in os.environ))\n", encoding="utf-8")
+    p = plano(repo)
+    p["verificacao"] = "python tests/ambiente.py"
+    gravar_plano(repo, p)
+    assert commit(repo, "app/servico.py", f"Ajuste\n\nPasso: 1\n\n{COAUTOR}") == 0
+
+
 def test_ruff_sujo_recusa_o_commit(repo):
     assert commit(repo, "app/servico.py", MSG, conteudo="import os\nVALOR = 1\n") != 0
 

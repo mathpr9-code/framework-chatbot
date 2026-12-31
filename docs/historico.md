@@ -90,3 +90,8 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
   - Notion: as seções 0.1 a 0.11, de novembro, alinhadas à 2.14; o resto conferia.
   - Releitura: nenhuma referência a seção inexistente nem link quebrado; saiu dos READMEs de Entrada, Carregar, Saída e Falha o estado de construção do serviço, que está em `docs/blocks/` do projeto.
   - Prova: 421 provas verdes (antes, 417).
+- **31/12/2026, D12: prompt do serviço, e as travas corrigidas para projeto aberto. Fecha o plano D1 a D12.**
+  - Decisão: `docs/decisoes/2026-12-31-travas-em-projeto-aberto.md`.
+  - Prompt e página do Notion na 2.14; a instalação das travas em quatro partes (versões, árvore, limpeza, travas), na ordem ensaiada.
+  - Prova: 422 provas verdes (antes, 421), a nova vermelha com a trava antiga. Na cópia do projeto aberto: 1323 testes verdes, auditoria com os
+    12 itens verdes e um commit passando pelos ganchos.

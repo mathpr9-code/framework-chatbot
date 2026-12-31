@@ -36,7 +36,7 @@ def rodar(tmp_path: Path, conteudo: list[dict] | str, nome: str = "x") -> tuple[
     texto = conteudo if isinstance(conteudo, str) else "\n".join(json.dumps(x, ensure_ascii=False) for x in conteudo)
     base.write_text(texto, encoding="utf-8")
     saida = tmp_path / f"rodadas-{nome}"
-    codigo = replay.main([str(base), "--nucleo", "test_replay:nucleo", "--saida", str(saida)])
+    codigo = replay.main([str(base), "--nucleo", f"{__name__}:nucleo", "--saida", str(saida)])
     (registro,) = saida.glob("*.json")
     return codigo, json.loads(registro.read_text(encoding="utf-8"))
 
@@ -46,7 +46,7 @@ def test_rodada_completa_e_aprovada_e_registrada(tmp_path):
     assert codigo == 0 and r["aprovado"] is True
     assert (r["tipo"], r["lidos"], r["rodados"], r["pulados"], r["divergencias"]) == ("replay", 4, 3, [], [])
     assert r["comparados"] == {"movimento": 3, "guarda": 2, "ligacoes": 2}      # o registro antigo não tinha guarda
-    assert r["base"]["arquivos"] == 1 and len(r["base"]["sha256"]) == 64 and r["commit"] and r["nucleo"] == "test_replay:nucleo"
+    assert r["base"]["arquivos"] == 1 and len(r["base"]["sha256"]) == 64 and r["commit"] and r["nucleo"] == f"{__name__}:nucleo"
 
 
 @pytest.mark.parametrize("campo", ["movimento", "guarda", "ligacoes"])
@@ -108,6 +108,6 @@ def test_pasta_roda_em_lote_e_rodada_anterior_nao_e_apagada(tmp_path):
     for n in (1, 2):
         (pasta / f"{n}.jsonl").write_text(EXEMPLO.read_text(encoding="utf-8").replace('"c1"', f'"{n}c1"').replace('"c2"', f'"{n}c2"'), encoding="utf-8")
     for _ in range(2):
-        assert replay.main([str(pasta), "--nucleo", "test_replay:nucleo", "--saida", str(saida)]) == 0
+        assert replay.main([str(pasta), "--nucleo", f"{__name__}:nucleo", "--saida", str(saida)]) == 0
     registros = [json.loads(a.read_text(encoding="utf-8")) for a in saida.glob("*.json")]
     assert len(registros) == 2 and all(r["rodados"] == 6 and r["base"]["arquivos"] == 2 for r in registros)

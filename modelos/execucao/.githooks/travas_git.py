@@ -64,7 +64,9 @@ def pre_commit() -> None:
     if fora:
         falha(f"arquivos fora do passo {ativo['id']}: {', '.join(fora)}")
     cmd = p.get("verificacao")
-    if cmd and subprocess.run(comando_da_verificacao(cmd), cwd=R, check=False).returncode != 0:
+    # O Git passa ao gancho GIT_INDEX_FILE e GIT_DIR; com elas, um teste que usa Git mexeria no índice deste commit.
+    sem_git = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    if cmd and subprocess.run(comando_da_verificacao(cmd), cwd=R, env=sem_git, check=False).returncode != 0:
         falha(f"verificação vermelha ({cmd}); commit recusado")
     pastas = [d for d in ("app", "src", "scripts", "tests", ".claude/hooks", ".githooks") if (R / d).is_dir()]
     try:

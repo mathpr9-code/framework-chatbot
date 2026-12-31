@@ -16,4 +16,4 @@ Decisão: `docs/decisoes/2026-12-30-estrutura-do-mp-ai-no-porte-p.md`. Ponto de 
 | D9 Cache de resposta | A fala aprovada do narrador reaproveitada; chave feita de tudo o que o narrador recebe, com o texto da resposta da base. No porte P toda resposta de FAQ passa pelo narrador, então o cache vale para ela | Caso na suíte; o modo de medir a taxa de acerto e o custo por turno, que cada projeto roda com o que é dele | Feito em 30/12/2026 |
 | D10 Texto e regras | Cada passo leva o seu texto; no fim, a regra 17 (comandos do Matheus) e a releitura inteira | Releitura linha a linha; lista do corrigido no histórico | Feito em 30/12/2026 |
 | D11 Verificações | Geradores dos quadros, imagem inteira conferida; Git; Notion comparado trecho a trecho | As quatro saídas, no histórico | Feito em 31/12/2026 |
-| D12 Prompt do serviço | Tudo de D1 a D11 no prompt de reorganizar | Diff mostrado antes de valer | Aguarda `autorizo` |
+| D12 Prompt do serviço | Tudo de D1 a D11 no prompt de reorganizar | Diff mostrado antes de valer | Feito em 31/12/2026 |
