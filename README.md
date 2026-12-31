@@ -129,7 +129,7 @@ O framework também diz, peça por peça, o que vem do framework de IA e o que f
 
 ![Fluxo do chatbot](diagramas/fluxo-chatbot.png)
 
-Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://excalidraw.com) ou no VS Code (extensão Excalidraw). As imagens são só prévia.
+Os arquivos `.excalidraw.json` são a fonte e abrem em [excalidraw.com](https://excalidraw.com) ou no VS Code (extensão Excalidraw). Neste repositório, os dois são gerados por [`scripts/diagramas/`](scripts/diagramas/), que recusa texto fora da caixa e caixa sobreposta. As imagens são só prévia.
 
 **Decisão por sinais em três faixas.** Toda decisão que muda o caminho do cliente sai de sinais medidos em código (nota do reranker, catálogo em código, nome escrito), não do julgamento do modelo. Clara a favor, executa; clara contra, descarta; ambígua, segue um caminho seguro definido antes (perguntar o assunto, "não tenho essa informação" e transferir, campo vazio). A mesma leitura e os mesmos sinais dão sempre a mesma decisão, e o replay refaz a decisão com as notas gravadas ([`FRAMEWORK.md`, seção 3.3](FRAMEWORK.md)).
 
@@ -222,7 +222,7 @@ Regra escrita no CLAUDE.md orienta, mas não impede: em vários projetos o agent
 
 **Depuração** (seção 15.7): todo erro vira caso da suíte; o agente roda `pytest -x -l --tb=long` e aponta o arquivo e a linha do ponto de parada; o responsável depura no VS Code com as extensões Python, Python Debugger e Bandit (painel Testes → Depurar teste).
 
-Modelos prontos e testados (417 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
+Modelos prontos e testados (421 provas) em [`modelos/execucao/`](modelos/execucao/), em Python puro (Linux, WSL e CI).
 
 ## 8. O que tem aqui
 
@@ -232,6 +232,7 @@ docs/partes/              o mesmo texto, uma parte por seção (gerado por scrip
 prompts/                  gerados do FRAMEWORK.md, pelo mesmo script
   partida.md              prompt de partida: o agente conduz a Etapa 0
   descoberta.md           prompt de descoberta (passo 0.3)
+scripts/diagramas/        geradores dos dois quadros
 diagramas/
   canvas-chatbot.excalidraw.json   quadro da arquitetura (template)
   fluxo-chatbot.excalidraw.json    fluxo bloco a bloco, com post-its

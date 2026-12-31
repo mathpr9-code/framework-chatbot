@@ -5,6 +5,7 @@ Rodar: python -m pytest -q tests/test_arquitetura.py
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -247,3 +248,24 @@ def test_partes_e_prompts_sao_os_do_framework():
     r = subprocess.run([sys.executable, str(FRAMEWORK / "scripts/dividir_framework.py"), "--conferir"],
                        capture_output=True, text=True, encoding="utf-8", check=False)
     assert r.returncode == 0, r.stderr
+
+
+@pytest.mark.skipif(not (FRAMEWORK / "scripts/diagramas").is_dir(), reason="só no repositório do framework")
+@pytest.mark.parametrize("quadro", ["canvas", "fluxo"])
+def test_quadro_e_o_que_o_gerador_desenha(quadro, tmp_path):
+    """Mão no .excalidraw.json se perde na próxima geração. O gerador também recusa texto fora da caixa e caixa sobreposta."""
+    codigo = f"import {quadro}_chatbot, pathlib; {quadro}_chatbot.desenhar().gravar(pathlib.Path({str(tmp_path)!r}), previa=False)"
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=FRAMEWORK / "scripts/diagramas", capture_output=True, text=True,
+                       encoding="utf-8", check=False, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    assert r.returncode == 0, r.stderr
+    nome = f"{quadro}-chatbot.excalidraw.json"
+    assert (tmp_path / nome).read_text(encoding="utf-8") == (FRAMEWORK / "diagramas" / nome).read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(not (FRAMEWORK / "scripts/diagramas").is_dir(), reason="só no repositório do framework")
+@pytest.mark.parametrize("defeito", ["q.caixa(0, 0, 100, 'a'); q.caixa(50, 10, 100, 'b')", "q.caixa(0, 0, 60, 'palavramuitocomprida')"])
+def test_gerador_recusa_quadro_com_defeito(defeito, tmp_path):
+    codigo = f"import quadro, pathlib; q = quadro.Quadro('x'); {defeito}; q.gravar(pathlib.Path({str(tmp_path)!r}), previa=False)"
+    r = subprocess.run([sys.executable, "-c", codigo], cwd=FRAMEWORK / "scripts/diagramas", capture_output=True, text=True,
+                       encoding="utf-8", check=False, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    assert r.returncode != 0 and ("sobrepostas" in r.stderr or "fora da caixa" in r.stderr)

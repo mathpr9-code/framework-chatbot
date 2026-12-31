@@ -11,4 +11,3 @@ Regras: é o mesmo bloco para IA e chatbot (Entrada padrão, framework seção 6
 Erros previstos: mídia sem URL → fallback pedindo reenvio; mensagem "Erro ao carregar" → espera e recarrega; duas execuções no mesmo ticket → a trava segura a segunda.
 Testes: execução de referência na conta de teste (texto, áudio, imagem, três mensagens seguidas).
 Obrigatórios (framework, seção 3.1): O14 toda mensagem tem resposta (tipos não suportados com resposta padrão, mensagem repetida sem segundo turno, teto de espera do buffer).
-Status: desenhado. Pendências do padrão: dedup pelo id do provedor, resposta para tipo não suportado, teto do buffer, origem do texto, TTL no buffer.

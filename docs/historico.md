@@ -83,3 +83,10 @@ Passos concluídos no repositório do Framework Chatbot, com data e prova.
     - `config/faixas.yaml`: saiu o limiar do assunto, que não decide mais nada;
     - `blocos/maquina.md`: descrevia o turno de antes de 28/12 e trazia o diário de construção do serviço; agora é só o desenho. O diário está no projeto, em `docs/blocks/maquina.md`.
   - Prova: caso CB-009 vermelho antes; 417 provas verdes (antes, 415); `ruff`, Bandit e as conferências limpos.
+- **31/12/2026, D11: as quatro verificações.**
+  - Decisão: `docs/decisoes/2026-12-31-quadros-gerados.md`.
+  - Quadros: v2.0, gerados por `scripts/diagramas/`, com o que entrou de D1 a D10. A imagem inteira mostrou o que o JSON escondia: post-it em cima do bloco Falha, texto fora de três caixas, legenda em cima da Saída, ordem das ações antiga, "fila de reserva" e casos só até o CB-016.
+  - Git: os dois repositórios iguais ao GitHub; todo commit com autor e committer Matheus; nenhum nome interno no texto público.
+  - Notion: as seções 0.1 a 0.11, de novembro, alinhadas à 2.14; o resto conferia.
+  - Releitura: nenhuma referência a seção inexistente nem link quebrado; saiu dos READMEs de Entrada, Carregar, Saída e Falha o estado de construção do serviço, que está em `docs/blocks/` do projeto.
+  - Prova: 421 provas verdes (antes, 417).
